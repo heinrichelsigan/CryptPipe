@@ -11,13 +11,15 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
     public class GcmAeadCipher
     {
 
-        public static byte[] gcmAEADEncrypt(KeyParameter keyParam, byte[] plainTextData)
+        public static byte[] gcmAEADEncrypt(ICipherParameters cipherParameters, byte[] plainTextData)
         {
+            ParamStruct paramS = CryptHelper.GetKeyIvParams(cipherParameters);
+            
             IBlockCipher cipher = new AesEngine();
             int macSize = 8 * cipher.GetBlockSize();
-            byte[] nonce = Encoding.UTF8.GetBytes(Constants.AUTHOR_IV);
+            byte[] nonce = paramS.ivBytes.Length == 0 ? Encoding.UTF8.GetBytes(Constants.AUTHOR_IV) : paramS.ivBytes;
             byte[] associatedText = Encoding.UTF8.GetBytes(Constants.AUTHOR_EMAIL);
-            AeadParameters keyParamAead = new AeadParameters(keyParam, macSize, nonce, associatedText);
+            AeadParameters keyParamAead = new AeadParameters(paramS.keyParameter, macSize, nonce, associatedText);
             GcmBlockCipher cipherMode = new GcmBlockCipher(cipher);
             cipherMode.Init(true, keyParamAead);
 
@@ -27,13 +29,17 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             cipherMode.DoFinal(cipherTextData, result);
             return cipherTextData;
         }
-        public static byte[] gcmAEADDecrypt(KeyParameter keyParam, byte[] cipherTextData)
+        
+        
+        public static byte[] gcmAEADDecrypt(ICipherParameters cipherParameters, byte[] cipherTextData)
         {
+            ParamStruct paramS = CryptHelper.GetKeyIvParams(cipherParameters);
+            
             IBlockCipher cipher = new AesEngine();
             int macSize = 8 * cipher.GetBlockSize();
-            byte[] nonce = Encoding.UTF8.GetBytes(Constants.AUTHOR_IV);
+            byte[] nonce =  paramS.ivBytes.Length == 0 ? Encoding.UTF8.GetBytes(Constants.AUTHOR_IV) : paramS.ivBytes;
             byte[] associatedText = Encoding.UTF8.GetBytes(Constants.AUTHOR_EMAIL);
-            AeadParameters keyParamAead = new AeadParameters(keyParam, macSize, nonce, associatedText);
+            AeadParameters keyParamAead = new AeadParameters(paramS.keyParameter, macSize, nonce, associatedText);
             GcmBlockCipher cipherMode = new GcmBlockCipher(cipher);
             cipherMode.Init(false, keyParamAead);
 

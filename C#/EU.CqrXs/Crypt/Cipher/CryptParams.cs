@@ -324,6 +324,23 @@ namespace EU.CqrXs.Crypt.Cipher
                     StreamCipher = new VmpcKsa3Engine();
                     break;
 
+                case CipherEnum.AesCcm:
+                case CipherEnum.AesGcm:
+                case CipherEnum.Ascon:
+                    BlockCipher = new AesEngine();
+                    SetKeyIvLen(16, 16);
+                    break;
+                
+                case CipherEnum.ChachaPoly:
+                    BlockCipher = new AesEngine();
+                    SetKeyIvLen(32, 12);
+                    break;
+                    
+                case CipherEnum.WrapKeyRfc3394:
+                    BlockCipher = new AesEngine();
+                    SetKeyIvLen(16, 8);
+                    break;   
+                
                 default:
                     BlockCipher = new Org.BouncyCastle.Crypto.Engines.AesEngine();
                     break;

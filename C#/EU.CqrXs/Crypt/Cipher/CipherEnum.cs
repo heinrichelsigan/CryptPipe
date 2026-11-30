@@ -53,14 +53,13 @@ namespace EU.CqrXs.Crypt.Cipher
         XChaCha20 = 0x26,
         XSalsa20 = 0x27,
 
-        AES_CCM = 0x28,
-        AES_GCM = 0x29,
-        ASCON = 0x2a,
-        CHACHA_POLY = 0x2b,
-        WRAP_KEY_RFC3394 = 0x2c,
-        FF3_1_FPE = 0x2d,
-
-
+        AesCcm = 0x28,
+        AesGcm = 0x29,
+        Ascon = 0x2a,
+        ChachaPoly = 0x2b,
+        Ff3_1Fpe = 0x2c,
+        WrapKeyRfc3394 = 0x2d,
+        
         Des3Net = 0x30,
         AesNet = 0x31,
         ZenMatrix2 = 0x32,

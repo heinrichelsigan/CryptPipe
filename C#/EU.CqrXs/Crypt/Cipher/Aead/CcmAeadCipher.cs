@@ -7,19 +7,25 @@ using System.Text;
 
 namespace EU.CqrXs.Crypt.Cipher.Aead
 {
+    
+    /// <summary>
+    /// Aes Ccm AEAD Cipher
+    /// </summary>
     public class CcmAeadCipher
     {
 
 
-        public static byte[] ccmAEADNoPaddingEncrypt(KeyParameter keyParam, byte[] plainTextData)
+        public static byte[] ccmAEADNoPaddingEncrypt(ICipherParameters parameters, byte[] plainTextData)
         {
+            ParamStruct paramS = CryptHelper.GetKeyIvParams(parameters);
+            
             IBlockCipher symmetricBlockCipher = new AesEngine();
             int macSize = 8 * symmetricBlockCipher.GetBlockSize();
             byte[] nonce = new byte[12];
             byte[] associatedText = Encoding.UTF8.GetBytes(Constants.AUTHOR_EMAIL);
-            byte[] ivNonce = Encoding.UTF8.GetBytes(Constants.AUTHOR_IV);
+            byte[] ivNonce = paramS.ivBytes.Length == 0 ? Encoding.UTF8.GetBytes(Constants.AUTHOR_IV) : paramS.ivBytes;
             Array.Copy(ivNonce, nonce, nonce.Length);
-            AeadParameters keyParamAead = new AeadParameters(keyParam, macSize, nonce, associatedText);
+            AeadParameters keyParamAead = new AeadParameters(paramS.keyParameter, macSize, nonce, associatedText);
             CcmBlockCipher cipherMode = new CcmBlockCipher(symmetricBlockCipher);
             cipherMode.Init(true, keyParamAead);
             cipherMode.ProcessBytes(plainTextData, 0, plainTextData.Length, null, 0);
@@ -30,15 +36,17 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             return cipherTextData;
         }
 
-        public static byte[] ccmAEADNoPaddingDecrypt(KeyParameter keyParam, byte[] cipherTextData)
+        public static byte[] ccmAEADNoPaddingDecrypt(ICipherParameters parameters, byte[] cipherTextData)
         {
+            ParamStruct paramS = CryptHelper.GetKeyIvParams(parameters);
+            
             IBlockCipher symmetricBlockCipher = new AesEngine();
             int macSize = 8 * symmetricBlockCipher.GetBlockSize();
             byte[] nonce = new byte[12];
             byte[] associatedText = Encoding.UTF8.GetBytes(Constants.AUTHOR_EMAIL);
-            byte[] ivNonce = Encoding.UTF8.GetBytes(Constants.AUTHOR_IV);
+            byte[] ivNonce = paramS.ivBytes.Length == 0 ? Encoding.UTF8.GetBytes(Constants.AUTHOR_IV) : paramS.ivBytes;
             Array.Copy(ivNonce, nonce, nonce.Length);
-            AeadParameters keyParamAead = new AeadParameters(keyParam, macSize, nonce, associatedText);
+            AeadParameters keyParamAead = new AeadParameters(paramS.keyParameter, macSize, nonce, associatedText);
 
             CcmBlockCipher cipherMode = new CcmBlockCipher(symmetricBlockCipher);
             cipherMode.Init(false, keyParamAead);

@@ -37,9 +37,9 @@ namespace EU.CqrXs.Crypt.Cipher
         }
 
         /// <summary>
-        /// Extensions method for Enum <see cref="CipherEnum"/>
+        /// GetCipherChar extensions method for Enum <see cref="CipherEnum"/>
         /// gets a character for each Cipher Algorithm, that is used here
-        /// "$02456789AaBbCcDdEefFgHhIiJjLlNRrSsTtVvXx"
+        /// "$02456789AaBbCcDdEefFGgHhIiJjLlMNnPRrSsTtVvWXxZz"
         /// </summary>
         /// <param name="cipher">this <see cref="CipherEnum"/> extension</param>
         /// <returns>a <see cref="char"/>, that is a short name for the encryption</returns>
@@ -49,7 +49,6 @@ namespace EU.CqrXs.Crypt.Cipher
             {
                 case CipherEnum.Aes: return 'A';
                 case CipherEnum.AesLight: return 'L';
-                case CipherEnum.AesNet: return 'E';
                 case CipherEnum.Aria: return 'a';
 
                 case CipherEnum.BlowFish: return 'b';
@@ -64,7 +63,6 @@ namespace EU.CqrXs.Crypt.Cipher
 
                 case CipherEnum.Des: return '$';
                 case CipherEnum.Des3: return 'D';
-                case CipherEnum.Des3Net: return 'e';
                 case CipherEnum.Dstu7624: return 'd';
 
                 case CipherEnum.Gost28147: return 'g';
@@ -87,7 +85,6 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.XTea: return 'X';
 
                 case CipherEnum.ZenMatrix: return 'z';
-                case CipherEnum.ZenMatrix2: return 'Z';
                 
                 case CipherEnum.ChaCha: return '0';                                     
                 case CipherEnum.ChaCha7539: return '7';
@@ -101,8 +98,19 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Vmpc: return 'v';
                 case CipherEnum.VmpcKsa3: return 'V';
                 
+                case CipherEnum.AesCcm: return 'M';
+                case CipherEnum.AesGcm: return 'G';
+                case CipherEnum.Ascon: return 'n';
+                case CipherEnum.ChachaPoly: return 'P';
+                case CipherEnum.Ff3_1Fpe: return 'p';
+                case CipherEnum.WrapKeyRfc3394: return 'W';
+                
+                case CipherEnum.ZenMatrix2: return 'Z';
+                case CipherEnum.AesNet: return 'E';
+                case CipherEnum.Des3Net: return 'e';
+                
                 case CipherEnum.Rsa: return '%';
-                // case CipherEnum.DH: return '!';
+                // case CipherEnum.DH: return '-';
 
                 default: break;
             }

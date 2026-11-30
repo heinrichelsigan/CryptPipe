@@ -18,6 +18,7 @@ import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.HashSet;
 
+import eu.cqrxs.crypt.cipher.aead.AeadCipher;
 import eu.cqrxs.crypt.cipher.asymmetric.RsaCipher;
 import eu.cqrxs.crypt.cipher.symmetric.*;
 import eu.cqrxs.crypt.encoding.EncodeEnum;
@@ -29,6 +30,7 @@ import eu.cqrxs.gui.ImageHelper;
 import eu.cqrxs.zip.ZipType;
 
 import org.bouncycastle.crypto.*;
+import org.bouncycastle.crypto.params.KeyParameter;
 
 /**
  * CipherPipe is symmetric block cipher encryption and decryption pipe line
@@ -328,6 +330,16 @@ public class CipherPipe {
                 encryptBytes = sbc.encrypt(inBytes);
                 break;
 
+            case AesCcm:
+            case AesGcm:
+            case Ascon:
+            case ChachaPoly:
+            case Ff3_1Fpe:
+            case WrapKeyRfc3394:
+                cpParams = new CryptParams(cipherAlgo, secretKey, hashedKey, cmode2);
+                encryptBytes = AeadCipher.encrypt(cipherAlgo, cpParams.cipherParameters, inBytes);
+                break;
+
             case Aes:
             case AesLight:
             case Aria:
@@ -428,6 +440,16 @@ public class CipherPipe {
                 cpParams = new CryptParams(cipherAlgo, secretKey, hash, cmode2);
                 StreamCipherBC sbc = new StreamCipherBC(cpParams, false);
                 decryptBytes = sbc.decrypt(cipherBytes);
+                break;
+
+            case AesCcm:
+            case AesGcm:
+            case Ascon:
+            case ChachaPoly:
+            case Ff3_1Fpe:
+            case WrapKeyRfc3394:
+                cpParams = new CryptParams(cipherAlgo, secretKey, hash, cmode2);
+                decryptBytes = AeadCipher.decrypt(cipherAlgo,  cpParams.cipherParameters, cipherBytes);
                 break;
 
             case Aes:
@@ -961,7 +983,7 @@ public class CipherPipe {
                 CipherEnum cipher = inPipe[i];
                 BufferedImage imgAes = new BufferedImage(woff, h, BufferedImage.TYPE_INT_ARGB);
                 try {
-                    imgAes = ImageHelper.getJarIncludedImage(path + cipher.toString().toLowerCase() + ".png");
+                    imgAes = ImageHelper.getJarIncludedImage(path + cipher.getName().toLowerCase() + ".png");
                 } catch (Exception ex3) {
                     DbgWriter.msgex(ex3, true);
                     try {
@@ -1074,7 +1096,7 @@ public class CipherPipe {
                 CipherEnum cipher = outPipe[j];
                 BufferedImage imgAes = new BufferedImage(woff, h, BufferedImage.TYPE_INT_ARGB);
                 try {
-                    imgAes = ImageHelper.getJarIncludedImage(path + cipher.toString().toLowerCase() + ".png");
+                    imgAes = ImageHelper.getJarIncludedImage(path +  cipher.getName().toLowerCase() + ".png");
                 } catch (Exception exImageAlgo) {
                     DbgWriter.msgex(exImageAlgo, true);
                     try {

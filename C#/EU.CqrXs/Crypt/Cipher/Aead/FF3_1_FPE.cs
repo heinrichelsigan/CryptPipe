@@ -22,13 +22,17 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
 
         #region en-/decrypt
 
-        public static char[] ff3_1FPEEncrypt(KeyParameter keyParam, char[] alphabet, char[] plainTextData)
+        public static char[] ff3_1FPEEncrypt(ICipherParameters cipherParameters, char[] alphabet, char[] plainTextData)
         {
-            // Create a mapper from our alphabet to indexs
+            ParamStruct paramS = CryptHelper.GetKeyIvParams(cipherParameters);
+            // Create a mapper from our alphabet to indexs   
             IAlphabetMapper alphabetMapper = new BasicAlphabetMapper(alphabet);
-            // Create FpeParameter object                        
-            byte[] tweak = Encoding.UTF8.GetBytes(CQR_TWEAK);
-            FpeParameters fpeKeyParam = new FpeParameters(keyParam, alphabetMapper.Radix, tweak);
+            // Create FpeParameter object         
+            byte[] tweak = (paramS.ivBytes.Length == 0)
+                ? Encoding.UTF8.GetBytes(CQR_TWEAK)
+                : paramS.ivBytes.StretchCutToLength(7);
+            
+            FpeParameters fpeKeyParam = new FpeParameters(paramS.keyParameter, alphabetMapper.Radix, tweak);
             IBlockCipher cipher = new AesEngine();
             FpeFf3_1Engine cipherMode = new FpeFf3_1Engine(cipher);
             cipherMode.Init(true, fpeKeyParam);
@@ -41,11 +45,17 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             char[] convertedCipherTextData = alphabetMapper.ConvertToChars(cipherTextData);
             return convertedCipherTextData;
         }
-        public static char[] ff3_1FPEDecrypt(KeyParameter keyParam, char[] alphabet, char[] cipherTextData)
+        
+        public static char[] ff3_1FPEDecrypt(ICipherParameters cipherParameters, char[] alphabet, char[] cipherTextData)
         {
+            ParamStruct paramS = CryptHelper.GetKeyIvParams(cipherParameters);
+            
             IAlphabetMapper alphabetMapper = new BasicAlphabetMapper(alphabet);
-            byte[] tweak = Encoding.UTF8.GetBytes(CQR_TWEAK);
-            FpeParameters fpeKeyParam = new FpeParameters(keyParam, alphabetMapper.Radix, tweak);
+            byte[] tweak = (paramS.ivBytes.Length == 0)
+                ? Encoding.UTF8.GetBytes(CQR_TWEAK)
+                : paramS.ivBytes.StretchCutToLength(7);
+            
+            FpeParameters fpeKeyParam = new FpeParameters(paramS.keyParameter, alphabetMapper.Radix, tweak);
             IBlockCipher cipher = new AesEngine();
             FpeFf3_1Engine cipherMode = new FpeFf3_1Engine(cipher);
             cipherMode.Init(false, fpeKeyParam);

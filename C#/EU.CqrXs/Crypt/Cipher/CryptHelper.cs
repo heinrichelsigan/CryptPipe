@@ -2,6 +2,8 @@
 using EU.CqrXs.Util;
 using System.Runtime.CompilerServices;
 using System.Text;
+using Org.BouncyCastle.Crypto;
+using Org.BouncyCastle.Crypto.Parameters;
 
 namespace EU.CqrXs.Crypt.Cipher
 {
@@ -213,8 +215,41 @@ namespace EU.CqrXs.Crypt.Cipher
             return outBytes;
         }
 
-
+        
         #endregion GetUserKeyBytes
+
+        public static ParamStruct GetKeyIvParams(ICipherParameters cipherParams)
+        {
+            byte[] keyBytes = new byte[0];
+            byte[] ivBytes = new byte[0];
+            ParamStruct paramS = new ParamStruct();
+            
+            if (cipherParams is KeyParameter)
+            {
+                keyBytes = ((KeyParameter)cipherParams).GetKey();
+                keyBytes = keyBytes == null || keyBytes.Length == 0 ? new byte[0] : keyBytes;
+                paramS = new ParamStruct(keyBytes);
+            }
+            if (cipherParams is ParametersWithIV)
+            {
+                if (((ParametersWithIV)cipherParams).Parameters is KeyParameter)
+                {
+                    keyBytes = ((KeyParameter)((ParametersWithIV)cipherParams).Parameters).GetKey();
+                    keyBytes = keyBytes == null || keyBytes.Length == 0 ? new byte[0] : keyBytes;
+                }
+
+                ivBytes = ((ParametersWithIV)cipherParams).GetIV();
+                ivBytes = ivBytes == null || ivBytes.Length == 0 ? new byte[0] : ivBytes;
+                paramS = new ParamStruct(keyBytes, ivBytes);
+            }
+            
+            if (keyBytes.Length == 0 && ivBytes.Length == 0)
+                throw new ArgumentNullException("parameters", 
+                    "KeyParameter and/or ParametersWithIV contain a null or empty key or iv.");
+
+
+            return paramS;
+        }
 
     }
 

@@ -1,4 +1,5 @@
-﻿using EU.CqrXs.Util;
+﻿using EU.CqrXs.Crypt.EnDeCoding;
+using EU.CqrXs.Util;
 using Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Crypto.Generators;
 using Org.BouncyCastle.Crypto.Fpe;
@@ -11,9 +12,9 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
     public class WrapKeyRFC3394
     {
 
-        public static byte[] wrapKeyRFC3394WithIV(ICipherParameters keyParam, byte[] IV, byte[] unwrappedData)
+        public static byte[] wrapKeyRFC3394WithIV(ICipherParameters parameters, byte[] unwrappedData)
         {
-            ParametersWithIV keyParamWithIV = new ParametersWithIV(keyParam, IV);
+            ParamStruct parmS = CryptHelper.GetKeyIvParams(parameters);
 
             int restLen = (8 - (unwrappedData.Length % 8));
             if (restLen > 0)
@@ -23,17 +24,20 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             }
             IBlockCipher symmetricBlockCipher = new AesEngine();
             Rfc3394WrapEngine wrapEngine = new Rfc3394WrapEngine(symmetricBlockCipher);
-            wrapEngine.Init(true, keyParamWithIV);
+            wrapEngine.Init(true, parmS.CipherParameters);
             return wrapEngine.Wrap(unwrappedData, 0, unwrappedData.Length);
         }
 
-        public static byte[] unwrapKeyRFC3394WithIV(ICipherParameters keyParam, byte[] IV, byte[] wrappedData)
+        public static byte[] unwrapKeyRFC3394WithIV(ICipherParameters parameters,  byte[] wrappedData)
         {
-            ParametersWithIV keyParamWithIV = new ParametersWithIV(keyParam, IV);
+            ParamStruct parmS = CryptHelper.GetKeyIvParams(parameters);
+            
             IBlockCipher symmetricBlockCipher = new AesEngine();
             Rfc3394WrapEngine wrapEngine = new Rfc3394WrapEngine(symmetricBlockCipher);
-            wrapEngine.Init(false, keyParamWithIV);
-            return wrapEngine.Unwrap(wrappedData, 0, wrappedData.Length);
+            wrapEngine.Init(false, parmS.CipherParameters);
+            byte[] unwraooedBytes = wrapEngine.Unwrap(wrappedData, 0, wrappedData.Length);
+
+            return EnDeCodeHelper.GetBytesTrimNulls(unwraooedBytes);
         }
 
     }

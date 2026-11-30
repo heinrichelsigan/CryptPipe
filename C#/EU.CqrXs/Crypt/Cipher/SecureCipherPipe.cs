@@ -349,15 +349,14 @@ namespace EU.CqrXs.Crypt.Cipher
                     encryptBytes = new StreamCipherBC(cpParams, true).Encrypt(inBytes);
                     break;
 
-                case CipherEnum.AES_CCM:
-                case CipherEnum.AES_GCM:
-                case CipherEnum.ASCON:
-                case CipherEnum.CHACHA_POLY:
-                case CipherEnum.WRAP_KEY_RFC3394:
-                case CipherEnum.FF3_1_FPE:
+                case CipherEnum.AesCcm:
+                case CipherEnum.AesGcm:
+                case CipherEnum.Ascon:
+                case CipherEnum.ChachaPoly:
+                case CipherEnum.WrapKeyRfc3394:
+                case CipherEnum.Ff3_1Fpe:
                     cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
-                    KeyParameter keyParamC = new KeyParameter(cpParams.keyed);
-                    encryptBytes = AeadCipher.Encrypt(cipherAlgo, keyParamC, inBytes);
+                    encryptBytes = AeadCipher.Encrypt(cipherAlgo, cpParams.CipherParameters, inBytes);
                     break;
 
                 default:
@@ -433,15 +432,14 @@ namespace EU.CqrXs.Crypt.Cipher
                     decryptBytes = new StreamCipherBC(cpParams, false).Decrypt(cipherBytes);
                     break;
 
-                case CipherEnum.AES_CCM:
-                case CipherEnum.AES_GCM:
-                case CipherEnum.ASCON:
-                case CipherEnum.CHACHA_POLY:
-                case CipherEnum.WRAP_KEY_RFC3394:
-                case CipherEnum.FF3_1_FPE:
+                case CipherEnum.AesCcm:
+                case CipherEnum.AesGcm:
+                case CipherEnum.Ascon:
+                case CipherEnum.ChachaPoly:
+                case CipherEnum.WrapKeyRfc3394:
+                case CipherEnum.Ff3_1Fpe:
                     cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
-                    KeyParameter keyParamC = new KeyParameter(cpParams.keyed);
-                    decryptBytes = AeadCipher.Decrypt(cipherAlgo, keyParamC, cipherBytes);
+                    decryptBytes = AeadCipher.Decrypt(cipherAlgo, cpParams.CipherParameters, cipherBytes);
                     break;
 
                 default:
