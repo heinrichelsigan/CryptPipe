@@ -38,6 +38,7 @@ namespace EU.CqrXs.Spooler
         Key = 0x4,
         Secure = 0x5,
         Mode = 0x6,
+        AllCiphers = 0x9,
         Verbose = 0xe,
         Help = 0xf
     }
@@ -55,6 +56,7 @@ namespace EU.CqrXs.Spooler
     /// -D | --Decrypt 
     /// -M | --mode={CBC|CFB|ECB} default: CFB
     /// -S | --secure
+    /// -A | --allCiphers
     /// -V | --verbose
     /// -? | --help
     /// </summary>
@@ -70,10 +72,11 @@ namespace EU.CqrXs.Spooler
     /// -D | --Decrypt 
     /// -M | --mode={CBC|CFB|ECB} default: CFB
     /// -S | --secure
+    /// -A | --allCiphers
     /// -V | --verbose      // verbose output
     /// -? | --help\n";
         // generic spooler variables
-        static bool decryptDirection = false, verbose = false, secureCipher = false;
+        private static bool decryptDirection = false, verbose = false, secureCipher = false, allCiphers = false;
         static string inDir = "", outDir = ""; // , keyFile = "";
         static string[] keys = new string[0], files = new string[0];
 
@@ -161,7 +164,8 @@ namespace EU.CqrXs.Spooler
                     if (!decryptDirection) // encrypting
                     {
                         // CipherPipe and all CipherEnum's
-                        cPipe = new CipherPipe(passKey, keyHash.Hash(passKey), encodingType, zipType, keyHash, cmode2);
+                        cPipe = new CipherPipe(passKey, keyHash.Hash(passKey), encodingType, zipType, keyHash, cmode2,
+                            Program.allCiphers);
                         PrintCipherPipe(cPipe, decryptDirection);
                         outBytes = cPipe.EncryptEncodeBytes(inBytes, passKey, keyHash.Hash(passKey), encodingType, zipType, keyHash, cmode2);
                         ofName += cPipe.PipeFullExtension;
@@ -200,7 +204,7 @@ namespace EU.CqrXs.Spooler
                     if (!decryptDirection) // encrypting
                     {
                         // CipherPipe and all CipherEnum's
-                        sPipe = new SecureCipherPipe(keyHash.Hash(passKey), cmode2, false);
+                        sPipe = new SecureCipherPipe(keyHash.Hash(passKey), cmode2, Program.allCiphers);
                         sPipe.ZType = zipType;
                         sPipe.EncodeType = encodingType;
                         
@@ -273,6 +277,12 @@ namespace EU.CqrXs.Spooler
 
             switch (arg[0])
             {
+                case 'A':
+                case 'a':
+                    optEnum = OptSpoolEnum.AllCiphers;
+                    optArgs[0] = optEnum.ToString();
+                    Program.allCiphers = true;
+                    return optArgs;
                 case 'I':
                 case 'i':
                     optEnum = OptSpoolEnum.InDir;

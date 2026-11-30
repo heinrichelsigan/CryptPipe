@@ -22,6 +22,7 @@ Usage:  EU.CqrXs.Console.exe
         |   default: base64
     -D  | --Decrypt [ = Inverse_Pipe_Direction ]  
     -S  | --secureCipher (uses SecureCipherPipe with always GZip, Base64 and different hashes in every pipe stage)
+    -A  | --allCiphers  (use Stream- & Aead-Ciphers too, when generating pipe with key)
     -o  | --outFile= | --outText=EnviromentVariable | --outStd            
     -V  | --verbose 
     -?  | --gethelp

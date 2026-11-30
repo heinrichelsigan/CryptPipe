@@ -15,7 +15,7 @@
         Encode = 0x6,
         OutP = 0x7,
         DeCrypt = 0x8,
-        // SymmCipher = 0x9,
+        AllCiphers = 0x9,
         Mode = 0xa,
         SecureCipher = 0xc,
         Verbose = 0xe,
@@ -50,6 +50,11 @@
 
             switch (arg[0])
             {
+                case 'A':
+                case 'a':
+                    optEnum = OptEnum.AllCiphers;
+                    optArgs[0] = optEnum.ToString();
+                    return optArgs;
                 case 'I':
                 case 'i':
                     optEnum = OptEnum.InParam;

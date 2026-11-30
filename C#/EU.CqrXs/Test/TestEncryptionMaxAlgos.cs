@@ -16,6 +16,9 @@ namespace EU.CqrXs.Test
     [TestClass]
     public sealed class TestEncryptionMaxAlgos
     {
+        protected bool allCiphers = false;
+        protected CipherMode2 cmode2 = CipherMode2.ECB;
+        
         [TestMethod]
         public void TestPartiallyEncryptionMaxAlgorithmsBytes()
         {           
@@ -60,7 +63,8 @@ namespace EU.CqrXs.Test
                 i++;
 
                 string hashIv = kHash.Hash(email);
-                CipherPipe pipe = new CipherPipe(email, hashIv, encType, zType, kHash);
+                CipherPipe pipe = new CipherPipe(email, hashIv, encType, zType, kHash, cmode2, allCiphers);
+                allCiphers = !allCiphers;
                 string pipeText = pipe.PipeString;
 
                 byte[] plainBytes = File.ReadAllBytes(fileByesTest);

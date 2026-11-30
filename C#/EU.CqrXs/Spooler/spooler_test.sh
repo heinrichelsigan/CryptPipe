@@ -44,12 +44,12 @@ if [ $SECPIPE -lt 1 ] ; then
 else 
 # SECPIPE spool & encrypt
 	echo "$0: Encrypting files in ./In/ to ./Encrypt/ using key jo@io.cqrxs.eu "
-	echo "./EU.CqrXs.Spooler -V -S -k=jo@io.cqrxs.eu -i=./In/ -o=./Encrypt/  "
-	./EU.CqrXs.Spooler -V -S -k=jo@io.cqrxs.eu -i=./In/ -o=./Encrypt/
+	echo "./EU.CqrXs.Spooler -V -S -A -k=jo@io.cqrxs.eu -i=./In/ -o=./Encrypt/  "
+	./EU.CqrXs.Spooler -V -S -A -k=jo@io.cqrxs.eu -i=./In/ -o=./Encrypt/
 # SECPIPE spool & decrypt
 	echo "$0: Decrypting files in ./Encrypt/ to ./Out/ using key jo@io.cqrxs.eu "
-	echo "./EU.CqrXs.Spooler -V -D -S -k=jo@io.cqrxs.eu -i=./Encrypt/ -o=./Out/ "
-	./EU.CqrXs.Spooler -V -D -S -k=jo@io.cqrxs.eu -i=./Encrypt/ -o=./Out/
+	echo "./EU.CqrXs.Spooler -V -D -S -A -k=jo@io.cqrxs.eu -i=./Encrypt/ -o=./Out/ "
+	./EU.CqrXs.Spooler -V -D -S -A -k=jo@io.cqrxs.eu -i=./Encrypt/ -o=./Out/
 fi
 #
 # spooler finished

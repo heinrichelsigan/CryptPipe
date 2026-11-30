@@ -10,6 +10,7 @@ Usage:  EU.CqrXs.Spooler.exe
 		-k  | --key={Key} 	(read from stdin, when parameter is missing to have real secret)
         -V  | --verbose 	(verbose output)
         -S  | --secure 	    (use SecureCipherPipe instead of CipherPipe)
+        -A  | --allCiphers  (use Stream- & Aead-Ciphers too, when generating pipe with key)
         -?  | --gethelp		(shows that help)
 
 Example:

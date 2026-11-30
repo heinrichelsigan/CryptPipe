@@ -52,7 +52,7 @@ namespace EU.CqrXs.Console
         static readonly string? progName = System.Environment.ProcessPath;
         static readonly string? progDirectory = Path.GetDirectoryName(Environment.GetCommandLineArgs()[0]);
         static string? inName = null, outName = null, outEnviron = null;
-        static bool reverseDirection = false, verbose = false, secureCipher = false;
+        private static bool reverseDirection = false, verbose = false, secureCipher = false, allCiphers = false;
         static FileInfo? inFile = null, outFile = null;
         static byte[]? inBytes = null, outBytes = null;
         static string passKey = "";
@@ -84,6 +84,9 @@ namespace EU.CqrXs.Console
                 string optStr = optArgs[1];
                 switch (optEnum)
                 {
+                   case OptEnum.AllCiphers:
+                       allCiphers = true;
+                       break;
                     case OptEnum.InParam:
                         inName = optStr;
                         if (string.IsNullOrEmpty(inName))
@@ -222,7 +225,7 @@ namespace EU.CqrXs.Console
                 // Create cipher pipe for en-/decryption
                 SecureCipherPipe cpipe = (algos.Length > 0 || string.IsNullOrEmpty(passKey)) ?
                                 new SecureCipherPipe(algos, Constants.PIPE_MAX_LEN, cmode2) :
-                                new SecureCipherPipe(passKey, cmode2, false);
+                                new SecureCipherPipe(passKey, cmode2, allCiphers);
 
                 PrintSecureCipherPipe(cpipe, reverseDirection);
                 outBytes = cpipe.CryptCodeBytes(inBytes, passKey ?? "", reverseDirection, cmode2);
@@ -242,7 +245,7 @@ namespace EU.CqrXs.Console
             // Create cipher pipe for en-/decryption
             CipherPipe pipe = (algos.Length > 0 || string.IsNullOrEmpty(passKey)) ?
                             new CipherPipe(algos, Constants.PIPE_MAX_LEN, encodingType, zipType, keyHash, cmode2) :
-                            new CipherPipe(passKey, keyHash.Hash(passKey), encodingType, zipType, keyHash, cmode2, verbose);
+                            new CipherPipe(passKey, keyHash.Hash(passKey), encodingType, zipType, keyHash, cmode2, allCiphers);
 
             PrintCipherPipe(pipe, reverseDirection);
             outBytes = pipe.CryptCodeBytes(inBytes,
@@ -293,6 +296,7 @@ namespace EU.CqrXs.Console
         |   default: ECB
     -D  | --Decrypt [ = Inverse_Pipe_Direction ]  
     -S  | --secureCipher (uses SecureCipherPipe with always GZip, Base64 and different hashes in every pipe stage)
+    -A  | --allChiphers (uncludes several SymmetricBlock-, Stream- and AeadCiphers in auto generated cCipherPipe) 
     -o  | --outFile= | --outText=EnviromentVariable | --outStd            
     -V  | --verbose 
     -?  | --gethelp");
@@ -305,8 +309,8 @@ namespace EU.CqrXs.Console
     EU.CqrXs.Console.exe -i=.\README.MD -k=Hallo -z=gzip  -C=BlowFish,Fish2,Fish3 -e=base64 -o=.\README.MD.gz.BfF.base64
     EU.CqrXs.Console.exe -D -i=.\README.MD.gz.BfF.base64 -e=base64 -C=BlowFish,Fish2,Fish3 -p=Hallo -z=gzip -o=.\READ_GUNZIP.txt
 
-    EU.CqrXs.Console.exe -i=.\README.MD -z=bz -k=heinrichelsigan.area23.at -H=Whirlpool -e=hex32 -o=.\README.MD.Whirlpool.bz.Hex32
-    EU.CqrXs.Console.exe -D -i=.\README.MD.Whirlpool.bz.Hex32 -e=hex32 -k=heinrichelsigan.area23.at -H=Whirlpool -z=bz -o=.\READ_BUNZIP.txt
+    EU.CqrXs.Console.exe -i=.\README.MD -A -z=bz -k=heinrichelsigan.area23.at -H=Whirlpool -e=hex32 -o=.\README.MD.Whirlpool.bz.Hex32
+    EU.CqrXs.Console.exe -D -i=.\README.MD.Whirlpool.bz.Hex32 -A -e=hex32 -k=heinrichelsigan.area23.at -H=Whirlpool -z=bz -o=.\READ_BUNZIP.txt
 
     EU.CqrXs.Console.exe -i=.\README.MD -z=zip -k=io.cqrxs.eu -C=Aes,Blowfish,Des3,Fish2,Fish3,Seed,Serpent,SM4 -H=SCrypt -e=uu -o=.\README.MD.SCrypt.zip.uu
     EU.CqrXs.Console.exe -D -i=.\README.MD.SCrypt.zip.uu -e=uu -k=io.cqrxs.eu -C=Aes,Blowfish,Des3,Fish2,Fish3,Seed,Serpent,SM4 -H=SCrypt -z=zip -o=.\READ_UNZIP.txt

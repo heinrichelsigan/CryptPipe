@@ -12,8 +12,8 @@ EU.CqrXs.Console.exe -V -D  -i=.\README_MD.base16 -e=base16 -o=.\READ_MD.txt
 EU.CqrXs.Console.exe -V -i=.\README.MD -k=heinrich.elsigan@heinrichelsigan.area23.at  -H=Sha256  -z=gzip  -C=BlowFish,Fish2,Fish3 -e=ascii85 -o=.\README.MD.gz.BfF.ascii85
 EU.CqrXs.Console.exe -V -D -i=.\README.MD.gz.BfF.ascii85 -k=heinrich.elsigan@heinrichelsigan.area23.at -H=Sha256 -e=ascii85 -C=BlowFish,Fish2,Fish3 -z=gzip -o=.\READ_GUNZIP.txt 
  
-EU.CqrXs.Console.exe -V -M=CFB -i=.\README.MD -z=bz -k=heinrich.elsigan@heinrichelsigan.area23.at -H=Whirlpool -e=hex32 -o=.\README.MD.Whirlpool.bz.Hex32 
-EU.CqrXs.Console.exe -V -D -M=CFB -i=.\README.MD.Whirlpool.bz.Hex32 -e=hex32 -k=heinrich.elsigan@heinrichelsigan.area23.at -H=Whirlpool -z=bz -o=.\READ_BUNZIP.txt 
+EU.CqrXs.Console.exe -V -M=CFB -i=.\README.MD -A -z=bz -k=heinrich.elsigan@heinrichelsigan.area23.at -H=Whirlpool -e=hex32 -o=.\README.MD.Whirlpool.bz.Hex32 
+EU.CqrXs.Console.exe -V -D -M=CFB -i=.\README.MD.Whirlpool.bz.Hex32 -A -e=hex32 -k=heinrich.elsigan@heinrichelsigan.area23.at -H=Whirlpool -z=bz -o=.\READ_BUNZIP.txt 
 
 EU.CqrXs.Console.exe -M=CBC -i=.\README.MD  -k=io.cqrxs.eu -H=SCrypt -z=zip -C=Aes,Blowfish,ChaCha.Des3,Fish2,Fish3,RC4,Serpent  -e=uu -o=.\README.MD.SCrypt.zip.uu
 EU.CqrXs.Console.exe -D -M=CBC -i=.\README.MD.SCrypt.zip.uu -e=uu -k=io.cqrxs.eu -H=SCrypt -z=zip -C=Aes,Blowfish,ChaCha.Des3,Fish2,Fish3,RC4,Serpent   -o=.\READ_UNZIP.txt

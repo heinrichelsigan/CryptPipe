@@ -13,6 +13,10 @@ namespace EU.CqrXs.Test
     [TestClass]
     public sealed class TestCipherPipes
     {
+        
+        protected bool allCiphers = false;
+        protected CipherMode2 cmode2 = CipherMode2.ECB;
+        
         [TestMethod]
         public void TestAllCipherPipes()
         {
@@ -65,7 +69,9 @@ namespace EU.CqrXs.Test
                 i++;
 
                 string hashIv = kHash.Hash(email);
-                CipherPipe pipe = new CipherPipe(email, hashIv, encType, zType, kHash);
+                CipherPipe pipe = new CipherPipe(email, hashIv, encType, zType, kHash, cmode2, allCiphers);
+                
+                allCiphers = !allCiphers;
                 string pipeText = pipe.PipeString;
 
                 string saveFile = "";

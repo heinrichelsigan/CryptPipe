@@ -21,11 +21,11 @@ goto end
 
 :secpipe
 echo "SecureCipherPipe: Encrypting files in .\In\ to .\Encrypt\ using key jo@io.cqrxs.eu "
-echo "EU.CqrXs.Spooler.exe -V -S -k=jo@io.cqrxs.eu -i=.\In\ -o=.\Encrypt\  "
-EU.CqrXs.Spooler.exe -V -S -k=jo@io.cqrxs.eu -i=.\In\ -o=.\Encrypt\ 
+echo "EU.CqrXs.Spooler.exe -V -S -A -k=jo@io.cqrxs.eu -i=.\In\ -o=.\Encrypt\  "
+EU.CqrXs.Spooler.exe -V -S -A -k=jo@io.cqrxs.eu -i=.\In\ -o=.\Encrypt\ 
 echo "SecureCipherPipe: Decrypting files in .\Encrypt\ to .\Out\ using key jo@io.cqrxs.eu "
-echo "EU.CqrXs.Spooler.exe -V -D -S -k=jo@io.cqrxs.eu -i=.\Encrypt\ -o=.\Out\ "
-EU.CqrXs.Spooler.exe -V -D -S -k=jo@io.cqrxs.eu -i=.\Encrypt\ -o=.\Out\ 
+echo "EU.CqrXs.Spooler.exe -V -D -S -A -k=jo@io.cqrxs.eu -i=.\Encrypt\ -o=.\Out\ "
+EU.CqrXs.Spooler.exe -V -D -S -A -k=jo@io.cqrxs.eu -i=.\Encrypt\ -o=.\Out\ 
 goto end
 
 
