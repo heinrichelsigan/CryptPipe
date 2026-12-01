@@ -1,6 +1,5 @@
 ﻿using EU.CqrXs.Util;
 using Org.BouncyCastle.Crypto;
-using Org.BouncyCastle.Crypto.Engines;
 using Org.BouncyCastle.Crypto.Modes;
 using Org.BouncyCastle.Crypto.Parameters;
 using System.Text;
@@ -21,10 +20,11 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             int macSize = 128;
             byte[] nonce = new byte[12];
             byte[] nonceIv = paramS.ivBytes.Length == 0 ? Encoding.UTF8.GetBytes(Constants.AUTHOR_IV) : paramS.ivBytes;
+            // byte[] nonceIv = Encoding.UTF8.GetBytes(Constants.AUTHOR_IV);
             Array.Copy(nonceIv, nonce, 12);
             byte[] associatedText = Encoding.UTF8.GetBytes(Constants.AUTHOR_EMAIL);
+            
             AeadParameters keyParamAead = new AeadParameters(paramS.keyParameter, macSize, nonce, associatedText);
-
             cipher.Init(true, keyParamAead);
 
             int outputSize = cipher.GetOutputSize(plainTextData.Length);
@@ -42,10 +42,13 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             int macSize = 128;
             byte[] nonce = new byte[12];
             byte[] nonceIv = paramS.ivBytes.Length == 0 ? Encoding.UTF8.GetBytes(Constants.AUTHOR_IV) : paramS.ivBytes;
+            // byte[] nonceIv = Encoding.UTF8.GetBytes(Constants.AUTHOR_IV);
             Array.Copy(nonceIv, nonce, 12);
             byte[] associatedText = Encoding.UTF8.GetBytes(Constants.AUTHOR_EMAIL);
+            
             AeadParameters keyParamAead = new AeadParameters(paramS.keyParameter, macSize, nonce, associatedText);
             cipher.Init(false, keyParamAead);
+            
             int outputSize = cipher.GetOutputSize(cipherTextData.Length);
             byte[] plainTextData = new byte[outputSize];
             int result = cipher.ProcessBytes(cipherTextData, 0, cipherTextData.Length, plainTextData, 0);

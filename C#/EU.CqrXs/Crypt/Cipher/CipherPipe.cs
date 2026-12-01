@@ -225,7 +225,7 @@ namespace EU.CqrXs.Crypt.Cipher
         {
             includeStremCiphers = streamCiphers;
             int moduloMax = (includeStremCiphers) ? 
-                Constants.PIPE_AEAD_AUTO_MODULO_MAX :
+                Constants.PIPE_STREAM_AUTO_MODULO_MAX :
                 Constants.PIPE_SYMMCIPHER_AUTO_MODULO_MAX;
             // What ever is entered here as parameter, maxpipe has to be not greater Constants.PIPE_MAX_LEN, because of no such agency
             maxpipe = (maxpipe > Constants.PIPE_MAX_LEN) ? Constants.PIPE_MAX_LEN : maxpipe; // if somebody wants more, he/she/it gets less
@@ -1015,8 +1015,16 @@ namespace EU.CqrXs.Crypt.Cipher
                 using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(mergeimg))
                 {
                     w = Constants.PIPE_IMG_WIDTH_OFFSET;
-                    char ch = this.InPipe[i].GetCipherChar();
+                    CipherEnum cipher = this.InPipe[i];
+                    char ch = cipher.GetCipherChar();
                     bmpName = $"arrow_right-{i:x1}";
+                    if (cipher.IsStreamCipher())
+                        bmpName = $"Arrow_Sharp_Right_{i:x1}";                    
+                    if (cipher.IsAeadCipher())
+                        bmpName = $"Arrow_Composed_Right_{i:x1}";
+                    if (cipher.IsWrapCipher())
+                        bmpName = "WrapKeyRfc3394";
+
                     object obj = Properties.Resource.ResourceManager.GetObject(bmpName, CultureInfo.CurrentCulture);
                     ximage = new Bitmap(((System.Drawing.Bitmap)(obj)));
                     g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, w, 64));
@@ -1127,8 +1135,17 @@ namespace EU.CqrXs.Crypt.Cipher
                 {
                     w = Constants.PIPE_IMG_WIDTH_OFFSET;
                     int r = Constants.PIPE_REVERSE_FROM - i;
-                    char ch = this.OutPipe[i].GetCipherChar();
+                    
+                    CipherEnum cipher = this.OutPipe[i];
+                    char ch = cipher.GetCipherChar();
                     bmpName = $"arrow_right-{r:x1}";
+                    if (cipher.IsStreamCipher())
+                        bmpName = $"Arrow_Sharp_Right_{r:x1}";
+                    if (cipher.IsAeadCipher())
+                        bmpName = $"Arrow_Composed_Right_{r:x1}";
+                    if (cipher.IsWrapCipher())
+                        bmpName = "WrapKeyRfc3394";
+
                     object obj = Properties.Resource.ResourceManager.GetObject(bmpName, CultureInfo.CurrentCulture);
                     ximage = new Bitmap(((System.Drawing.Bitmap)(obj)), new Size(64, 64));
                     g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, w, 64));

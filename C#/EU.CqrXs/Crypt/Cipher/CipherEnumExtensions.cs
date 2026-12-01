@@ -124,6 +124,48 @@ namespace EU.CqrXs.Crypt.Cipher
             return s;
         }
 
+
+        public static bool IsSymmBlockCipher(this CipherEnum cipher) => ((int)cipher < 0x1d);
+
+        public static bool IsStreamCipher(this CipherEnum cipher)
+        {
+            switch (cipher)
+            {
+                case CipherEnum.ChaCha:
+                case CipherEnum.ChaCha7539:
+                case CipherEnum.Salsa20:
+                case CipherEnum.XChaCha20:
+                case CipherEnum.XSalsa20:
+                case CipherEnum.HC128:
+                case CipherEnum.HC256:
+                case CipherEnum.Isaac:
+                case CipherEnum.RC4:
+                case CipherEnum.Vmpc:
+                case CipherEnum.VmpcKsa3:
+                    return true;
+            }
+            return false;
+        }
+
+
+        public static bool IsAeadCipher(this CipherEnum cipher)
+        {           
+            switch (cipher)
+            {
+                case CipherEnum.AesCcm:
+                case CipherEnum.AesGcm:
+                case CipherEnum.Ascon:
+                case CipherEnum.ChachaPoly:
+                case CipherEnum.Ff3_1Fpe:
+                    return true;
+            }
+            return false;
+        }
+
+
+        public static bool IsWrapCipher(this CipherEnum cipher) => (cipher == CipherEnum.WrapKeyRfc3394);
+
+
         /// <summary>
         /// parses pipe semicolon separated pipe string to CipherList
         /// </summary>

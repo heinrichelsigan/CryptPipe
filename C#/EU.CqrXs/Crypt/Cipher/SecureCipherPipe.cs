@@ -163,7 +163,7 @@ namespace EU.CqrXs.Crypt.Cipher
            
             includeStremCiphers = otherCiphers;
             int modulo = (otherCiphers) ?
-                Constants.PIPE_AEAD_AUTO_MODULO_MAX :
+                Constants.PIPE_STREAM_AUTO_MODULO_MAX :
                 Constants.PIPE_SYMMCIPHER_AUTO_MODULO_MAX;
 
             List<CipherEnum> pipeList = new List<CipherEnum>();

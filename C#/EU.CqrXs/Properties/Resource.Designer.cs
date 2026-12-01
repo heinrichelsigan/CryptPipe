@@ -72,6 +72,86 @@ namespace EU.CqrXs.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap Arrow_Composed_Right_0 {
+            get {
+                object obj = ResourceManager.GetObject("Arrow_Composed_Right_0", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Arrow_Composed_Right_1 {
+            get {
+                object obj = ResourceManager.GetObject("Arrow_Composed_Right_1", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Arrow_Composed_Right_2 {
+            get {
+                object obj = ResourceManager.GetObject("Arrow_Composed_Right_2", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Arrow_Composed_Right_3 {
+            get {
+                object obj = ResourceManager.GetObject("Arrow_Composed_Right_3", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Arrow_Composed_Right_4 {
+            get {
+                object obj = ResourceManager.GetObject("Arrow_Composed_Right_4", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Arrow_Composed_Right_5 {
+            get {
+                object obj = ResourceManager.GetObject("Arrow_Composed_Right_5", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Arrow_Composed_Right_6 {
+            get {
+                object obj = ResourceManager.GetObject("Arrow_Composed_Right_6", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Arrow_Composed_Right_7 {
+            get {
+                object obj = ResourceManager.GetObject("Arrow_Composed_Right_7", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap arrow_right_0 {
             get {
                 object obj = ResourceManager.GetObject("arrow_right-0", resourceCulture);
@@ -225,6 +305,86 @@ namespace EU.CqrXs.Properties {
         internal static System.Drawing.Bitmap arrow_right_f {
             get {
                 object obj = ResourceManager.GetObject("arrow_right-f", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Arrow_Sharp_Right_0 {
+            get {
+                object obj = ResourceManager.GetObject("Arrow_Sharp_Right_0", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Arrow_Sharp_Right_1 {
+            get {
+                object obj = ResourceManager.GetObject("Arrow_Sharp_Right_1", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Arrow_Sharp_Right_2 {
+            get {
+                object obj = ResourceManager.GetObject("Arrow_Sharp_Right_2", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Arrow_Sharp_Right_3 {
+            get {
+                object obj = ResourceManager.GetObject("Arrow_Sharp_Right_3", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Arrow_Sharp_Right_4 {
+            get {
+                object obj = ResourceManager.GetObject("Arrow_Sharp_Right_4", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Arrow_Sharp_Right_5 {
+            get {
+                object obj = ResourceManager.GetObject("Arrow_Sharp_Right_5", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Arrow_Sharp_Right_6 {
+            get {
+                object obj = ResourceManager.GetObject("Arrow_Sharp_Right_6", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Arrow_Sharp_Right_7 {
+            get {
+                object obj = ResourceManager.GetObject("Arrow_Sharp_Right_7", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -440,7 +600,7 @@ namespace EU.CqrXs.Properties {
         ///The &apos;configure-debian&apos; package provides a unified front end for doing this,
         ///as well.
         ///%
-        ///Debian Hint #3: Y [rest of string was truncated]&quot;;.
+        ///Debian Hint #4: Y [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string fortune_u8 {
             get {
@@ -532,6 +692,16 @@ namespace EU.CqrXs.Properties {
         internal static System.Drawing.Bitmap ImageHash {
             get {
                 object obj = ResourceManager.GetObject("ImageHash", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap WrapKeyRfc3394 {
+            get {
+                object obj = ResourceManager.GetObject("WrapKeyRfc3394", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }

@@ -2444,6 +2444,46 @@
               Looks up a localized string similar to EU.CqrXs.
             </summary>
         </member>
+        <member name="P:EU.CqrXs.Properties.Resource.Arrow_Composed_Right_0">
+            <summary>
+              Looks up a localized resource of type System.Drawing.Bitmap.
+            </summary>
+        </member>
+        <member name="P:EU.CqrXs.Properties.Resource.Arrow_Composed_Right_1">
+            <summary>
+              Looks up a localized resource of type System.Drawing.Bitmap.
+            </summary>
+        </member>
+        <member name="P:EU.CqrXs.Properties.Resource.Arrow_Composed_Right_2">
+            <summary>
+              Looks up a localized resource of type System.Drawing.Bitmap.
+            </summary>
+        </member>
+        <member name="P:EU.CqrXs.Properties.Resource.Arrow_Composed_Right_3">
+            <summary>
+              Looks up a localized resource of type System.Drawing.Bitmap.
+            </summary>
+        </member>
+        <member name="P:EU.CqrXs.Properties.Resource.Arrow_Composed_Right_4">
+            <summary>
+              Looks up a localized resource of type System.Drawing.Bitmap.
+            </summary>
+        </member>
+        <member name="P:EU.CqrXs.Properties.Resource.Arrow_Composed_Right_5">
+            <summary>
+              Looks up a localized resource of type System.Drawing.Bitmap.
+            </summary>
+        </member>
+        <member name="P:EU.CqrXs.Properties.Resource.Arrow_Composed_Right_6">
+            <summary>
+              Looks up a localized resource of type System.Drawing.Bitmap.
+            </summary>
+        </member>
+        <member name="P:EU.CqrXs.Properties.Resource.Arrow_Composed_Right_7">
+            <summary>
+              Looks up a localized resource of type System.Drawing.Bitmap.
+            </summary>
+        </member>
         <member name="P:EU.CqrXs.Properties.Resource.arrow_right_0">
             <summary>
               Looks up a localized resource of type System.Drawing.Bitmap.
@@ -2520,6 +2560,46 @@
             </summary>
         </member>
         <member name="P:EU.CqrXs.Properties.Resource.arrow_right_f">
+            <summary>
+              Looks up a localized resource of type System.Drawing.Bitmap.
+            </summary>
+        </member>
+        <member name="P:EU.CqrXs.Properties.Resource.Arrow_Sharp_Right_0">
+            <summary>
+              Looks up a localized resource of type System.Drawing.Bitmap.
+            </summary>
+        </member>
+        <member name="P:EU.CqrXs.Properties.Resource.Arrow_Sharp_Right_1">
+            <summary>
+              Looks up a localized resource of type System.Drawing.Bitmap.
+            </summary>
+        </member>
+        <member name="P:EU.CqrXs.Properties.Resource.Arrow_Sharp_Right_2">
+            <summary>
+              Looks up a localized resource of type System.Drawing.Bitmap.
+            </summary>
+        </member>
+        <member name="P:EU.CqrXs.Properties.Resource.Arrow_Sharp_Right_3">
+            <summary>
+              Looks up a localized resource of type System.Drawing.Bitmap.
+            </summary>
+        </member>
+        <member name="P:EU.CqrXs.Properties.Resource.Arrow_Sharp_Right_4">
+            <summary>
+              Looks up a localized resource of type System.Drawing.Bitmap.
+            </summary>
+        </member>
+        <member name="P:EU.CqrXs.Properties.Resource.Arrow_Sharp_Right_5">
+            <summary>
+              Looks up a localized resource of type System.Drawing.Bitmap.
+            </summary>
+        </member>
+        <member name="P:EU.CqrXs.Properties.Resource.Arrow_Sharp_Right_6">
+            <summary>
+              Looks up a localized resource of type System.Drawing.Bitmap.
+            </summary>
+        </member>
+        <member name="P:EU.CqrXs.Properties.Resource.Arrow_Sharp_Right_7">
             <summary>
               Looks up a localized resource of type System.Drawing.Bitmap.
             </summary>
@@ -2637,7 +2717,7 @@
             The &apos;configure-debian&apos; package provides a unified front end for doing this,
             as well.
             %
-            Debian Hint #3: Y [rest of string was truncated]&quot;;.
+            Debian Hint #4: Y [rest of string was truncated]&quot;;.
              </summary>
         </member>
         <member name="P:EU.CqrXs.Properties.Resource.github_uri">
@@ -2681,6 +2761,11 @@
             </summary>
         </member>
         <member name="P:EU.CqrXs.Properties.Resource.ImageHash">
+            <summary>
+              Looks up a localized resource of type System.Drawing.Bitmap.
+            </summary>
+        </member>
+        <member name="P:EU.CqrXs.Properties.Resource.WrapKeyRfc3394">
             <summary>
               Looks up a localized resource of type System.Drawing.Bitmap.
             </summary>
