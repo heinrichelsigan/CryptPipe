@@ -46,7 +46,8 @@ import javax.swing.JMenuItem;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.KeyStroke;
-
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.event.MenuKeyEvent;
 
 /**
@@ -709,7 +710,25 @@ public class CqrJdFrame extends CqrBaseFrame {
 		jTextField_Key = new JTextField();
 		jTextField_Key.setText(Constants.AUTHOR_EMAIL);
 		jTextField_Key.setBounds(48,30,640,25);
-		jTextField_Key.setFont(cryptFont);		
+		jTextField_Key.setFont(cryptFont);
+		jTextField_Key.getDocument().addDocumentListener(new DocumentListener() {
+			public void changedUpdate(DocumentEvent e) {
+				warn();
+			}
+			public void removeUpdate(DocumentEvent e) {
+				warn();
+			}
+			public void insertUpdate(DocumentEvent e) {
+				warn();
+			}
+
+			public void warn() {
+				if (jTextField_Key.getText().length() > 0) {
+					hashKey_action();
+				}
+			}
+		});
+		jTextField_Key.addActionListener(lSymAction);
 		getContentPane().add(jTextField_Key);
 		
 		jButton_setPipe = new JButton();
@@ -726,8 +745,6 @@ public class CqrJdFrame extends CqrBaseFrame {
 		jComboBox_Hash.setFont(cryptFont);
 		jComboBox_Hash.addItemListener(new JComboBoxChangeListener());
 		getContentPane().add(jComboBox_Hash);
-		selectItemByString(jComboBox_Hash, menuHash, "Empty");
-
 
 		jLabelImgHash = new JLabel(ImageHelper.getImgHash());
 		jLabelImgHash.setBounds(12, 67, 40, 30);
@@ -754,8 +771,8 @@ public class CqrJdFrame extends CqrBaseFrame {
 		jButton_hashPipe.setText("Hash Pipe");
 		jButton_hashPipe.setFont(cryptFont);		
 		jButton_hashPipe.addActionListener(lSymAction);
-		getContentPane().add(jButton_hashPipe);	
-		
+		getContentPane().add(jButton_hashPipe);
+
 		jComboBox_Zip = new JComboBox<>(ZipType.getNames());
 		jComboBox_Zip.setBounds(8, 112, 96, 25);
 		jComboBox_Zip.setFont(cryptFont);
@@ -879,7 +896,9 @@ public class CqrJdFrame extends CqrBaseFrame {
 		jLabel_statusDestination.setText("");
 		getContentPane().add(jLabel_statusDestination);
 
-		setVisible(true);	
+		selectItemByString(jComboBox_Hash, menuHash, "Hex");
+		setVisible(true);
+		hashKey_action();
 		
 	}
 
@@ -1312,7 +1331,12 @@ public class CqrJdFrame extends CqrBaseFrame {
 			BufferedImage pipeImg = CipherPipe.drawCipherPipe(pipe);
 			dropPanel.setPipeImg(pipeImg, pipe.getPipeString());
 
-			setInfoMsg("Set pipe to: " + pipe.getPipeString());
+			if (cipherEnums == null || cipherEnums.length == 0 && isMenuItemChecked(menuOptions_menuWarnings_itemWarnOnEmptyPipe)) {
+				setInfoMsg("Pipe has no cipher algos! ");
+			} else {
+				setInfoMsg("Hashed pipe to: " + pipe.getPipeString());
+			}
+
 			
 		} catch (Exception e) {
 			DbgWriter.msgex(e, true);
@@ -1341,7 +1365,11 @@ public class CqrJdFrame extends CqrBaseFrame {
 			BufferedImage pipeImg = CipherPipe.drawCipherPipe(pipe);
 			dropPanel.setPipeImg(pipeImg, pipe.getPipeString());
 
-			setInfoMsg("Hashed pipe to: " + pipe.getPipeString());
+			if (cipherEnums == null || cipherEnums.length == 0 && isMenuItemChecked(menuOptions_menuWarnings_itemWarnOnEmptyPipe)) {
+				setInfoMsg("Pipe has no cipher algos! ");
+			} else {
+				setInfoMsg("Hashed pipe to: " + pipe.getPipeString());
+			}
 			
 		} catch (Exception e) {
 			DbgWriter.msgex(e, true);
@@ -1374,12 +1402,12 @@ public class CqrJdFrame extends CqrBaseFrame {
 			
 			// TODO: reset JComboBoxes jComboBox_Algo
 			selectItemByString(jComboBox_Encoding, menuEncoding, "Base64");
-			selectItemByString(jComboBox_Hash, menuHash, "Empty");
+			selectItemByString(jComboBox_Hash, menuHash, "Hex");
 			selectItemByString(jComboBox_Zip, menuZip, "None");
 			// reset CipherMode2 to CFB
 			selectCipherMode2MenuItem(CipherMode2.ECB);
 
-			dropPanel.setPipeImg(null, "");
+			dropPanel.setPipeImg(ImageHelper.getJarIncludedImage("eu/cqrxs/gui/img/cipherpipeblank.png"), "");
 			dropPanel.resetFileLabels();			
 			setInfoMsg("Form cleared.");
 			
@@ -1413,13 +1441,20 @@ public class CqrJdFrame extends CqrBaseFrame {
 		CipherEnum[] cipherEnums = pipe.getInPipe();
 		for (int ci = 0; ci < cipherEnums.length; ci++)
 			pipeString = pipeString + cipherEnums[ci].getName() + ";";
-        
-		DbgWriter.msg(String.format("PipeString: %s \nEncoding: %s Hashing: %s zipping; %s", 
-		 		pipeString, encodeType.getName(), keyHash.getName(), zipType.getName()), false);
+
+		if (cipherEnums == null || cipherEnums.length == 0 && isMenuItemChecked(menuOptions_menuWarnings_itemWarnOnEmptyPipe)) {
+			setInfoMsg("Pipe has no cipher algos!");
+			DbgWriter.msg(String.format("Pipe: %s \nEncoding: %s Hashing: %s zipping; %s has no cipher algos!",
+					pipeString, encodeType.getName(), keyHash.getName(), zipType.getName()), false);
+		}  else {
+			DbgWriter.msg(String.format("PipeString: %s \nEncoding: %s Hashing: %s zipping; %s",
+					pipeString, encodeType.getName(), keyHash.getName(), zipType.getName()), false);
+		}
 		saveFileName = "";
 
 		BufferedImage pipeImg = CipherPipe.drawCipherPipe(pipe);
 		dropPanel.setPipeImg(pipeImg, pipe.getPipeString());
+
 
 		try {
 			DbgWriter.msg(String.format("pipe.encrypt with key=%s, hash=%s, \nencode=%s keyHash=%s, zip=%s", 
@@ -1490,9 +1525,15 @@ public class CqrJdFrame extends CqrBaseFrame {
 		String pipeSting = "";
 		for (int ci = 0; ci < cipherEnums.length; ci++)
 			pipeSting = pipeSting + cipherEnums[ci].getName() + ";";
-		
-        DbgWriter.msg(String.format("Out pipe: %s \nEncoding: %s Hashing: %s zipping; %s",
-		        pipeSting, encodeType.getName(), keyHash.getName(), zipType.getName()), false);
+
+		if (cipherEnums == null || cipherEnums.length == 0 && isMenuItemChecked(menuOptions_menuWarnings_itemWarnOnEmptyPipe)) {
+			setInfoMsg("Pipe has no cipher algos!");
+			DbgWriter.msg(String.format("Pipe: %s \nEncoding: %s Hashing: %s zipping; %s has no cipher algos!",
+					pipeSting, encodeType.getName(), keyHash.getName(), zipType.getName()), false);
+		} else {
+			DbgWriter.msg(String.format("Out pipe: %s \nEncoding: %s Hashing: %s zipping; %s",
+					pipeSting, encodeType.getName(), keyHash.getName(), zipType.getName()), false);
+		}
 
 		String decrypted = "";
         saveFileName = "";

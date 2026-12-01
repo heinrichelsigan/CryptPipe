@@ -71,6 +71,12 @@ public enum CipherEnum  {
     XChaCha20 ( 0x26),
     XSalsa20 ( 0x27),
 
+    AesCcm (0x28),
+    AesGcm (0x29),
+    Ascon (0x2a),
+    ChachaPoly (0x2b),
+    Ff3_1Fpe (0x2c),
+    WrapKeyRfc3394 (0x2d),
 
     ZenMatrix3(0x30),
     JAes(0x31),
@@ -107,7 +113,8 @@ public enum CipherEnum  {
     }
 
     /**
-     * getCipherChar
+     * getCipherChar gets a character for each Cipher Algorithm, that is used here
+     * "$02456789AaBbCcDdEefFGgHhIiJjLlMNnPRrSsTtVvWXxZ"
      * @return upper letter char
      */
     public char getCipherChar() {
@@ -153,9 +160,6 @@ public enum CipherEnum  {
             case XTea:          return 'X';    // XTea
 
             case ZenMatrix:     return 'z';    // ZenMatrix
-            case ZenMatrix3:    return 'U';    // ZenMatrix3
-            case JAes:          return 'E';    // JAes
-            case ZenMatrix2:    return 'Z';    // ZenMatrix2
 
             case ChaCha:        return '0';
             case ChaCha7539:    return '7';
@@ -168,6 +172,17 @@ public enum CipherEnum  {
             case RC4:           return 'B';
             case Vmpc:          return 'v';
             case VmpcKsa3:      return 'V';
+
+            case AesCcm:        return 'M';
+            case AesGcm:        return 'G';
+            case Ascon:         return 'n';
+            case ChachaPoly:    return 'P';
+            case Ff3_1Fpe:      return 'p';
+            case WrapKeyRfc3394: return 'W';
+
+            case ZenMatrix3:    return 'U';    // ZenMatrix3
+            case JAes:          return 'E';    // JAes
+            case ZenMatrix2:    return 'Z';    // ZenMatrix2
 
             case Rsa:           return '%';        // RSA asymmetric cipher
 

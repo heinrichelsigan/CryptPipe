@@ -6781,6 +6781,7 @@
 ./eu/cqrxs/gui/CqrJFrameSimple$SymMouse.class
 ./eu/cqrxs/gui/CqrBaseFrame.class
 ./eu/cqrxs/gui/CqrJdFrame.class
+./eu/cqrxs/gui/CqrJdFrame$1.class
 ./eu/cqrxs/gui/CqrJDialog.class
 ./eu/cqrxs/gui/ImageHelper.class
 ./eu/cqrxs/gui/DropPanel$DropTargetHandler.class
@@ -6812,7 +6813,15 @@
 ./eu/cqrxs/crypt/cipher/CryptParams.class
 ./eu/cqrxs/crypt/cipher/CipherMode2$1.class
 ./eu/cqrxs/crypt/cipher/SecureCipherPipe.class
-./eu/cqrxs/crypt/cipher/symmetric/ZenMatrix3.class
+./eu/cqrxs/crypt/cipher/ParamStruct.class
+./eu/cqrxs/crypt/cipher/aead/AeadCipher.class
+./eu/cqrxs/crypt/cipher/aead/AeadCipher$1.class
+./eu/cqrxs/crypt/cipher/aead/AsconCipher.class
+./eu/cqrxs/crypt/cipher/aead/CcmAeadCipher.class
+./eu/cqrxs/crypt/cipher/aead/GcmAeadCipher.class
+./eu/cqrxs/crypt/cipher/aead/ChaChaPoly.class
+./eu/cqrxs/crypt/cipher/aead/FF3_1_FPE.class
+./eu/cqrxs/crypt/cipher/aead/WrapKeyRfc3394.class
 ./eu/cqrxs/crypt/cipher/symmetric/JAes.class
 ./eu/cqrxs/crypt/cipher/symmetric/ZenMatrix.class
 ./eu/cqrxs/crypt/cipher/symmetric/CryptBounceCastle.class
@@ -6848,8 +6857,11 @@
 ./eu/cqrxs/crypt/encoding/Hex32Coder.class
 ./eu/cqrxs/crypt/encoding/Hex64Coder.class
 ./eu/cqrxs/gui/img/aes.png
+./eu/cqrxs/gui/img/aesccm.png
+./eu/cqrxs/gui/img/aesgcm.png
 ./eu/cqrxs/gui/img/aeslight.png
 ./eu/cqrxs/gui/img/aria.png
+./eu/cqrxs/gui/img/ascon.png
 ./eu/cqrxs/gui/img/zenmatrix.png
 ./eu/cqrxs/gui/img/rc564.png
 ./eu/cqrxs/gui/img/encode_hex64.png
@@ -6872,6 +6884,9 @@
 ./eu/cqrxs/gui/img/cipheralgo.png
 ./eu/cqrxs/gui/img/encode_ascii85.png
 ./eu/cqrxs/gui/img/file.png
+./eu/cqrxs/gui/img/ff3_1fpe.png
+./eu/cqrxs/gui/img/wrapkeyrfc3394.png
+./eu/cqrxs/gui/img/chachapoly.png
 ./eu/cqrxs/gui/img/cipherpipeblank.png
 ./eu/cqrxs/gui/img/decodingasciitobin.png
 ./eu/cqrxs/gui/img/dstu7624.png

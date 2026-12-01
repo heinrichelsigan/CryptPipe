@@ -59,6 +59,7 @@ public class CryptParams {
     public BlockCipher blockCipher;
     public StreamCipher streamCipher;
     public CipherParameters cipherParameters;
+    public KeyParameter keyParam;;
 
 
     /**
@@ -167,7 +168,6 @@ public class CryptParams {
     public void setCipherEngineWithKeyIvSize(
             CipherEnum cipher, byte[] keyed, byte[] hashed)  {
 
-        KeyParameter keyParam;;
 		setSizeKeyIvLen(256, 32, 32);
 
         switch (cipher) {
@@ -337,13 +337,35 @@ public class CryptParams {
                 streamCipher = new VMPCKSA3Engine();
                 break;
 
+            case CipherEnum.AesCcm:
+            case CipherEnum.AesGcm:
+            case CipherEnum.Ascon:
+                blockCipher = new AESEngine();
+                setKeyIvLen(16, 16);
+                break;
+
+            case CipherEnum.ChachaPoly:
+                blockCipher = new AESEngine();
+                setKeyIvLen(32, 12);
+                break;
+
+            case CipherEnum.WrapKeyRfc3394:
+                blockCipher = new AESEngine();
+                setKeyIvLen(16, 8);
+                break;
+
             default:
                 blockCipher = new AESEngine();
                 break;
         }
 
-        if (streamCipher == null)
-            blockSize = blockCipher.getBlockSize();
+        if (streamCipher == null) {
+            try {
+                blockSize = blockCipher.getBlockSize();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
 
         keyBytes = new byte[keyLen];
         hashBytes = new byte[ivLen];

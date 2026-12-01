@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 
 import eu.cqrxs.cipherpipe.R;
+import eu.cqrxs.crypt.cipher.aead.AeadCipher;
 import eu.cqrxs.crypt.cipher.symmetric.BlockCipherBC;
 import eu.cqrxs.crypt.cipher.symmetric.CryptBounceCastle;
 import eu.cqrxs.crypt.cipher.symmetric.JAes;
@@ -340,6 +341,16 @@ public class CipherPipe {
                 encryptBytes = sbc.encrypt(inBytes);
                 break;
 
+            case AesCcm:
+            case AesGcm:
+            case Ascon:
+            case ChachaPoly:
+            case Ff3_1Fpe:
+            case WrapKeyRfc3394:
+                cpParams = new CryptParams(cipherAlgo, secretKey, hashedKey, cmode2);
+                encryptBytes = AeadCipher.encrypt(cipherAlgo, cpParams.cipherParameters, inBytes);
+                break;
+
             case Aes:
             case AesLight:
             case Aria:
@@ -435,6 +446,16 @@ public class CipherPipe {
                 cpParams = new CryptParams(cipherAlgo, secretKey, hash, cmode2);
                 StreamCipherBC sbc = new StreamCipherBC(cpParams, false);
                 decryptBytes = sbc.decrypt(cipherBytes);
+                break;
+
+            case AesCcm:
+            case AesGcm:
+            case Ascon:
+            case ChachaPoly:
+            case Ff3_1Fpe:
+            case WrapKeyRfc3394:
+                cpParams = new CryptParams(cipherAlgo, secretKey, hash, cmode2);
+                decryptBytes = AeadCipher.decrypt(cipherAlgo, cpParams.cipherParameters, cipherBytes);
                 break;
 
             case Aes:
@@ -973,7 +994,7 @@ public class CipherPipe {
                 try {
                     Bitmap imgAes = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
                     try {
-                        int idAesBmp = context.getResources().getIdentifier(cipher.toString().toLowerCase(), "drawable", context.getPackageName());
+                        int idAesBmp = context.getResources().getIdentifier(cipher.getName().toLowerCase(), "drawable", context.getPackageName());
                         imgAes = BitmapFactory.decodeResource(context.getResources(), idAesBmp);
                     } catch (Exception ex3) {
                         DbgWriter.msgex(ex3, true);
@@ -1098,7 +1119,7 @@ public class CipherPipe {
                 CipherEnum cipher = outPipe[j];
                 Bitmap imgAes = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
                 try {
-                    int idAesBmp = context.getResources().getIdentifier(cipher.toString().toLowerCase(), "drawable", context.getPackageName());
+                    int idAesBmp = context.getResources().getIdentifier(cipher.getName().toLowerCase(), "drawable", context.getPackageName());
                     imgAes = BitmapFactory.decodeResource(context.getResources(), idAesBmp);
                 } catch (Exception exImageAlgo) {
                     DbgWriter.msgex(exImageAlgo, true);

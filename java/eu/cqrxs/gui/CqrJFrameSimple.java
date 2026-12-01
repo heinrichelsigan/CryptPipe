@@ -1025,8 +1025,12 @@ public class CqrJFrameSimple extends CqrBaseFrame {
 
 			BufferedImage pipeImg = CipherPipe.drawCipherPipe(pipe);
 			dropPanel.setPipeImg(pipeImg, pipe.getPipeString());
-			
-			setInfoMsg("Set pipe to: " + pipe.getPipeString());
+
+			if (cipherEnums == null || cipherEnums.length == 0 && isMenuItemChecked(menuOptions_menuWarnings_itemWarnOnEmptyPipe)) {
+				setInfoMsg("Pipe has no cipher algos! ");
+			} else {
+				setInfoMsg("Set pipe to: " + pipe.getPipeString());
+			}
 			
 		} catch (Exception e) {
 			DbgWriter.msgex(e, true);
@@ -1050,7 +1054,11 @@ public class CqrJFrameSimple extends CqrBaseFrame {
 			BufferedImage pipeImg = CipherPipe.drawCipherPipe(pipe);
 			dropPanel.setPipeImg(pipeImg, pipe.getPipeString());
 
-			setInfoMsg("Hashed pipe to: " + pipe.getPipeString());
+			if (cipherEnums == null || cipherEnums.length == 0 && isMenuItemChecked(menuOptions_menuWarnings_itemWarnOnEmptyPipe)) {
+				setInfoMsg("Pipe has no cipher algos! ");
+			} else {
+				setInfoMsg("Hashed pipe to: " + pipe.getPipeString());
+			}
 			
 		} catch (Exception e) {
 			DbgWriter.msgex(e, true);
@@ -1077,7 +1085,7 @@ public class CqrJFrameSimple extends CqrBaseFrame {
 			// reset CipherMode2 to ECB
 			selectCipherMode2MenuItem(menuCMode2, CipherMode2.ECB);
 
-			dropPanel.setPipeImg(null, "");
+			dropPanel.setPipeImg(ImageHelper.getJarIncludedImage("eu/cqrxs/gui/img/cipherpipeblank.png"), "");
 			dropPanel.resetFileLabels();	
 			setInfoMsg("Form cleared.");
 			
@@ -1103,9 +1111,15 @@ public class CqrJFrameSimple extends CqrBaseFrame {
 		CipherEnum[] cipherEnums = pipe.getInPipe();
 		for (int ci = 0; ci < cipherEnums.length; ci++)
 			pipeString = pipeString + cipherEnums[ci].getName() + ";";
-        
-		dbgMsg(String.format("PipeString: %s \nEncoding: %s zipping; %s", 
-		 		pipeString, encodeType.getName(), zipType.getName()), 2, false);
+
+		if (cipherEnums == null || cipherEnums.length == 0 && isMenuItemChecked(menuOptions_menuWarnings_itemWarnOnEmptyPipe)) {
+			setInfoMsg("Pipe has no cipher algos!");
+			dbgMsg(String.format("Pipe: %s \nEncoding: %s zipping; %s has no cipher algos!",
+					pipeString, encodeType.getName(), zipType.getName()), 2, false);
+		}  else {
+			dbgMsg(String.format("PipeString: %s \nEncoding: %s zipping; %s",
+					pipeString, encodeType.getName(), zipType.getName()), 2, false);
+		}
 		saveFileName = "";
 		BufferedImage pipeImg = CipherPipe.drawCipherPipe(pipe);
 		dropPanel.setPipeImg(pipeImg, pipe.getPipeString());
@@ -1164,9 +1178,16 @@ public class CqrJFrameSimple extends CqrBaseFrame {
 		String pipeSting = "";
 		for (int ci = 0; ci < cipherEnums.length; ci++)
 			pipeSting = pipeSting + cipherEnums[ci].getName() + ";";
-		
-        dbgMsg(String.format("Out pipe: %s \nEncoding: %s zipping; %s",
-		        pipeSting, encodeType.getName(),  zipType.getName()), 1, true);
+
+		if (cipherEnums == null || cipherEnums.length == 0 && isMenuItemChecked(menuOptions_menuWarnings_itemWarnOnEmptyPipe)) {
+			setInfoMsg("Pipe has no cipher algos!");
+			dbgMsg(String.format("Pipe: %s \nEncoding: %s zipping; %s has no cipher algos!",
+					pipeSting, encodeType.getName(), zipType.getName()), 2, false);
+		}  else {
+			dbgMsg(String.format("PipeString: %s \nEncoding: %s zipping; %s",
+					pipeSting, encodeType.getName(), zipType.getName()), 2, false);
+		}
+
 		BufferedImage pipeDecryptImg = CipherPipe.drawDecryptCipherPipe(pipe);
 		dropPanel.setPipeImg(pipeDecryptImg, pipe.getPipeString());
 

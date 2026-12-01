@@ -10,6 +10,7 @@
 package eu.cqrxs.crypt.cipher;
 
 // import eu.cqrxs.crypt.cipher.asymmetric.RsaCipher;
+import eu.cqrxs.crypt.cipher.aead.AeadCipher;
 import eu.cqrxs.crypt.cipher.symmetric.*;
 import eu.cqrxs.crypt.encoding.EncodeEnum;
 import eu.cqrxs.crypt.hash.KeyHash;
@@ -221,6 +222,16 @@ public class SecureCipherPipe extends CipherPipe {
                 encryptBytes = sbc.encrypt(inBytes);
                 break;
 
+            case AesCcm:
+            case AesGcm:
+            case Ascon:
+            case ChachaPoly:
+            case Ff3_1Fpe:
+            case WrapKeyRfc3394:
+                cpParams = new CryptParams(cipherAlgo, hashKey, hashKey, cmode2);
+                encryptBytes = AeadCipher.encrypt(cipherAlgo, cpParams.cipherParameters, inBytes);
+                break;
+
             default:
                 CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
                 encryptBytes = cryptBounceCastle.encrypt(inBytes);
@@ -280,6 +291,16 @@ public class SecureCipherPipe extends CipherPipe {
                 cpParams =  new CryptParams(cipherAlgo, hashKey, hashKey, cmode2);
                 StreamCipherBC sbc = new StreamCipherBC(cpParams, false);
                 decryptBytes = sbc.decrypt(cipherBytes);
+                break;
+
+            case AesCcm:
+            case AesGcm:
+            case Ascon:
+            case ChachaPoly:
+            case Ff3_1Fpe:
+            case WrapKeyRfc3394:
+                cpParams = new CryptParams(cipherAlgo, hashKey, hashKey, cmode2);
+                decryptBytes = AeadCipher.decrypt(cipherAlgo,  cpParams.cipherParameters, cipherBytes);
                 break;
 
             default:
