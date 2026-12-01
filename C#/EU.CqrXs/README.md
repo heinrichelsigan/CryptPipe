@@ -22,6 +22,10 @@ including the follwing symmetric cipher algorithms:
 - [Seed](https://en.wikipedia.org/wiki/SEED), [SM4](https://en.wikipedia.org/wiki/SM4_(cipher))
 - [Serpent](https://en.wikipedia.org/wiki/Serpent_(cipher)), Tnepres
 - [Tea](https://de.wikipedia.org/wiki/Tiny_Encryption_Algorithm), [XTea](https://en.wikipedia.org/wiki/XTEA)
+- [Streamciphers](https://en.wikipedia.org/wiki/Stream_cipher) like ChaCha20, Salsa20. RC4, ISAAC, HC256
+- [AEAD Ciphers](https://en.wikipedia.org/wiki/Authenticated_encryption) 
+    like AesAEADCcm, Ascon, [ChaCha20-Poly1305](https://en.wikipedia.org/wiki/ChaCha20-Poly1305)
+- WrapChipher WrapKey  RFC3394
 - and my own simplest below average symmetric block cipher alogrithms: ZenMatrix, ZenMatrix2	
 
 
