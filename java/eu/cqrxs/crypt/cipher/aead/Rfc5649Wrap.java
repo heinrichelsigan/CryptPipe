@@ -25,7 +25,7 @@ public class Rfc5649Wrap {
      */
     public static byte[] wrapRfc5649(CipherParameters parameters, byte[] unwrappedData) {
 
-        ParamStruct paramS = CryptHelper.getKeyIvParams(parameters);
+        ParamStruct paramS = CryptHelper.getKeyIvParams(parameters, 0, 4);
 
         int restLen = (8 - (unwrappedData.length % 8));
         if (restLen > 0)
@@ -49,7 +49,7 @@ public class Rfc5649Wrap {
      */
     public static byte[] unwrapRfc5649(CipherParameters parameters, byte[] wrappedData) {
 
-        ParamStruct paramS = CryptHelper.getKeyIvParams(parameters);
+        ParamStruct paramS = CryptHelper.getKeyIvParams(parameters, 0, 4);
 
         BlockCipher symmetricBlockCipher = new AESEngine();
         RFC5649WrapEngine wrapEngine = new RFC5649WrapEngine(symmetricBlockCipher);
