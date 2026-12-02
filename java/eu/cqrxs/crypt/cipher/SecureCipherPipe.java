@@ -235,7 +235,9 @@ public class SecureCipherPipe extends CipherPipe {
             case Ascon:
             case ChachaPoly:
             case Ff3_1Fpe:
-            case WrapKeyRfc3394:
+            case Rfc3211Wrap:
+            case Rfc3394Wrap:
+            case Rfc5649Wrap:
                 cpParams = new CryptParams(cipherAlgo, hashKey, hashKey, cmode2);
                 encryptBytes = AeadCipher.encrypt(cipherAlgo, cpParams.cipherParameters, inBytes);
                 break;
@@ -313,7 +315,9 @@ public class SecureCipherPipe extends CipherPipe {
             case Ascon:
             case ChachaPoly:
             case Ff3_1Fpe:
-            case WrapKeyRfc3394:
+            case Rfc3211Wrap:
+            case Rfc3394Wrap:
+            case Rfc5649Wrap:
                 cpParams = new CryptParams(cipherAlgo, hashKey, hashKey, cmode2);
                 decryptBytes = AeadCipher.decrypt(cipherAlgo,  cpParams.cipherParameters, cipherBytes);
                 break;

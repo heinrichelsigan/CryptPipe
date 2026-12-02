@@ -76,7 +76,9 @@ public enum CipherEnum  {
     Ascon (0x2a),
     ChachaPoly (0x2b),
     Ff3_1Fpe (0x2c),
-    WrapKeyRfc3394 (0x2d),
+    Rfc3211Wrap (0x2d),
+    Rfc3394Wrap (0x2e),
+    Rfc5649Wrap (0x2f),
 
     ZenMatrix3(0x30),
     JAes(0x31),
@@ -114,7 +116,7 @@ public enum CipherEnum  {
 
     /**
      * getCipherChar gets a character for each Cipher Algorithm, that is used here
-     * "$02456789AaBbCcDdEefFGgHhIiJjLlMNnPRrSsTtVvWXxZ"
+     * "$02456789AaBbCcDdEefFGgHhIiJjLlMNnPRrSsTtUVvWwXxZ"
      * @return upper letter char
      */
     public char getCipherChar() {
@@ -178,7 +180,9 @@ public enum CipherEnum  {
             case Ascon:         return 'n';
             case ChachaPoly:    return 'P';
             case Ff3_1Fpe:      return 'p';
-            case WrapKeyRfc3394: return 'W';
+            case Rfc3211Wrap:   return 'w';
+            case Rfc3394Wrap:   return 'W';
+            case Rfc5649Wrap:   return 'U';
 
             case ZenMatrix3:    return 'U';    // ZenMatrix3
             case JAes:          return 'E';    // JAes

@@ -58,7 +58,9 @@ namespace EU.CqrXs.Crypt.Cipher
         Ascon = 0x2a,
         ChachaPoly = 0x2b,
         Ff3_1Fpe = 0x2c,
-        WrapKeyRfc3394 = 0x2d,
+        Rfc3211Wrap = 0x2d,
+        Rfc3394Wrap = 0x2e,
+        Rfc5649Wrap = 0x2f,
         
         Des3Net = 0x30,
         AesNet = 0x31,

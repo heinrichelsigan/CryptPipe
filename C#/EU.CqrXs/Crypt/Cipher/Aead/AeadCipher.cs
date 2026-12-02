@@ -28,8 +28,12 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
                     char[] plainTextChars = Encoding.UTF8.GetString(plainTextData).ToCharArray();
                     char[] encryptedChars = FF3_1_FPE.ff3_1FPEEncrypt(parameters, alfaBetaGammaDelta, plainTextChars);
                     return Encoding.UTF8.GetBytes(encryptedChars);
-                case CipherEnum.WrapKeyRfc3394:
-                    return WrapKeyRFC3394.wrapKeyRFC3394WithIV(parameters,  plainTextData);
+                case CipherEnum.Rfc3211Wrap:
+                    return Rfc3211Wrap.wrapRfc3211(parameters,  plainTextData);
+                case CipherEnum.Rfc3394Wrap:
+                    return Rfc3394Wrap.wrapRfc3394(parameters,  plainTextData);
+                case CipherEnum.Rfc5649Wrap:
+                    return Rfc5649Wrap.wrapRfc5649(parameters,  plainTextData);
                 default:
                     throw new System.Exception("Unsupported AEAD cipher");
             }
@@ -52,8 +56,12 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
                     char[] cipherTextChars = Encoding.UTF8.GetString(cipherTextData).ToCharArray();            
                     char[] decryptedChars = FF3_1_FPE.ff3_1FPEDecrypt(parameters, alfaBetaGammaDelta, cipherTextChars);
                     return Encoding.UTF8.GetBytes(decryptedChars);
-                case CipherEnum.WrapKeyRfc3394:
-                    return WrapKeyRFC3394.unwrapKeyRFC3394WithIV(parameters, cipherTextData);
+                case CipherEnum.Rfc3211Wrap:
+                    return Rfc3211Wrap.unwrapRfc3211(parameters,  cipherTextData);
+                case CipherEnum.Rfc3394Wrap:
+                    return Rfc3394Wrap.unwrapRfc3394(parameters, cipherTextData);
+                case CipherEnum.Rfc5649Wrap:
+                    return Rfc5649Wrap.unwrapRfc5649(parameters,  cipherTextData);
                 default:
                     throw new System.Exception("Unsupported AEAD cipher");
             }

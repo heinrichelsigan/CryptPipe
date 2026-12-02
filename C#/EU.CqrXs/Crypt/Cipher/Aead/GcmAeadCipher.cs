@@ -17,8 +17,10 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             
             IBlockCipher cipher = new AesEngine();
             int macSize = 8 * cipher.GetBlockSize();
-            byte[] nonce = paramS.ivBytes.Length == 0 ? Encoding.UTF8.GetBytes(Constants.AUTHOR_IV) : paramS.ivBytes;
+            // byte[] nonce = paramS.ivBytes.Length == 0 ? Encoding.UTF8.GetBytes(Constants.AUTHOR_IV) : paramS.ivBytes;
+            byte[] nonce = Encoding.UTF8.GetBytes(Constants.AUTHOR_IV);
             byte[] associatedText = Encoding.UTF8.GetBytes(Constants.AUTHOR_EMAIL);
+            
             AeadParameters keyParamAead = new AeadParameters(paramS.keyParameter, macSize, nonce, associatedText);
             GcmBlockCipher cipherMode = new GcmBlockCipher(cipher);
             cipherMode.Init(true, keyParamAead);
@@ -37,8 +39,10 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             
             IBlockCipher cipher = new AesEngine();
             int macSize = 8 * cipher.GetBlockSize();
-            byte[] nonce =  paramS.ivBytes.Length == 0 ? Encoding.UTF8.GetBytes(Constants.AUTHOR_IV) : paramS.ivBytes;
+            // byte[] nonce =  paramS.ivBytes.Length == 0 ? Encoding.UTF8.GetBytes(Constants.AUTHOR_IV) : paramS.ivBytes;
+            byte[] nonce = Encoding.UTF8.GetBytes(Constants.AUTHOR_IV);
             byte[] associatedText = Encoding.UTF8.GetBytes(Constants.AUTHOR_EMAIL);
+            
             AeadParameters keyParamAead = new AeadParameters(paramS.keyParameter, macSize, nonce, associatedText);
             GcmBlockCipher cipherMode = new GcmBlockCipher(cipher);
             cipherMode.Init(false, keyParamAead);

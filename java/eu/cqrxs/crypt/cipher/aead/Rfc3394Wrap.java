@@ -11,16 +11,19 @@ import org.bouncycastle.crypto.engines.RFC3394WrapEngine;
 import org.bouncycastle.crypto.params.KeyParameter;
 import org.bouncycastle.crypto.params.ParametersWithIV;
 
-public class WrapKeyRfc3394 {
+/**
+ * Rfc3394Wrap
+ */
+public class Rfc3394Wrap {
 
 
     /**
-     * wrapKeyRFC3394WithIV
+     * wrapRfc3394
      * @param parameters {@link CipherParameters}
      * @param unwrappedData [@link byte[]}
      * @return {@link byte[}] wrapped data
      */
-    public static byte[] wrapKeyRFC3394WithIV(CipherParameters parameters, byte[] unwrappedData) {
+    public static byte[] wrapRfc3394(CipherParameters parameters, byte[] unwrappedData) {
 
         ParamStruct paramS = CryptHelper.getKeyIvParams(parameters);
 
@@ -30,6 +33,7 @@ public class WrapKeyRfc3394 {
             byte[] restBytes = new byte[restLen];
             unwrappedData = CryptHelper.tarBytes(unwrappedData, CryptHelper.fillWithZeros(restBytes, restLen));
         }
+
         BlockCipher symmetricBlockCipher = new AESEngine();
         RFC3394WrapEngine wrapEngine = new RFC3394WrapEngine(symmetricBlockCipher);
         wrapEngine.init(true, paramS.cipherParameters);
@@ -38,12 +42,12 @@ public class WrapKeyRfc3394 {
     }
 
     /**
-     * unwrapKeyRFC3394WithIV
+     * unwrapRfc3394
      * @param parameters {@link CipherParameters}
      * @param wrappedData {@link byte[}]
      * @return {@link byte[}] unwrapped data
      */
-    public static byte[] unwrapKeyRFC3394WithIV(CipherParameters parameters, byte[] wrappedData) {
+    public static byte[] unwrapRfc3394(CipherParameters parameters, byte[] wrappedData) {
 
         ParamStruct paramS = CryptHelper.getKeyIvParams(parameters);
 

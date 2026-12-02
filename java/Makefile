@@ -22,6 +22,8 @@ cqrxs:
 	
 	javac -classpath $(MYCLASSPATH) $(JAVACFLAGS) eu/cqrxs/crypt/cipher/CipherEnum.java eu/cqrxs/crypt/cipher/CipherPipe.java eu/cqrxs/crypt/cipher/SecureCipherPipe.java eu/cqrxs/crypt/cipher/CryptHelper.java eu/cqrxs/crypt/cipher/CryptParams.java eu/cqrxs/crypt/cipher/symmetric/CryptBounceCastle.java eu/cqrxs/crypt/cipher/symmetric/BlockCipherBC.java eu/cqrxs/crypt/cipher/symmetric/StreamCipherBC.java eu/cqrxs/crypt/cipher/symmetric/ZenMatrix.java  eu/cqrxs/crypt/cipher/symmetric/ZenMatrix2.java  eu/cqrxs/crypt/cipher/symmetric/ZenMatrix3.java  eu/cqrxs/crypt/cipher/asymmetric/RsaCipher.java 
 	
+	javac -classpath $(MYCLASSPATH) $(JAVACFLAGS) eu/cqrxs/crypt/cipher/aead/*.java
+
 	javac -classpath $(MYCLASSPATH) $(JAVACFLAGS) eu/cqrxs/crypt/hash/KeyHash.java eu/cqrxs/crypt/hash/OpenBSDCrypt.java eu/cqrxs/crypt/hash/BCrypt.java eu/cqrxs/crypt/hash/SCrypt.java  eu/cqrxs/crypt/hash/MD5.java eu/cqrxs/crypt/hash/Sha256.java eu/cqrxs/crypt/hash/Sha512.java 
 	
 	javac -classpath $(MYCLASSPATH) $(JAVACFLAGS) eu/cqrxs/zip/GZ.java eu/cqrxs/zip/BZ2.java eu/cqrxs/zip/WZ.java eu/cqrxs/zip/ZipType.java eu/cqrxs/util/Fortune.java eu/cqrxs/gui/DropPanel.java eu/cqrxs/gui/CqrJDialog.java eu/cqrxs/gui/CqrJdFrame.java eu/cqrxs/gui/CqrJFrameSimple.java

@@ -336,9 +336,15 @@ namespace EU.CqrXs.Crypt.Cipher
                     SetKeyIvLen(32, 12);
                     break;
                     
-                case CipherEnum.WrapKeyRfc3394:
+                case CipherEnum.Rfc3211Wrap:
+                case CipherEnum.Rfc3394Wrap:
                     BlockCipher = new AesEngine();
                     SetKeyIvLen(16, 8);
+                    break;   
+                
+                case CipherEnum.Rfc5649Wrap:
+                    BlockCipher = new AesEngine();
+                    SetKeyIvLen(16, 4);
                     break;   
                 
                 default:

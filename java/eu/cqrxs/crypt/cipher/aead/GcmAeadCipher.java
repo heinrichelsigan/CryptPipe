@@ -32,11 +32,10 @@ public class GcmAeadCipher {
 
         BlockCipher cipher = new AESEngine();
         int macSize = 8 * cipher.getBlockSize();
-        byte[] nonce = (paramS.ivBytes.length == 0) ?
-                Constants.AUTHOR_IV.getBytes(StandardCharsets.UTF_8) :
-                paramS.ivBytes;
-
+        // byte[] nonce = (paramS.ivBytes.length == 0) ? Constants.AUTHOR_IV.getBytes(StandardCharsets.UTF_8) : paramS.ivBytes;
+        byte[] nonce = Constants.AUTHOR_IV.getBytes(StandardCharsets.UTF_8);
         byte[] associatedText = Constants.AUTHOR_EMAIL.getBytes(StandardCharsets.UTF_8);
+
         AEADParameters keyParamAead = new AEADParameters(paramS.keyParameter, macSize, nonce, associatedText);
         GCMBlockCipher cipherMode = new GCMBlockCipher(cipher);
         cipherMode.init(true, keyParamAead);
@@ -65,11 +64,10 @@ public class GcmAeadCipher {
 
         BlockCipher cipher = new AESEngine();
         int macSize = 8 * cipher.getBlockSize();
-        byte[] nonce = (paramS.ivBytes.length == 0) ?
-                Constants.AUTHOR_IV.getBytes(StandardCharsets.UTF_8) :
-                paramS.ivBytes;
-
+        // byte[] nonce = (paramS.ivBytes.length == 0) ? Constants.AUTHOR_IV.getBytes(StandardCharsets.UTF_8) : paramS.ivBytes;
+        byte[] nonce = Constants.AUTHOR_IV.getBytes(StandardCharsets.UTF_8);
         byte[] associatedText = Constants.AUTHOR_EMAIL.getBytes(StandardCharsets.UTF_8);
+
         AEADParameters keyParamAead = new AEADParameters(paramS.keyParameter, macSize, nonce, associatedText);
         GCMBlockCipher cipherMode = new GCMBlockCipher(cipher);
         cipherMode.init(false, keyParamAead);

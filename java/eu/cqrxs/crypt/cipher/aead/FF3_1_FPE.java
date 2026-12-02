@@ -38,9 +38,9 @@ public class FF3_1_FPE {
         // Create a mapper from our alphabet to indexs
         AlphabetMapper alphabetMapper = new BasicAlphabetMapper(alphabet);
         // get tweak from IV
-        byte[] tweak = (paramS.ivBytes.length == 0)
-                ? CQR_TWEAK.getBytes(StandardCharsets.UTF_8)
-                : CryptHelper.stretchCutToLength(paramS.ivBytes, 7);
+        // byte[] tweak = (paramS.ivBytes.length == 0) ? CQR_TWEAK.getBytes(StandardCharsets.UTF_8) : CryptHelper.stretchCutToLength(paramS.ivBytes, 7);
+        byte[] tweak = CQR_TWEAK.getBytes(StandardCharsets.UTF_8);
+
         // Create FpeParameter object
         FPEParameters fpeKeyParam = new FPEParameters(paramS.keyParameter, alphabetMapper.getRadix(), tweak);
         BlockCipher cipher = new AESEngine();
@@ -69,9 +69,9 @@ public class FF3_1_FPE {
         ParamStruct paramS = CryptHelper.getKeyIvParams(parameters);
 
         AlphabetMapper alphabetMapper = new BasicAlphabetMapper(alphabet);
-        byte[] tweak = (paramS.ivBytes.length == 0)
-                ? CQR_TWEAK.getBytes(StandardCharsets.UTF_8)
-                : CryptHelper.stretchCutToLength(paramS.ivBytes, 7);
+        // byte[] tweak = (paramS.ivBytes.length == 0) ? CQR_TWEAK.getBytes(StandardCharsets.UTF_8)  : CryptHelper.stretchCutToLength(paramS.ivBytes, 7);
+        byte[] tweak = CQR_TWEAK.getBytes(StandardCharsets.UTF_8);
+
         FPEParameters fpeKeyParam = new FPEParameters(paramS.keyParameter, alphabetMapper.getRadix(), tweak);
         BlockCipher cipher = new AESEngine();
         FPEFF3_1Engine cipherMode = new FPEFF3_1Engine(cipher);

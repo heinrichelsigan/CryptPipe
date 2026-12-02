@@ -19,8 +19,8 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             ChaCha20Poly1305 cipher = new ChaCha20Poly1305();
             int macSize = 128;
             byte[] nonce = new byte[12];
-            byte[] nonceIv = paramS.ivBytes.Length == 0 ? Encoding.UTF8.GetBytes(Constants.AUTHOR_IV) : paramS.ivBytes;
-            // byte[] nonceIv = Encoding.UTF8.GetBytes(Constants.AUTHOR_IV);
+            // byte[] nonceIv = paramS.ivBytes.Length == 0 ? Encoding.UTF8.GetBytes(Constants.AUTHOR_IV) : paramS.ivBytes;
+            byte[] nonceIv = Encoding.UTF8.GetBytes(Constants.AUTHOR_IV);
             Array.Copy(nonceIv, nonce, 12);
             byte[] associatedText = Encoding.UTF8.GetBytes(Constants.AUTHOR_EMAIL);
             
@@ -41,8 +41,8 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             ChaCha20Poly1305 cipher = new ChaCha20Poly1305();
             int macSize = 128;
             byte[] nonce = new byte[12];
-            byte[] nonceIv = paramS.ivBytes.Length == 0 ? Encoding.UTF8.GetBytes(Constants.AUTHOR_IV) : paramS.ivBytes;
-            // byte[] nonceIv = Encoding.UTF8.GetBytes(Constants.AUTHOR_IV);
+            // byte[] nonceIv = paramS.ivBytes.Length == 0 ? Encoding.UTF8.GetBytes(Constants.AUTHOR_IV) : paramS.ivBytes;
+            byte[] nonceIv = Encoding.UTF8.GetBytes(Constants.AUTHOR_IV);
             Array.Copy(nonceIv, nonce, 12);
             byte[] associatedText = Encoding.UTF8.GetBytes(Constants.AUTHOR_EMAIL);
             

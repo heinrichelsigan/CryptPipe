@@ -353,7 +353,9 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.AesGcm:
                 case CipherEnum.Ascon:
                 case CipherEnum.ChachaPoly:
-                case CipherEnum.WrapKeyRfc3394:
+                case CipherEnum.Rfc3211Wrap:
+                case CipherEnum.Rfc3394Wrap:
+                case CipherEnum.Rfc5649Wrap:
                 case CipherEnum.Ff3_1Fpe:
                     cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
                     encryptBytes = AeadCipher.Encrypt(cipherAlgo, cpParams.CipherParameters, inBytes);
@@ -436,7 +438,9 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.AesGcm:
                 case CipherEnum.Ascon:
                 case CipherEnum.ChachaPoly:
-                case CipherEnum.WrapKeyRfc3394:
+                case CipherEnum.Rfc3211Wrap:
+                case CipherEnum.Rfc3394Wrap:
+                case CipherEnum.Rfc5649Wrap:
                 case CipherEnum.Ff3_1Fpe:
                     cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
                     decryptBytes = AeadCipher.Decrypt(cipherAlgo, cpParams.CipherParameters, cipherBytes);

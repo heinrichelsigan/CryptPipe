@@ -28,9 +28,8 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             // Create a mapper from our alphabet to indexs   
             IAlphabetMapper alphabetMapper = new BasicAlphabetMapper(alphabet);
             // Create FpeParameter object         
-            byte[] tweak = (paramS.ivBytes.Length == 0)
-                ? Encoding.UTF8.GetBytes(CQR_TWEAK)
-                : paramS.ivBytes.StretchCutToLength(7);
+            // byte[] tweak = (paramS.ivBytes.Length == 0) ? Encoding.UTF8.GetBytes(CQR_TWEAK) : paramS.ivBytes.StretchCutToLength(7);
+            byte[] tweak = Encoding.UTF8.GetBytes(CQR_TWEAK);
             
             FpeParameters fpeKeyParam = new FpeParameters(paramS.keyParameter, alphabetMapper.Radix, tweak);
             IBlockCipher cipher = new AesEngine();
@@ -43,6 +42,7 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             int result = cipherMode.ProcessBlock(convertedPlainTextData, 0,
             convertedPlainTextData.Length, cipherTextData, 0);
             char[] convertedCipherTextData = alphabetMapper.ConvertToChars(cipherTextData);
+            
             return convertedCipherTextData;
         }
         
@@ -51,9 +51,8 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             ParamStruct paramS = CryptHelper.GetKeyIvParams(cipherParameters);
             
             IAlphabetMapper alphabetMapper = new BasicAlphabetMapper(alphabet);
-            byte[] tweak = (paramS.ivBytes.Length == 0)
-                ? Encoding.UTF8.GetBytes(CQR_TWEAK)
-                : paramS.ivBytes.StretchCutToLength(7);
+            // byte[] tweak = (paramS.ivBytes.Length == 0)  ? Encoding.UTF8.GetBytes(CQR_TWEAK) : paramS.ivBytes.StretchCutToLength(7);
+            byte[] tweak = Encoding.UTF8.GetBytes(CQR_TWEAK);
             
             FpeParameters fpeKeyParam = new FpeParameters(paramS.keyParameter, alphabetMapper.Radix, tweak);
             IBlockCipher cipher = new AesEngine();
@@ -66,9 +65,10 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             int result = cipherMode.ProcessBlock(convertedCipherTextData, 0,
             convertedCipherTextData.Length, plainTextData, 0);
             char[] convertedPlainTextData = alphabetMapper.ConvertToChars(plainTextData);
+           
             return convertedPlainTextData;
         }
-
+        
         #endregion en-/decrypt
 
     }

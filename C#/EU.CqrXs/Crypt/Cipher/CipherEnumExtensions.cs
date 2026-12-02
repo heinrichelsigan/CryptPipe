@@ -39,7 +39,7 @@ namespace EU.CqrXs.Crypt.Cipher
         /// <summary>
         /// GetCipherChar extensions method for Enum <see cref="CipherEnum"/>
         /// gets a character for each Cipher Algorithm, that is used here
-        /// "$02456789AaBbCcDdEefFGgHhIiJjLlMNnPRrSsTtVvWXxZz"
+        /// "$02456789AaBbCcDdEefFGgHhIiJjLlMNnPRrSsTtUVvWwXxZz"
         /// </summary>
         /// <param name="cipher">this <see cref="CipherEnum"/> extension</param>
         /// <returns>a <see cref="char"/>, that is a short name for the encryption</returns>
@@ -103,7 +103,9 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Ascon: return 'n';
                 case CipherEnum.ChachaPoly: return 'P';
                 case CipherEnum.Ff3_1Fpe: return 'p';
-                case CipherEnum.WrapKeyRfc3394: return 'W';
+                case CipherEnum.Rfc3211Wrap: return 'w';
+                case CipherEnum.Rfc3394Wrap: return 'W';
+                case CipherEnum.Rfc5649Wrap: return 'U';
                 
                 case CipherEnum.ZenMatrix2: return 'Z';
                 case CipherEnum.AesNet: return 'E';
@@ -163,7 +165,18 @@ namespace EU.CqrXs.Crypt.Cipher
         }
 
 
-        public static bool IsWrapCipher(this CipherEnum cipher) => (cipher == CipherEnum.WrapKeyRfc3394);
+        public static bool IsWrapCipher(this CipherEnum cipher)
+        {
+            switch (cipher)
+            {
+                case CipherEnum.Rfc3211Wrap:
+                case CipherEnum.Rfc3394Wrap:
+                case CipherEnum.Rfc5649Wrap:
+                    return true;
+            }
+
+            return false;
+        }
 
 
         /// <summary>

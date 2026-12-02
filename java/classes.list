@@ -6821,7 +6821,9 @@
 ./eu/cqrxs/crypt/cipher/aead/GcmAeadCipher.class
 ./eu/cqrxs/crypt/cipher/aead/ChaChaPoly.class
 ./eu/cqrxs/crypt/cipher/aead/FF3_1_FPE.class
-./eu/cqrxs/crypt/cipher/aead/WrapKeyRfc3394.class
+./eu/cqrxs/crypt/cipher/aead/Rfc3211Wrap.class
+./eu/cqrxs/crypt/cipher/aead/Rfc3394Wrap.class
+./eu/cqrxs/crypt/cipher/aead/Rfc5649Wrap.class
 ./eu/cqrxs/crypt/cipher/symmetric/JAes.class
 ./eu/cqrxs/crypt/cipher/symmetric/ZenMatrix.class
 ./eu/cqrxs/crypt/cipher/symmetric/CryptBounceCastle.class
@@ -6885,7 +6887,9 @@
 ./eu/cqrxs/gui/img/encode_ascii85.png
 ./eu/cqrxs/gui/img/file.png
 ./eu/cqrxs/gui/img/ff3_1fpe.png
-./eu/cqrxs/gui/img/wrapkeyrfc3394.png
+./eu/cqrxs/gui/img/rfc3211wrap.png
+./eu/cqrxs/gui/img/rfc3394wrap.png
+./eu/cqrxs/gui/img/rfc5649wrap.png
 ./eu/cqrxs/gui/img/chachapoly.png
 ./eu/cqrxs/gui/img/cipherpipeblank.png
 ./eu/cqrxs/gui/img/decodingasciitobin.png

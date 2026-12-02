@@ -26,7 +26,8 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             AsconEngine cipher = new AsconEngine(AsconEngine.AsconParameters.ascon128a);
             int macSize = 8 * cipher.GetKeyBytesSize();
             byte[] nonce = new byte[cipher.GetIVBytesSize()];
-            byte[] nonceIv = paramS.ivBytes.Length == 0 ? Encoding.UTF8.GetBytes(Constants.AUTHOR_IV) : paramS.ivBytes;
+            // byte[] nonceIv = paramS.ivBytes.Length == 0 ? Encoding.UTF8.GetBytes(Constants.AUTHOR_IV) : paramS.ivBytes;
+            byte[] nonceIv = Encoding.UTF8.GetBytes(Constants.AUTHOR_IV);
             
             Array.Copy(nonceIv, nonce, cipher.GetIVBytesSize());
             byte[] associatedText = Encoding.UTF8.GetBytes(Constants.AUTHOR_EMAIL);
@@ -55,7 +56,8 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             AsconEngine cipher = new AsconEngine(AsconEngine.AsconParameters.ascon128a);
             int macSize = 8 * cipher.GetKeyBytesSize();
             byte[] nonce = new byte[cipher.GetIVBytesSize()];
-            byte[] nonceIv = paramS.ivBytes.Length == 0 ? Encoding.UTF8.GetBytes(Constants.AUTHOR_IV) : paramS.ivBytes;
+            // byte[] nonceIv = paramS.ivBytes.Length == 0 ? Encoding.UTF8.GetBytes(Constants.AUTHOR_IV) : paramS.ivBytes;
+            byte[] nonceIv = Encoding.UTF8.GetBytes(Constants.AUTHOR_IV);
             
             Array.Copy(nonceIv, nonce, cipher.GetIVBytesSize());          
             byte[] associatedText = Encoding.UTF8.GetBytes(Constants.AUTHOR_EMAIL);

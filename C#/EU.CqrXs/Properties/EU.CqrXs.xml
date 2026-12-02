@@ -4,6 +4,42 @@
         <name>EU.CqrXs</name>
     </assembly>
     <members>
+        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.ChaChaPoly">
+            <summary>
+            ChachaPoly 
+            </summary>
+        </member>
+        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher">
+            <summary>
+            Ascon Aead Cipher
+            </summary>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher.asconAEADEncrypt(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            ascon AEAD Encrypt
+            </summary>
+            <param name="parameters"></param>
+            <param name="plainData">data to encrypt</param>
+            <returns><see cref="T:byte[]"/> encrypted data</returns>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher.asconAEADDecrypt(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            Ascon AEAD Decrypt
+            </summary>
+            <param name="parameters"></param>
+            <param name="cipherData">encrypted cipher data</param>
+            <returns>decrypted data <see cref="T:byte[]"/> </returns>
+        </member>
+        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.CcmAeadCipher">
+            <summary>
+            Aes Ccm AEAD Cipher
+            </summary>
+        </member>
+        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.FF3_1_FPE">
+            <summary>
+            ff3_1FPE Encrypt / Decrypt functions
+            </summary>
+        </member>
         <member name="T:EU.CqrXs.Crypt.Cipher.CipherEnumExtensions">
             <summary>
             Extensions methods for <see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum"/>
@@ -13,7 +49,7 @@
             <summary>
             GetCipherChar extensions method for Enum <see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum"/>
             gets a character for each Cipher Algorithm, that is used here
-            "$02456789AaBbCcDdEefFGgHhIiJjLlMNnPRrSsTtVvWXxZz"
+            "$02456789AaBbCcDdEefFGgHhIiJjLlMNnPRrSsTtUVvWwXxZz"
             </summary>
             <param name="cipher">this <see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum"/> extension</param>
             <returns>a <see cref="T:System.Char"/>, that is a short name for the encryption</returns>
@@ -61,42 +97,6 @@
             </summary>
             <param name="text">semicolon separated pipe string to CipherList </param>
             <returns><see cref="T:CipherMode2"/> array of ciphers for the pipe</returns>
-        </member>
-        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.ChaChaPoly">
-            <summary>
-            ChachaPoly 
-            </summary>
-        </member>
-        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher">
-            <summary>
-            Ascon Aead Cipher
-            </summary>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher.asconAEADEncrypt(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
-            <summary>
-            ascon AEAD Encrypt
-            </summary>
-            <param name="parameters"></param>
-            <param name="plainData">data to encrypt</param>
-            <returns><see cref="T:byte[]"/> encrypted data</returns>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher.asconAEADDecrypt(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
-            <summary>
-            Ascon AEAD Decrypt
-            </summary>
-            <param name="parameters"></param>
-            <param name="cipherData">encrypted cipher data</param>
-            <returns>decrypted data <see cref="T:byte[]"/> </returns>
-        </member>
-        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.CcmAeadCipher">
-            <summary>
-            Aes Ccm AEAD Cipher
-            </summary>
-        </member>
-        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.FF3_1_FPE">
-            <summary>
-            ff3_1FPE Encrypt / Decrypt functions
-            </summary>
         </member>
         <member name="M:EU.CqrXs.Crypt.Cipher.ParamStruct.#ctor">
             <summary>
