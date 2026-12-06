@@ -32,7 +32,7 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
                 case CipherEnum.SeedWrap:
                     return SeedWrap.Wrap(parameters,  plainData);
                 case CipherEnum.Rfc3394Wrap:
-                    return RC2Wrap.Wrap(parameters, plainData);
+                    return Rfc3394Wrap.Wrap(parameters, plainData);
                 default:
                     throw new System.Exception("Unsupported wrap cipher");
             }
@@ -58,7 +58,7 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
                 case CipherEnum.SeedWrap:
                     return SeedWrap.UnWrap(parameters,  wrappedData);
                 case CipherEnum.Rfc3394Wrap:
-                    return RC2Wrap.UnWrap(parameters, wrappedData);
+                    return Rfc3394Wrap.UnWrap(parameters, wrappedData);
                 default:
                     throw new System.Exception("Unsupported wrap cipher");
             }

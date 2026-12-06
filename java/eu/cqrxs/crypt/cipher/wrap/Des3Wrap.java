@@ -30,8 +30,8 @@ public class Des3Wrap {
 
         DESedeWrapEngine wrapEngine = new DESedeWrapEngine();
         wrapEngine.init(true, paramS.cipherParameters);
-
         byte[] wrapped = wrapEngine.wrap(unwrapped, 0, unwrapped.length);
+		
         return wrapped;
     }
 

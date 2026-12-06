@@ -13,14 +13,15 @@ namespace EU.CqrXs.Gui.Forms
     public class EncryptFormBase : System.Windows.Forms.Form, IPlayable
     {
         protected internal static bool isClosing = false;
-        protected internal Cursor NormalCursor, NoDropCursor;
-        protected internal System.Windows.Forms.DragDropEffects _dragDropEffect = System.Windows.Forms.DragDropEffects.None;
-        protected internal bool isDragMode = false;
+        protected internal static byte fortuneByte = 0x0;
         internal static readonly Lock _Lock = new();
+        protected internal static HashSet<string> HashFiles = new HashSet<string>();
+        protected internal Cursor NormalCursor, NoDropCursor;
+        protected internal bool isDragMode = false;
+        protected internal System.Windows.Forms.DragDropEffects _dragDropEffect = System.Windows.Forms.DragDropEffects.None;
         protected internal CipherPipe? CPipe;
         protected internal SecureCipherPipe? SPipe;
-
-        protected internal static HashSet<string> HashFiles = new HashSet<string>();
+        
         protected internal delegate void SetLabelTextVisibleCallback(System.Windows.Forms.Label label, string text, bool visible = true);
         protected internal delegate void SetLabelBackColorCallback(System.Windows.Forms.Label label, Color backColor);
         protected internal delegate void SetGroupBoxTextCallback(System.Windows.Forms.GroupBox groupBox, string headerText);

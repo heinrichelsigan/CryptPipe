@@ -30,7 +30,6 @@ public class SeedWrap {
             unwrapped = CryptHelper.tarBytes(unwrapped, CryptHelper.fillWithZeros(restBytes, restLen));
         }
 
-        BlockCipher symmetricBlockCipher = new DESedeEngine();
         SEEDWrapEngine wrapEngine = new SEEDWrapEngine();
         wrapEngine.init(true, paramS.cipherParameters);
 
@@ -48,7 +47,6 @@ public class SeedWrap {
 
         ParamStruct paramS = CryptHelper.getKeyIvParams(parameters, 0, 8);
 
-        BlockCipher symmetricBlockCipher = new DESedeEngine();
         SEEDWrapEngine wrapEngine = new SEEDWrapEngine();
         wrapEngine.init(false, paramS.cipherParameters);
 

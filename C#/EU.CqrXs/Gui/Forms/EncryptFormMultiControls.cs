@@ -17,7 +17,7 @@ namespace EU.CqrXs.Gui.Forms
     /// EncryptForm
     /// </summary>
     public partial class EncryptFormMultiControls : EncryptFormBase
-    {
+    {        
 
         protected internal CipherPipe? cPipe = null;
         protected internal string simg = "";
@@ -738,9 +738,22 @@ namespace EU.CqrXs.Gui.Forms
             {
                 Random rand = new Random(DateTime.Now.Millisecond + DateTime.Now.Second);
                 int rIdx = rand.Next(0, fortunes.Length - 1);
+                string fortuneNow = fortunes[rIdx];
+                fortuneByte++;
+                while (fortuneByte++ > 0x7 && fortuneNow.Length < 256)
+                {
+                    rand = new Random(DateTime.Now.Millisecond + DateTime.Now.Second);
+                    rIdx = rand.Next(0, fortunes.Length - 1);
+                    fortuneNow = fortunes[rIdx];
+                }
+
+                if (fortuneNow.Length > 1024)
+                    fortuneByte = 0x0;
+
                 this.tabControlWithHexSrc.AsciiSetText(fortunes[rIdx]);
             }
         }
+
 
         /// <summary>
         /// Reset_Click - resets all fields to default

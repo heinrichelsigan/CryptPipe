@@ -22,7 +22,7 @@ public class WrapCipher {
             return AesWrapPad.wrap(parameters, plainData);
         if (cipher == CipherEnum.Des3Wrap)
             return Des3Wrap.wrap(parameters, plainData);
-        if (cipher == CipherEnum.Seed)
+        if (cipher == CipherEnum.SeedWrap)
             return SeedWrap.wrap(parameters, plainData);
         if (cipher == CipherEnum.Rfc3394Wrap)
             return Rfc3394Wrap.wrap(parameters, plainData);
@@ -46,7 +46,7 @@ public class WrapCipher {
             return AesWrapPad.unwrap(parameters, cipherData);
         if (cipher == CipherEnum.Des3Wrap)
             return Des3Wrap.unwrap(parameters, cipherData);
-        if (cipher == CipherEnum.Seed)
+        if (cipher == CipherEnum.SeedWrap)
             return SeedWrap.unwrap(parameters, cipherData);
         if (cipher == CipherEnum.Rfc3394Wrap)
             return Rfc3394Wrap.unwrap(parameters, cipherData);

@@ -1,11 +1,7 @@
 ﻿using EU.CqrXs.Crypt.EnDeCoding;
 using EU.CqrXs.Util;
 using Org.BouncyCastle.Crypto;
-using Org.BouncyCastle.Crypto.Generators;
-using Org.BouncyCastle.Crypto.Fpe;
 using Org.BouncyCastle.Crypto.Engines;
-using Org.BouncyCastle.Crypto.Modes;
-using Org.BouncyCastle.Crypto.Parameters;
 
 namespace EU.CqrXs.Crypt.Cipher.Wrap
 {
@@ -51,7 +47,7 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
         public static byte[] UnWrap(ICipherParameters parameters,  byte[] wrapped)
         {
             ParamStruct parmS = CryptHelper.GetKeyIvParams(parameters);
-            
+
             IBlockCipher symmetricBlockCipher = new SkipjackEngine();
             Rfc3394WrapEngine wrapEngine = new Rfc3394WrapEngine(symmetricBlockCipher);
             wrapEngine.Init(false, parmS.CipherParameters);

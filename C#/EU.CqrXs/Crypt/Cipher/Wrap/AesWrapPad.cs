@@ -1,11 +1,5 @@
-﻿using EU.CqrXs.Crypt.EnDeCoding;
-using EU.CqrXs.Util;
-using Org.BouncyCastle.Crypto;
-using Org.BouncyCastle.Crypto.Generators;
-using Org.BouncyCastle.Crypto.Fpe;
+﻿using Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Crypto.Engines;
-using Org.BouncyCastle.Crypto.Modes;
-using Org.BouncyCastle.Crypto.Parameters;
 
 namespace EU.CqrXs.Crypt.Cipher.Wrap
 {
@@ -26,7 +20,6 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
         {
             ParamStruct parmS = CryptHelper.GetKeyIvParams(parameters);
             
-            IBlockCipher symmetricBlockCipher = new AesEngine();
             AesWrapPadEngine wrapEngine = new AesWrapPadEngine();
             wrapEngine.Init(true, parmS.CipherParameters);
             byte[] wrapped =  wrapEngine.Wrap(unwrapped, 0, unwrapped.Length);
@@ -44,7 +37,6 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
         {
             ParamStruct parmS = CryptHelper.GetKeyIvParams(parameters);
             
-            IBlockCipher symmetricBlockCipher = new AesEngine();
             AesWrapPadEngine wrapEngine = new AesWrapPadEngine();
             wrapEngine.Init(false, parmS.CipherParameters);
             byte[] unwrapped = wrapEngine.Unwrap(wrapped, 0, wrapped.Length);

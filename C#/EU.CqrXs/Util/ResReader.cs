@@ -102,7 +102,8 @@ namespace EU.CqrXs.Util
         public static string[] GetFortunes()
         {
             string fortunetar = Properties.Resource.fortune_u8;
-            return fortunetar.Split("%", StringSplitOptions.RemoveEmptyEntries);            
+            string[] fortunes = fortunetar.Split("%", StringSplitOptions.RemoveEmptyEntries);
+            return fortunes;
         }
 
 
