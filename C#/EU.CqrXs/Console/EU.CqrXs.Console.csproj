@@ -66,9 +66,9 @@
 
   <ItemGroup>
     <None Remove="cosole_test.sh" />
-    <AdditionalFiles Include="cosole_test.sh">
+    <Content Include="cosole_test.sh">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </AdditionalFiles>
+    </Content>
   </ItemGroup>
 
 </Project>

@@ -188,26 +188,12 @@
 again</h1>
 <p class="author">Heinrich Elsigan</p>
 <div class="abstract">
-<div class="abstract-title">Abstract</div>
-<p>Hi, I’m <a href="https://heinrichelsigan.area23.at/">Heinrich
-Elsigan</a> I am interested in C#, Java, MSSQL, .Net Core, Android and
-politics, society and the future; currently working as freelancer (one
-person company) and planning a secure endpoint 2 endpoint chat and
-looking to collaborate on reviews for other repositories and projects.
-Article written in LaTeX.</p>
-<ol>
-<li><p>personal tech and political blog <a
-href="https://area23-at.blogspot.com/">blog.area23.at</a></p></li>
-<li><p>GitHub repositories <a
-href="https://github.com/heinrichelsigan">github.com/heinrichelsigan/</a></p></li>
-<li><p>StackOverflow <a
-href="https://stackoverflow.com/users/12213151/heinrich-elsigan?tab=profile">stackoverflow.com/users/12213151/heinrich-elsigan</a></p></li>
-<li><p>Curriculum vitae <a
-href="https://heinrichelsigan.area23.at/cv">heinrichelsigan.area23.at/cv</a></p></li>
-<li><p>live demo .Net <a
-href="https://area23.at/net/">area23.at/net</a></p></li>
-</ol>
+	<div class="abstract-title"><a href="CryptPipe_or_making_symmetric_BlockCipher_meta_permutating_again.pdf" target="_blank">Download .pdf</a></div>
+
 </div>
+
+
+
 </header>
 <h1 id="staged-symmetric-cipher-pipeline">8-staged symmetric cipher
 pipeline</h1>
@@ -267,13 +253,13 @@ href="https://en.wikipedia.org/wiki/Stream_cipher">Streamciphers</a>
 like ChaCha20, Salsa20. RC4, ISAAC, HC256</p></li>
 <li><p><a
 href="https://en.wikipedia.org/wiki/Authenticated_encryption">AEAD
-Ciphers</a> ü like AesAEADCcm, Ascon, <a
+Ciphers</a> like AesCcm, AesGcm, Ascon, <a
 href="https://en.wikipedia.org/wiki/ChaCha20-Poly1305">ChaCha20-Poly1305</a></p></li>
 <li><p><a
 href="https://cryptologie.net/posts/key-wrapping-and-nonce-misuse-resistance/">Wrap
 Ciphers</a> like <a
 href="https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs/Crypt/Cipher/Wrap/Rfc3394Wrap.cs">Rfc3394Wrap</a>
-with SkipJack, Aes also AesWrapPad, Des3Wrap, SeedWrap</p></li>
+with SkipJack, Aes as AesWrapPad, Des3Wrap, SeedWrap</p></li>
 <li><p>and my own simplest below average symmetric block cipher
 alogrithms: ZenMatrix, ZenMatrix2</p></li>
 </ul>
@@ -642,6 +628,18 @@ Tnepres</p></li>
 href="https://de.wikipedia.org/wiki/Tiny_Encryption_Algorithm">Tea</a>,
 <a href="https://en.wikipedia.org/wiki/XTEA">XTea</a></p></li>
 <li><p><a
+href="https://en.wikipedia.org/wiki/Stream_cipher">Streamciphers</a>
+like ChaCha20, Salsa20. RC4, ISAAC, HC256</p></li>
+<li><p><a
+href="https://en.wikipedia.org/wiki/Authenticated_encryption">AEAD
+Ciphers</a> like AesCcm, AesGcm, Ascon, <a
+href="https://en.wikipedia.org/wiki/ChaCha20-Poly1305">ChaCha20-Poly1305</a></p></li>
+<li><p><a
+href="https://cryptologie.net/posts/key-wrapping-and-nonce-misuse-resistance/">Wrap
+Ciphers</a> like <a
+href="https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs/Crypt/Cipher/Wrap/Rfc3394Wrap.cs">Rfc3394Wrap</a>
+with SkipJack, Aes as AesWrapPad, Des3Wrap, SeedWrap</p></li>
+<li><p><a
 href="https://en.wikipedia.org/wiki/Stream_cipher">StreamCiphers</a>
 like ChaCha20, Salsa20, HC256, ISAAC, RC4, VMPC</p></li>
 <li><p>and my own simplest symmetric block cipher alogrithms: ZenMatrix,
@@ -717,46 +715,55 @@ using Org.BouncyCastle.Crypto.Engines;
 
 /// &lt;summary&gt;
 /// Rfc3394Wrap uses &lt;see cref=&quot;SkipjackEngine&quot; /&gt; inside &lt;see cref=&quot;Rfc3394WrapEngine&quot;/&gt;
+/// &lt;see href=&quot;https://www.hjp.at/doc/rfc/rfc3394.html&quot;/&gt;
+/// &lt;see href=&quot;https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38F.pdf&quot; /&gt;
 /// &lt;/summary&gt;
 public class Rfc3394Wrap
 {
+
     /// &lt;summary&gt;
     /// wraps unwrapped data to wrapped
     /// &lt;/summary&gt;
+    /// &lt;param name=&quot;cparams&quot;&gt;&lt;see cref=&quot;ICipherParameters&quot;/&gt;&lt;/param&gt;
+    /// &lt;param name=&quot;unwrp&quot;&gt;&lt;see cref=&quot;T:byte[]&quot;/&gt; unwrapped&lt;/param&gt;
     /// &lt;returns&gt;&lt;see cref=&quot;T:byte[]&quot;/&gt; wrapped&lt;/returns&gt;
-    public static byte[] Wrap(ICipherParameters parameters, byte[] unwrapped)
+    public static byte[] Wrap(ICipherParameters cparams, byte[] unwrp)
     {
-        ParamStruct parmS = CryptHelper.GetKeyIvParams(parameters);
-        int restLen = (8 - (unwrapped.Length % 8));
-        if (restLen &gt; 0)
+        ParamStruct parmS = CryptHelper.GetKeyIvParams(cparams);
+        if ((WrapCipher.RestLen = (8 - (unwrp.Length % 8))) &gt; 0)
         {
-           Span&lt;byte&gt; span = new Span&lt;byte&gt;(unwrapped, 0, unwrapped.Length + restLen);
-           unwrapped = span.ToArray();
-        }            
-        IBlockCipher symmetricBlockCipher = new SkipjackEngine();
-        Rfc3394WrapEngine wrapEngine = new Rfc3394WrapEngine(symmetricBlockCipher);
-        wrapEngine.Init(true, parmS.CipherParameters);
-        byte[] wrapped = wrapEngine.Wrap(unwrapped, 0, unwrapped.Length);
+            byte[] restBytes = new byte[WrapCipher.RestLen];
+            unwrp = unwrp.TarBytes(
+              restBytes.FillWithZeros(WrapCipher.RestLen));
+        }
+        
+        IBlockCipher symmBlckC = new SkipjackEngine();
+        Rfc3394WrapEngine wrpEng = new Rfc3394WrapEngine(symmBlckC);
+        wrpEng.Init(true, parmS.CipherParameters);
+        byte[] wrapped = wrpEng.Wrap(unwrp, 0, unwrp.Length);
+
         return wrapped;
     }
 
-        
     /// &lt;summary&gt;
     /// unwraps wrapped data to unwrapped
     /// &lt;/summary&gt;
+    /// &lt;param name=&quot;cparams&quot;&gt;&lt;see cref=&quot;ICipherParameters&quot;/&gt;&lt;/param&gt;
+    /// &lt;param name=&quot;wrp&quot;&gt;&lt;see cref=&quot;T:byte[]&quot;/&gt; wrapped&lt;/param&gt;
     /// &lt;returns&gt;&lt;see cref=&quot;T:byte[]&quot;/&gt; unwrapped&lt;/returns&gt;
-    public static byte[] UnWrap(ICipherParameters parameters, byte[] wrapped)
+    public static byte[] UnWrap(ICipherParameters cparams, byte[] wrp)
     {
-        ParamStruct parmS = CryptHelper.GetKeyIvParams(parameters);
+        ParamStruct parmS = CryptHelper.GetKeyIvParams(cparams);
+        
+        IBlockCipher symmBlckC = new SkipjackEngine();
+        Rfc3394WrapEngine wrpEng = new Rfc3394WrapEngine(symmBlckC);
+        wrpEng.Init(false, parmS.CipherParameters);
+        byte[] unwrp = wrpEng.Unwrap(wrp, 0, wrp.Length);
 
-        IBlockCipher symmetricBlockCipher = new SkipjackEngine();
-        Rfc3394WrapEngine wrapEngine = new Rfc3394WrapEngine(symmetricBlockCipher);
-        wrapEngine.Init(false, parmS.CipherParameters);
-        byte[] unwrapped = wrapEngine.Unwrap(wrapped, 0, wrapped.Length);
-
-        return EnDeCodeHelper.GetBytesTrimNulls(unwrapped);
+        return EU.CqrXs.Crypt.EnDeCoding.
+            EnDeCodeHelper.GetBytesTrimNulls(unwrp);
     }
-}    
+}
 </code></pre>
 </div>
 <h3 id="java-code-rfc3394wrap">Java Code Rfc3394Wrap</h3>
@@ -780,7 +787,6 @@ import org.bouncycastle.crypto.params.ParametersWithIV;
  * Rfc3394Wrap uses {@link RFC3394WrapEngine}
  */
 public class Rfc3394Wrap {
-
     /**
      * wraps unwrapped data to wrapped
      * @param parameters {@link CipherParameters}
@@ -788,13 +794,12 @@ public class Rfc3394Wrap {
      * @return {@link byte[]} wrapped data
      */
     public static byte[] wrap(CipherParameters parameters, byte[] unwrapped) {
-
         ParamStruct paramS = CryptHelper.getKeyIvParams(parameters);
         int restLen = (8 - (unwrapped.length % 8));
         if (restLen &gt; 0) {
             byte[] restBytes = new byte[restLen];
             unwrapped = CryptHelper.tarBytes(unwrapped, CryptHelper.fillWithZeros(restBytes, restLen));
-        }
+        }        
         BlockCipher symmetricBlockCipher = new SkipjackEngine();
         RFC3394WrapEngine wrapEngine = new RFC3394WrapEngine(symmetricBlockCipher);
         wrapEngine.init(true, paramS.cipherParameters);
@@ -809,20 +814,16 @@ public class Rfc3394Wrap {
      * @return {@link byte[]} unwrapped data
      */
     public static byte[] unwrap(CipherParameters parameters, byte[] wrapped) {
-
         ParamStruct paramS = CryptHelper.getKeyIvParams(parameters);
-
         BlockCipher symmetricBlockCipher = new SkipjackEngine();
         RFC3394WrapEngine wrapEngine = new RFC3394WrapEngine(symmetricBlockCipher);
         wrapEngine.init(false, paramS.cipherParameters);
-
         byte[] unwrapped = new byte[0];
         try {
             unwrapped = wrapEngine.unwrap(wrapped, 0, wrapped.length);
         } catch (InvalidCipherTextException e) {
             throw new RuntimeException(e);
         }
-
         return EnDeCodeHelper.getBytesTrimNulls(unwrapped);
     }
 }</code></pre>
@@ -1656,9 +1657,33 @@ if (!reverseDirection) { // encrypt
     }
 }</code></pre>
 </div>
+
 <h2 id="good-luck">Good luck!</h2>
 <p>We hope you find PermAgainCrypt useful, and good luck. To contact me,
 use the contacts at <a href="https://heinrichelsigan.area23.at"
 class="uri">https://heinrichelsigan.area23.at</a>.</p>
+
+<h2 id="aboutMe">About me</h2>
+<div>
+<p>Hi, I’m <a href="https://heinrichelsigan.area23.at/">Heinrich
+Elsigan</a> I am interested in C#, Java, MSSQL, .Net Core, Android and
+politics, society and the future; currently working as freelancer (one
+person company) and planning a secure endpoint 2 endpoint chat and
+looking to collaborate on reviews for other repositories and projects.
+Article written in LaTeX.</p>
+<ol>
+<li><p>personal tech and political blog <a
+href="https://area23-at.blogspot.com/">blog.area23.at</a></p></li>
+<li><p>GitHub repositories <a
+href="https://github.com/heinrichelsigan">github.com/heinrichelsigan/</a></p></li>
+<li><p>StackOverflow <a
+href="https://stackoverflow.com/users/12213151/heinrich-elsigan?tab=profile">stackoverflow.com/users/12213151/heinrich-elsigan</a></p></li>
+<li><p>Curriculum vitae <a
+href="https://heinrichelsigan.area23.at/cv">heinrichelsigan.area23.at/cv</a></p></li>
+<li><p>live demo .Net <a
+href="https://area23.at/net/">area23.at/net</a></p></li>
+</ol>
+</div>
+
 </body>
 </html>

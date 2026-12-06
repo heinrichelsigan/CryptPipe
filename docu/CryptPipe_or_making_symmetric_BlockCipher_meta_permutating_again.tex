@@ -59,10 +59,10 @@ The implementation is based on my blog article: \href{https://area23-at.blogspot
     \item \href{https://de.wikipedia.org/wiki/Tiny_Encryption_Algorithm}{Tea}, \href{https://en.wikipedia.org/wiki/XTEA}{XTea}
     \item \href{https://en.wikipedia.org/wiki/Stream_cipher}{Streamciphers} 
     like ChaCha20, Salsa20. RC4, ISAAC, HC256
-    \item \href{https://en.wikipedia.org/wiki/Authenticated_encryption}{AEAD Ciphers} ü
-    like AesAEADCcm, Ascon, \href{https://en.wikipedia.org/wiki/ChaCha20-Poly1305}{ChaCha20-Poly1305} 
+    \item \href{https://en.wikipedia.org/wiki/Authenticated_encryption}{AEAD Ciphers}
+    like AesCcm, AesGcm, Ascon, \href{https://en.wikipedia.org/wiki/ChaCha20-Poly1305}{ChaCha20-Poly1305} 
     \item \href{https://cryptologie.net/posts/key-wrapping-and-nonce-misuse-resistance/}{Wrap Ciphers} 
-    like \href{https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs/Crypt/Cipher/Wrap/Rfc3394Wrap.cs}{Rfc3394Wrap} with SkipJack, Aes also AesWrapPad, Des3Wrap, SeedWrap 
+    like \href{https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs/Crypt/Cipher/Wrap/Rfc3394Wrap.cs}{Rfc3394Wrap} with SkipJack, Aes as  AesWrapPad, Des3Wrap, SeedWrap 
     
     \item and my own simplest below average symmetric block cipher alogrithms: ZenMatrix, ZenMatrix2
 \end{itemize}
@@ -412,6 +412,10 @@ Implementation is based on my blog article: \href{https://area23-at.blogspot.com
 \item \href{https://en.wikipedia.org/wiki/SEED}{SEED}, \href{https://en.wikipedia.org/wiki/SM4_(cipher)}{SM4}
 \item \href{https://en.wikipedia.org/wiki/Serpent_(cipher)}{Serpent}, Tnepres
 \item \href{https://de.wikipedia.org/wiki/Tiny_Encryption_Algorithm}{Tea}, \href{https://en.wikipedia.org/wiki/XTEA}{XTea}
+\item \href{https://en.wikipedia.org/wiki/Stream_cipher}{Streamciphers} 
+    like ChaCha20, Salsa20. RC4, ISAAC, HC256
+\item \href{https://en.wikipedia.org/wiki/Authenticated_encryption}{AEAD Ciphers} like AesCcm, AesGcm, Ascon, \href{https://en.wikipedia.org/wiki/ChaCha20-Poly1305}{ChaCha20-Poly1305} 
+\item \href{https://cryptologie.net/posts/key-wrapping-and-nonce-misuse-resistance/}{Wrap Ciphers} like \href{https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs/Crypt/Cipher/Wrap/Rfc3394Wrap.cs}{Rfc3394Wrap} with SkipJack, Aes as AesWrapPad, Des3Wrap, SeedWrap     
 \item \href{https://en.wikipedia.org/wiki/Stream_cipher}{StreamCiphers} like ChaCha20, Salsa20, HC256, ISAAC, RC4, VMPC
 \item and my own simplest symmetric block cipher alogrithms: ZenMatrix, ZenMatrix2
 \end{itemize}
@@ -457,8 +461,6 @@ sudo nice -n -17 dd if=/dev/zero of=/mnt/h/zeros.txt bs=4k  count=64
 
 That is why we have added a gzip, bzip2, zip before to compress illegal character blocks inside the file to encrypt.
 
-\pagebreak 
-
 \subsection{StreamCiphers}
 
 A stream cipher is a symmetric key cipher where plaintext digits are combined with a pseudorandom cipher digit stream (keystream). In a stream cipher, each plaintext digit is encrypted one at a time with the corresponding digit of the keystream, to give a digit of the ciphertext stream. 
@@ -494,46 +496,55 @@ using Org.BouncyCastle.Crypto.Engines;
 
 /// <summary>
 /// Rfc3394Wrap uses <see cref="SkipjackEngine" /> inside <see cref="Rfc3394WrapEngine"/>
+/// <see href="https://www.hjp.at/doc/rfc/rfc3394.html"/>
+/// <see href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38F.pdf" />
 /// </summary>
 public class Rfc3394Wrap
 {
+
     /// <summary>
     /// wraps unwrapped data to wrapped
     /// </summary>
+    /// <param name="cparams"><see cref="ICipherParameters"/></param>
+    /// <param name="unwrp"><see cref="T:byte[]"/> unwrapped</param>
     /// <returns><see cref="T:byte[]"/> wrapped</returns>
-    public static byte[] Wrap(ICipherParameters parameters, byte[] unwrapped)
+    public static byte[] Wrap(ICipherParameters cparams, byte[] unwrp)
     {
-        ParamStruct parmS = CryptHelper.GetKeyIvParams(parameters);
-        int restLen = (8 - (unwrapped.Length % 8));
-        if (restLen > 0)
+        ParamStruct parmS = CryptHelper.GetKeyIvParams(cparams);
+        if ((WrapCipher.RestLen = (8 - (unwrp.Length % 8))) > 0)
         {
-           Span<byte> span = new Span<byte>(unwrapped, 0, unwrapped.Length + restLen);
-           unwrapped = span.ToArray();
-        }            
-        IBlockCipher symmetricBlockCipher = new SkipjackEngine();
-        Rfc3394WrapEngine wrapEngine = new Rfc3394WrapEngine(symmetricBlockCipher);
-        wrapEngine.Init(true, parmS.CipherParameters);
-        byte[] wrapped = wrapEngine.Wrap(unwrapped, 0, unwrapped.Length);
+            byte[] restBytes = new byte[WrapCipher.RestLen];
+            unwrp = unwrp.TarBytes(
+              restBytes.FillWithZeros(WrapCipher.RestLen));
+        }
+        
+        IBlockCipher symmBlckC = new SkipjackEngine();
+        Rfc3394WrapEngine wrpEng = new Rfc3394WrapEngine(symmBlckC);
+        wrpEng.Init(true, parmS.CipherParameters);
+        byte[] wrapped = wrpEng.Wrap(unwrp, 0, unwrp.Length);
+
         return wrapped;
     }
 
-        
     /// <summary>
     /// unwraps wrapped data to unwrapped
     /// </summary>
+    /// <param name="cparams"><see cref="ICipherParameters"/></param>
+    /// <param name="wrp"><see cref="T:byte[]"/> wrapped</param>
     /// <returns><see cref="T:byte[]"/> unwrapped</returns>
-    public static byte[] UnWrap(ICipherParameters parameters, byte[] wrapped)
+    public static byte[] UnWrap(ICipherParameters cparams, byte[] wrp)
     {
-        ParamStruct parmS = CryptHelper.GetKeyIvParams(parameters);
+        ParamStruct parmS = CryptHelper.GetKeyIvParams(cparams);
+        
+        IBlockCipher symmBlckC = new SkipjackEngine();
+        Rfc3394WrapEngine wrpEng = new Rfc3394WrapEngine(symmBlckC);
+        wrpEng.Init(false, parmS.CipherParameters);
+        byte[] unwrp = wrpEng.Unwrap(wrp, 0, wrp.Length);
 
-        IBlockCipher symmetricBlockCipher = new SkipjackEngine();
-        Rfc3394WrapEngine wrapEngine = new Rfc3394WrapEngine(symmetricBlockCipher);
-        wrapEngine.Init(false, parmS.CipherParameters);
-        byte[] unwrapped = wrapEngine.Unwrap(wrapped, 0, wrapped.Length);
-
-        return EnDeCodeHelper.GetBytesTrimNulls(unwrapped);
+        return EU.CqrXs.Crypt.EnDeCoding.
+            EnDeCodeHelper.GetBytesTrimNulls(unwrp);
     }
-}    
+}
 
 \end{verbatim}
 \end{small}
@@ -560,7 +571,6 @@ import org.bouncycastle.crypto.params.ParametersWithIV;
  * Rfc3394Wrap uses {@link RFC3394WrapEngine}
  */
 public class Rfc3394Wrap {
-
     /**
      * wraps unwrapped data to wrapped
      * @param parameters {@link CipherParameters}
@@ -568,13 +578,12 @@ public class Rfc3394Wrap {
      * @return {@link byte[]} wrapped data
      */
     public static byte[] wrap(CipherParameters parameters, byte[] unwrapped) {
-
         ParamStruct paramS = CryptHelper.getKeyIvParams(parameters);
         int restLen = (8 - (unwrapped.length % 8));
         if (restLen > 0) {
             byte[] restBytes = new byte[restLen];
             unwrapped = CryptHelper.tarBytes(unwrapped, CryptHelper.fillWithZeros(restBytes, restLen));
-        }
+        }        
         BlockCipher symmetricBlockCipher = new SkipjackEngine();
         RFC3394WrapEngine wrapEngine = new RFC3394WrapEngine(symmetricBlockCipher);
         wrapEngine.init(true, paramS.cipherParameters);
@@ -589,27 +598,21 @@ public class Rfc3394Wrap {
      * @return {@link byte[]} unwrapped data
      */
     public static byte[] unwrap(CipherParameters parameters, byte[] wrapped) {
-
         ParamStruct paramS = CryptHelper.getKeyIvParams(parameters);
-
         BlockCipher symmetricBlockCipher = new SkipjackEngine();
         RFC3394WrapEngine wrapEngine = new RFC3394WrapEngine(symmetricBlockCipher);
         wrapEngine.init(false, paramS.cipherParameters);
-
         byte[] unwrapped = new byte[0];
         try {
             unwrapped = wrapEngine.unwrap(wrapped, 0, wrapped.length);
         } catch (InvalidCipherTextException e) {
             throw new RuntimeException(e);
         }
-
         return EnDeCodeHelper.getBytesTrimNulls(unwrapped);
     }
 }
 \end{verbatim}
 \end{small}
-
-\pagebreak 
 
 \subsection{Mathematical theory}
 

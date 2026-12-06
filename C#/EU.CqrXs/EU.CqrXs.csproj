@@ -55,6 +55,7 @@
     <Compile Include="Crypt\Cipher\Wrap\RC2Wrap.cs" />
     <Compile Include="Crypt\Cipher\Wrap\Rfc3394Wrap.cs" />
     <Compile Include="Crypt\Cipher\Wrap\Des3Wrap.cs" />
+    <Compile Include="Crypt\Cipher\Wrap\Rfc3394WrapAround.cs" />
     <Compile Include="Crypt\Cipher\Wrap\SeedWrap.cs" />
     <Compile Include="Crypt\Cipher\Wrap\WrapCipher.cs" />
     <Compile Include="Zip\ZipTypeExtensions.cs" />

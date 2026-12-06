@@ -1,9 +1,5 @@
 ﻿using EU.CqrXs.Util;
 using Org.BouncyCastle.Crypto;
-using System.Text;
-using Org.BouncyCastle.Crypto.Parameters;
-using Org.BouncyCastle.Cms;
-using System.Net.Http.Headers;
 
 namespace EU.CqrXs.Crypt.Cipher.Wrap
 {
@@ -13,6 +9,8 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
     public class WrapCipher
     {
        
+        internal static int RestLen { get; set; }
+        
         /// <summary>
         /// Wraps plainData to wrapped data
         /// </summary>

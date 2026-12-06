@@ -9,8 +9,8 @@ rm -f README_MD.base16 README.MD.gz.BfF.ascii85 README.MD.Whirlpool.bz.Hex32 REA
 ./EU.CqrXs.Console -V -i=./README.MD -e=base16 -o=./README_MD.base16
 ./EU.CqrXs.Console -V -D  -i=./README_MD.base16 -e=base16 -o=./READ_MD.txt 
 
-./EU.CqrXs.Console -V -i=./README.MD -k=heinrich.elsigan@heinrichelsigan.area23.at  -H=Sha256  -z=gzip  -C=BlowFish,Fish2,Fish3 -e=ascii85 -o=./README.MD.gz.BfF.ascii85
-./EU.CqrXs.Console -V -D -i=./README.MD.gz.BfF.ascii85 -k=heinrich.elsigan@heinrichelsigan.area23.at -H=Sha256 -e=ascii85 -C=BlowFish,Fish2,Fish3 -z=gzip -o=./READ_GUNZIP.txt 
+./EU.CqrXs.Console -V -i=./README.MD -k=heinrich.elsigan@heinrichelsigan.area23.at  -H=Sha256  -z=gzip  -C=Rfc3394Wrap -e=ascii85 -o=./README.MD.gz.U.ascii85
+./EU.CqrXs.Console -V -D -i=./README.MD.gz.U.ascii85 -k=heinrich.elsigan@heinrichelsigan.area23.at -H=Sha256 -e=ascii85 -C=Rfc3394Wrap -z=gzip -o=./READ_GUNZIP.txt 
  
 ./EU.CqrXs.Console -V -M=CFB -i=./README.MD -A -z=bz -k=heinrich.elsigan@heinrichelsigan.area23.at -H=Whirlpool -e=hex32 -o=./README.MD.Whirlpool.bz.Hex32 
 ./EU.CqrXs.Console -V -D -M=CFB -i=./README.MD.Whirlpool.bz.Hex32 -A -e=hex32 -k=heinrich.elsigan@heinrichelsigan.area23.at -H=Whirlpool -z=bz -o=./READ_BUNZIP.txt 

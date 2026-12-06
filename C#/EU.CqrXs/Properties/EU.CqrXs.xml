@@ -924,16 +924,16 @@
             <summary>
             wraps unwrapped data to wrapped
             </summary>
-            <param name="parameters"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters"/></param>
-            <param name="unwrapped"><see cref="T:byte[]"/> unwrapped</param>
+            <param name="cparams"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters"/></param>
+            <param name="unwrp"><see cref="T:byte[]"/> unwrapped</param>
             <returns><see cref="T:byte[]"/> wrapped</returns>
         </member>
         <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.Rfc3394Wrap.UnWrap(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
             <summary>
             unwraps wrapped data to unwrapped
             </summary>
-            <param name="parameters"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters"/></param>
-            <param name="wrapped"><see cref="T:byte[]"/> wrapped</param>
+            <param name="cparams"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters"/></param>
+            <param name="wrp"><see cref="T:byte[]"/> wrapped</param>
             <returns><see cref="T:byte[]"/> unwrapped</returns>
         </member>
         <member name="T:EU.CqrXs.Crypt.Cipher.Wrap.Des3Wrap">
@@ -950,6 +950,27 @@
             <returns><see cref="T:byte[]"/> wrapped</returns>
         </member>
         <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.Des3Wrap.UnWrap(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            unwraps wrapped data to unwrapped
+            </summary>
+            <param name="parameters"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters"/></param>
+            <param name="wrapped"><see cref="T:byte[]"/> wrapped</param>
+            <returns><see cref="T:byte[]"/> unwrapped</returns>
+        </member>
+        <member name="T:EU.CqrXs.Crypt.Cipher.Wrap.Rfc3394WrapAround">
+            <summary>
+            Rfc3394WrapAround uses <see cref="T:Org.BouncyCastle.Crypto.Engines.SkipjackEngine" /> inside <see cref="T:Org.BouncyCastle.Crypto.Engines.Rfc3394WrapEngine"/>
+            </summary>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.Rfc3394WrapAround.Wrap(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            wraps unwrapped data to wrapped
+            </summary>
+            <param name="parameters"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters"/></param>
+            <param name="unwrapped"><see cref="T:byte[]"/> unwrapped</param>
+            <returns><see cref="T:byte[]"/> wrapped</returns>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.Rfc3394WrapAround.UnWrap(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
             <summary>
             unwraps wrapped data to unwrapped
             </summary>
