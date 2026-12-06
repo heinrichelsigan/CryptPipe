@@ -35,10 +35,8 @@
 
 An eight staged symmetric block cipher crypto pipeline to improve advanced encryption standard based on meta DES, 3DES with P-Box S-Box.
 
-The following image shows you an example of a symmetric cipher 8 staged encryption pipe and the corresponding decryption inverse pipe.
-
 \begin{figure}
-\includegraphics[width=1\textwidth]{Symmetric_Cipher_Pipeline.png}
+\includegraphics[width=0.8\textwidth]{Symmetric_Cipher_Pipeline.png}
 \caption{\label{fig:CipherPipeline}Cipher Pipeline}
 \end{figure}
 
@@ -59,7 +57,13 @@ The implementation is based on my blog article: \href{https://area23-at.blogspot
     \item \href{https://en.wikipedia.org/wiki/SEED}{Seed}, \href{https://en.wikipedia.org/wiki/SM4_(cipher)}{SM4}
     \item \href{https://en.wikipedia.org/wiki/Serpent_(cipher)}{Serpent}, Tnepres
     \item \href{https://de.wikipedia.org/wiki/Tiny_Encryption_Algorithm}{Tea}, \href{https://en.wikipedia.org/wiki/XTEA}{XTea}
-    \item symmetric Streamciphers like HC256, ChaCha20, Salsa20. RC4, ISAAC, 
+    \item \href{https://en.wikipedia.org/wiki/Stream_cipher}{Streamciphers} 
+    like ChaCha20, Salsa20. RC4, ISAAC, HC256
+    \item \href{https://en.wikipedia.org/wiki/Authenticated_encryption}{AEAD Ciphers} ü
+    like AesAEADCcm, Ascon, \href{https://en.wikipedia.org/wiki/ChaCha20-Poly1305}{ChaCha20-Poly1305} 
+    \item \href{https://cryptologie.net/posts/key-wrapping-and-nonce-misuse-resistance/}{Wrap Ciphers} 
+    like \href{https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs/Crypt/Cipher/Wrap/Rfc3394Wrap.cs}{Rfc3394Wrap} with SkipJack, Aes also AesWrapPad, Des3Wrap, SeedWrap 
+    
     \item and my own simplest below average symmetric block cipher alogrithms: ZenMatrix, ZenMatrix2
 \end{itemize}
 
@@ -466,7 +470,144 @@ A stream cipher is a symmetric key cipher where plaintext digits are combined wi
     \label{fig:placeholder}
 \end{figure}
 
+\pagebreak
 
+\subsection{AEAD Ciphers}
+
+\subsubsection{ChaCha20-Poly1305}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{ChaCha20-Poly1305.png}
+    \caption{Enter Caption}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Wrap Ciphers}
+
+\subsubsection{C\# Code Rfc3394Wrap}
+\begin{small}
+\begin{verbatim}    
+using EU.CqrXs.Util;
+using Org.BouncyCastle.Crypto;
+using Org.BouncyCastle.Crypto.Engines;
+
+/// <summary>
+/// Rfc3394Wrap uses <see cref="SkipjackEngine" /> inside <see cref="Rfc3394WrapEngine"/>
+/// </summary>
+public class Rfc3394Wrap
+{
+    /// <summary>
+    /// wraps unwrapped data to wrapped
+    /// </summary>
+    /// <returns><see cref="T:byte[]"/> wrapped</returns>
+    public static byte[] Wrap(ICipherParameters parameters, byte[] unwrapped)
+    {
+        ParamStruct parmS = CryptHelper.GetKeyIvParams(parameters);
+        int restLen = (8 - (unwrapped.Length % 8));
+        if (restLen > 0)
+        {
+           Span<byte> span = new Span<byte>(unwrapped, 0, unwrapped.Length + restLen);
+           unwrapped = span.ToArray();
+        }            
+        IBlockCipher symmetricBlockCipher = new SkipjackEngine();
+        Rfc3394WrapEngine wrapEngine = new Rfc3394WrapEngine(symmetricBlockCipher);
+        wrapEngine.Init(true, parmS.CipherParameters);
+        byte[] wrapped = wrapEngine.Wrap(unwrapped, 0, unwrapped.Length);
+        return wrapped;
+    }
+
+        
+    /// <summary>
+    /// unwraps wrapped data to unwrapped
+    /// </summary>
+    /// <returns><see cref="T:byte[]"/> unwrapped</returns>
+    public static byte[] UnWrap(ICipherParameters parameters, byte[] wrapped)
+    {
+        ParamStruct parmS = CryptHelper.GetKeyIvParams(parameters);
+
+        IBlockCipher symmetricBlockCipher = new SkipjackEngine();
+        Rfc3394WrapEngine wrapEngine = new Rfc3394WrapEngine(symmetricBlockCipher);
+        wrapEngine.Init(false, parmS.CipherParameters);
+        byte[] unwrapped = wrapEngine.Unwrap(wrapped, 0, wrapped.Length);
+
+        return EnDeCodeHelper.GetBytesTrimNulls(unwrapped);
+    }
+}    
+
+\end{verbatim}
+\end{small}
+
+\subsubsection{Java Code Rfc3394Wrap}
+\begin{small}
+\begin{verbatim}    
+package eu.cqrxs.crypt.cipher.wrap;
+
+import eu.cqrxs.crypt.cipher.CryptHelper;
+import eu.cqrxs.crypt.cipher.ParamStruct;
+import eu.cqrxs.crypt.encoding.EnDeCodeHelper;
+import org.bouncycastle.crypto.BlockCipher;
+import org.bouncycastle.crypto.CipherParameters;
+import org.bouncycastle.crypto.InvalidCipherTextException;
+import org.bouncycastle.crypto.engines.AESEngine;
+import org.bouncycastle.crypto.engines.AESWrapPadEngine;
+import org.bouncycastle.crypto.engines.RFC3394WrapEngine;
+import org.bouncycastle.crypto.engines.SkipjackEngine;
+import org.bouncycastle.crypto.params.KeyParameter;
+import org.bouncycastle.crypto.params.ParametersWithIV;
+
+/**
+ * Rfc3394Wrap uses {@link RFC3394WrapEngine}
+ */
+public class Rfc3394Wrap {
+
+    /**
+     * wraps unwrapped data to wrapped
+     * @param parameters {@link CipherParameters}
+     * @param unwrapped {@link byte[]}
+     * @return {@link byte[]} wrapped data
+     */
+    public static byte[] wrap(CipherParameters parameters, byte[] unwrapped) {
+
+        ParamStruct paramS = CryptHelper.getKeyIvParams(parameters);
+        int restLen = (8 - (unwrapped.length % 8));
+        if (restLen > 0) {
+            byte[] restBytes = new byte[restLen];
+            unwrapped = CryptHelper.tarBytes(unwrapped, CryptHelper.fillWithZeros(restBytes, restLen));
+        }
+        BlockCipher symmetricBlockCipher = new SkipjackEngine();
+        RFC3394WrapEngine wrapEngine = new RFC3394WrapEngine(symmetricBlockCipher);
+        wrapEngine.init(true, paramS.cipherParameters);
+
+        return wrapEngine.wrap(unwrapped, 0, unwrapped.length);
+    }
+
+    /**
+     * unwraps wrapped data to unwrapped
+     * @param parameters {@link CipherParameters}
+     * @param wrapped {@link byte[]}
+     * @return {@link byte[]} unwrapped data
+     */
+    public static byte[] unwrap(CipherParameters parameters, byte[] wrapped) {
+
+        ParamStruct paramS = CryptHelper.getKeyIvParams(parameters);
+
+        BlockCipher symmetricBlockCipher = new SkipjackEngine();
+        RFC3394WrapEngine wrapEngine = new RFC3394WrapEngine(symmetricBlockCipher);
+        wrapEngine.init(false, paramS.cipherParameters);
+
+        byte[] unwrapped = new byte[0];
+        try {
+            unwrapped = wrapEngine.unwrap(wrapped, 0, wrapped.length);
+        } catch (InvalidCipherTextException e) {
+            throw new RuntimeException(e);
+        }
+
+        return EnDeCodeHelper.getBytesTrimNulls(unwrapped);
+    }
+}
+\end{verbatim}
+\end{small}
 
 \pagebreak 
 

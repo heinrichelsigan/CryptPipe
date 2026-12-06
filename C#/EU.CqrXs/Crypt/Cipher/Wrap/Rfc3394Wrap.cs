@@ -1,5 +1,4 @@
-﻿using EU.CqrXs.Crypt.EnDeCoding;
-using EU.CqrXs.Util;
+﻿using EU.CqrXs.Util;
 using Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Crypto.Engines;
 
@@ -55,7 +54,7 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
             wrapEngine.Init(false, parmS.CipherParameters);
             byte[] unwrapped = wrapEngine.Unwrap(wrapped, 0, wrapped.Length);
 
-            return EnDeCodeHelper.GetBytesTrimNulls(unwrapped);
+            return EU.CqrXs.Crypt.EnDeCoding.EnDeCodeHelper.GetBytesTrimNulls(unwrapped);
         }
 
     }
