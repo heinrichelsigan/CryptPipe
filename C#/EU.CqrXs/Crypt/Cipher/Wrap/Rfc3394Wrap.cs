@@ -5,9 +5,11 @@ using Org.BouncyCastle.Crypto.Engines;
 
 namespace EU.CqrXs.Crypt.Cipher.Wrap
 {
-    
+
     /// <summary>
     /// Rfc3394Wrap uses <see cref="SkipjackEngine" /> inside <see cref="Rfc3394WrapEngine"/>
+    /// <see href="https://www.hjp.at/doc/rfc/rfc3394.html"/>
+    /// <see href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38F.pdf" />
     /// </summary>
     public class Rfc3394Wrap
     {
