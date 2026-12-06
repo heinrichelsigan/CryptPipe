@@ -35,8 +35,10 @@
 
 An eight staged symmetric block cipher crypto pipeline to improve advanced encryption standard based on meta DES, 3DES with P-Box S-Box.
 
+The following image shows you an example of a symmetric cipher 8 staged encryption pipe and the corresponding decryption inverse pipe.
+
 \begin{figure}
-\includegraphics[width=0.8\textwidth]{Symmetric_Cipher_Pipeline.png}
+\includegraphics[width=1\textwidth]{Symmetric_Cipher_Pipeline.png}
 \caption{\label{fig:CipherPipeline}Cipher Pipeline}
 \end{figure}
 
@@ -472,7 +474,6 @@ A stream cipher is a symmetric key cipher where plaintext digits are combined wi
     \label{fig:placeholder}
 \end{figure}
 
-\pagebreak
 
 \subsection{AEAD Ciphers}
 

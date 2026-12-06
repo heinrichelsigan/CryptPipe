@@ -1,4 +1,5 @@
-﻿using EU.CqrXs.Util;
+﻿using EU.CqrXs.Crypt.EnDeCoding;
+using EU.CqrXs.Util;
 using Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Crypto.Engines;
 
@@ -51,8 +52,12 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
             wrpEng.Init(false, parmS.CipherParameters);
             byte[] unwrp = wrpEng.Unwrap(wrp, 0, wrp.Length);
 
-            return EU.CqrXs.Crypt.EnDeCoding.
-                EnDeCodeHelper.GetBytesTrimNulls(unwrp);
+            IBlockCipher symmetricBlockCipher = new SkipjackEngine();
+            Rfc3394WrapEngine wrapEngine = new Rfc3394WrapEngine(symmetricBlockCipher);
+            wrapEngine.Init(false, parmS.CipherParameters);
+            byte[] unwrapped = wrapEngine.Unwrap(wrapped, 0, wrapped.Length);
+
+            return EnDeCodeHelper.GetBytesTrimNulls(unwrapped);
         }
     }
 }
