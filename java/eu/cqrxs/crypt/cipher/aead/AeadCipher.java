@@ -3,7 +3,6 @@ package eu.cqrxs.crypt.cipher.aead;
 import eu.cqrxs.crypt.cipher.CipherEnum;
 import eu.cqrxs.crypt.cipher.CryptParams;
 import org.bouncycastle.crypto.*;
-import org.bouncycastle.cms.*;
 import org.bouncycastle.crypto.engines.ChaChaEngine;
 import org.bouncycastle.crypto.modes.*;
 import org.bouncycastle.crypto.params.KeyParameter;

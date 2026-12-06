@@ -343,8 +343,13 @@ public class CryptHelper {
         // #endregion GetUserKeyBytes
 
 
-    public static ParamStruct getKeyIvParams(CipherParameters cipherParams)
-    {
+    public static ParamStruct getKeyIvParams(CipherParameters cipherParams) {
+
+        ParamStruct paramS = getKeyIvParams(cipherParams, 0, 0);
+        return paramS;
+    }
+
+    public static ParamStruct getKeyIvParams(CipherParameters cipherParams, int keyLen, int ivLen) {
         byte[] keyBytes = new byte[0];
         byte[] ivBytes = new byte[0];
         ParamStruct paramS = new ParamStruct();
@@ -365,7 +370,7 @@ public class CryptHelper {
 
             ivBytes = ((ParametersWithIV)cipherParams).getIV();
             ivBytes = ivBytes == null || ivBytes.length == 0 ? new byte[0] : ivBytes;
-            paramS = new ParamStruct(keyBytes, ivBytes);
+            paramS = new ParamStruct(keyBytes, keyLen, ivBytes, ivLen);
         }
 
         if (keyBytes.length == 0 && ivBytes.length == 0)

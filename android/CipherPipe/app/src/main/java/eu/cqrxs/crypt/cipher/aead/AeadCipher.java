@@ -33,12 +33,10 @@ public class AeadCipher {
                 return AsconCipher.asconAEADEncrypt(parameters, plainData);
             case CipherEnum.ChachaPoly:
                 return ChaChaPoly.chacha20poly1305AEADEncrypt(parameters, plainData);
-            case CipherEnum.Ff3_1Fpe:
-                char[] plainTextChars = plainData.toString().toCharArray();
-                char[] encryptedChars = FF3_1_FPE.ff3_1FPEEncrypt(parameters, alfaBetaGammaDelta, plainTextChars);
-                return encryptedChars.toString().getBytes(StandardCharsets.UTF_8);
-            case CipherEnum.WrapKeyRfc3394:
-                return WrapKeyRfc3394.wrapKeyRFC3394WithIV(parameters, plainData);
+            // case CipherEnum.Ff3_1Fpe:
+            //     char[] plainTextChars = plainData.toString().toCharArray();
+            //      char[] encryptedChars = FF3_1_FPE.ff3_1FPEEncrypt(parameters, alfaBetaGammaDelta, plainTextChars);
+            //     return encryptedChars.toString().getBytes(StandardCharsets.UTF_8);
             default:
                 throw new RuntimeException("Unsupported AEAD cipher");
         }
@@ -63,12 +61,10 @@ public class AeadCipher {
                 return AsconCipher.asconAEADDecrypt(parameters, cipherData);
             case CipherEnum.ChachaPoly:
                 return ChaChaPoly.chacha20poly1305AEADDecrypt(parameters, cipherData);
-            case CipherEnum.Ff3_1Fpe:
-                char[] cipherTextChars = cipherData.toString().toCharArray();
-                char[] decryptedChars = FF3_1_FPE.ff3_1FPEDecrypt(parameters, alfaBetaGammaDelta, cipherTextChars);
-                return decryptedChars.toString().getBytes(StandardCharsets.UTF_8);
-            case CipherEnum.WrapKeyRfc3394:
-                return WrapKeyRfc3394.unwrapKeyRFC3394WithIV(parameters, cipherData);
+            // case CipherEnum.Ff3_1Fpe:
+            //     char[] cipherTextChars = cipherData.toString().toCharArray();
+            //     char[] decryptedChars = FF3_1_FPE.ff3_1FPEDecrypt(parameters, alfaBetaGammaDelta, cipherTextChars);
+            //     return decryptedChars.toString().getBytes(StandardCharsets.UTF_8);
             default:
                 throw new RuntimeException("Unsupported AEAD cipher");
         }

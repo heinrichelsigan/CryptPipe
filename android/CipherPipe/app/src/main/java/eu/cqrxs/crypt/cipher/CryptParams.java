@@ -349,7 +349,14 @@ public class CryptParams {
                 setKeyIvLen(32, 12);
                 break;
 
-            case CipherEnum.WrapKeyRfc3394:
+            case CipherEnum.AesWrapPad:
+                blockCipher = new AESEngine();
+                setKeyIvLen(16, 4);
+                break;
+
+            case CipherEnum.Des3Wrap:
+            case CipherEnum.SeedWrap:
+            case CipherEnum.Rfc3394Wrap:
                 blockCipher = new AESEngine();
                 setKeyIvLen(16, 8);
                 break;
@@ -375,8 +382,8 @@ public class CryptParams {
         if (ivLen > 0)
             hashed = CryptHelper.stretchCutToLength(hashed, ivLen);
 
-        System.arraycopy(keyBytes, 0, keyed, 0, keyLen);
-        System.arraycopy(hashBytes, 0, hashed, 0, ivLen);
+        System.arraycopy(keyed, 0, keyBytes, 0, keyLen);
+        System.arraycopy(hashed, 0, hashBytes, 0, ivLen);
 
         keyParam = new KeyParameter(keyBytes);
         cipherParameters =  new ParametersWithIV(keyParam, hashBytes);

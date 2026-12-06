@@ -37,7 +37,8 @@ public class AsconCipher {
         AsconEngine cipher = new AsconEngine(AsconEngine.AsconParameters.ascon128a);
         int macSize = 8 * cipher.getKeyBytesSize();
         byte[] nonce = new byte[cipher.getIVBytesSize()];
-        byte[] nonceIv = paramS.ivBytes.length == 0 ? Constants.AUTHOR_IV.getBytes() : paramS.ivBytes;
+        // byte[] nonceIv = paramS.ivBytes.length == 0 ? Constants.AUTHOR_IV.getBytes() : paramS.ivBytes;
+        byte[] nonceIv = Constants.AUTHOR_IV.getBytes();
 
         System.arraycopy(nonceIv, 0,  nonce, 0, cipher.getIVBytesSize());
         byte[] associatedText = Constants.AUTHOR_EMAIL.getBytes();
@@ -70,7 +71,8 @@ public class AsconCipher {
         AsconEngine cipher = new AsconEngine(AsconEngine.AsconParameters.ascon128a);
         int macSize = 8 * cipher.getKeyBytesSize();
         byte[] nonce = new byte[cipher.getIVBytesSize()];
-        byte[] nonceIv = paramS.ivBytes.length == 0 ? Constants.AUTHOR_IV.getBytes() : paramS.ivBytes;
+        // byte[] nonceIv = paramS.ivBytes.length == 0 ? Constants.AUTHOR_IV.getBytes() : paramS.ivBytes;
+        byte[] nonceIv = Constants.AUTHOR_IV.getBytes();
 
         System.arraycopy(nonceIv, 0, nonce, 0, cipher.getIVBytesSize());
         byte[] associatedText = Constants.AUTHOR_EMAIL.getBytes();

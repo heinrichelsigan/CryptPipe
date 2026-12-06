@@ -65,4 +65,27 @@ public class ParamStruct {
     }
 
 
+    public ParamStruct(byte[] keyed, int keyLen, byte[] hashed, int ivLen) {
+
+        super();
+        keyBytes = keyed;
+        if (keyLen > 0 && keyLen < keyBytes.length)
+            keyBytes = CryptHelper.stretchCutToLength(keyed, keyLen);
+        ivBytes = hashed;
+        if (ivLen > 0 && ivLen < ivBytes.length)
+            ivBytes = CryptHelper.stretchCutToLength(hashed, ivLen);
+
+        keyParameter = new KeyParameter(keyBytes);
+        cipherParameters = keyParameter;
+        if (ivBytes != null && ivBytes.length > 0)
+        {
+            keyIvParameter = new ParametersWithIV(keyParameter, ivBytes);
+            cipherParameters = keyIvParameter;
+        }
+
+    }
+
+
+
+
 }

@@ -31,6 +31,7 @@ public class Constants {
 
 	public final static int PIPE_MODULO_BLOCKCIPHER = 0x1d;
 	public final static int PIPE_MODULO_STREAMCIPHER = 0x28;
+	public final static  int PIPE_MODULO_ALL = 0x30;
 
 	public final static int MAX_SERVER_SOCKET_ADDRESSES = 16;
 	public final static int CLOSING_TIMEOUT = 6000;

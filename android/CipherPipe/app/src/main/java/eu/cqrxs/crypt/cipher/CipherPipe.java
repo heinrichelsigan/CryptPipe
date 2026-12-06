@@ -30,6 +30,7 @@ import eu.cqrxs.crypt.cipher.symmetric.JAes;
 import eu.cqrxs.crypt.cipher.symmetric.StreamCipherBC;
 import eu.cqrxs.crypt.cipher.symmetric.ZenMatrix;
 import eu.cqrxs.crypt.cipher.symmetric.ZenMatrix3;
+import eu.cqrxs.crypt.cipher.wrap.WrapCipher;
 import eu.cqrxs.crypt.encoding.EncodeEnum;
 import eu.cqrxs.crypt.hash.KeyHash;
 import eu.cqrxs.util.CException;
@@ -345,10 +346,17 @@ public class CipherPipe {
             case AesGcm:
             case Ascon:
             case ChachaPoly:
-            case Ff3_1Fpe:
-            case WrapKeyRfc3394:
+            // case Ff3_1Fpe:
                 cpParams = new CryptParams(cipherAlgo, secretKey, hashedKey, cmode2);
                 encryptBytes = AeadCipher.encrypt(cipherAlgo, cpParams.cipherParameters, inBytes);
+                break;
+
+            case AesWrapPad:
+            case Des3Wrap:
+            case SeedWrap:
+            case Rfc3394Wrap:
+                cpParams = new CryptParams(cipherAlgo, secretKey, hashedKey, cmode2);
+                encryptBytes = WrapCipher.encrypt(cipherAlgo, cpParams.cipherParameters, inBytes);
                 break;
 
             case Aes:
@@ -452,10 +460,17 @@ public class CipherPipe {
             case AesGcm:
             case Ascon:
             case ChachaPoly:
-            case Ff3_1Fpe:
-            case WrapKeyRfc3394:
+                // case Ff3_1Fpe:
                 cpParams = new CryptParams(cipherAlgo, secretKey, hash, cmode2);
                 decryptBytes = AeadCipher.decrypt(cipherAlgo, cpParams.cipherParameters, cipherBytes);
+                break;
+
+            case AesWrapPad:
+            case Des3Wrap:
+            case SeedWrap:
+            case Rfc3394Wrap:
+                cpParams = new CryptParams(cipherAlgo, secretKey, hash, cmode2);
+                decryptBytes = WrapCipher.decrypt(cipherAlgo,  cpParams.cipherParameters, cipherBytes);
                 break;
 
             case Aes:

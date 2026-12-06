@@ -10,6 +10,7 @@
 package eu.cqrxs.crypt.cipher;
 
 import eu.cqrxs.util.Constants;
+import eu.cqrxs.util.StringComparer;
 
 import javax.crypto.Cipher;
 import java.io.Serializable;
@@ -75,8 +76,13 @@ public enum CipherEnum  {
     AesGcm (0x29),
     Ascon (0x2a),
     ChachaPoly (0x2b),
-    Ff3_1Fpe (0x2c),
-    WrapKeyRfc3394 (0x2d),
+    // Ff3_1Fpe (0x2c),
+
+    AesWrapPad (0x2c),
+    Des3Wrap (0x2d),
+    SeedWrap (0x2e),
+    Rfc3394Wrap (0x2f),
+    // RC2Wrap  (0x2f),
 
     ZenMatrix3(0x30),
     JAes(0x31),
@@ -114,7 +120,7 @@ public enum CipherEnum  {
 
     /**
      * getCipherChar gets a character for each Cipher Algorithm, that is used here
-     * "$02456789AaBbCcDdEefFGgHhIiJjLlMNnPRrSsTtVvWXxZ"
+     * "$02456789AaBbCcDdEefFGgHhIiJjLlMNnPRrSsTtUVvWwXxZ"
      * @return upper letter char
      */
     public char getCipherChar() {
@@ -177,8 +183,11 @@ public enum CipherEnum  {
             case AesGcm:        return 'G';
             case Ascon:         return 'n';
             case ChachaPoly:    return 'P';
-            case Ff3_1Fpe:      return 'p';
-            case WrapKeyRfc3394: return 'W';
+           // case Ff3_1Fpe:      return 'p';
+            case AesWrapPad:    return 'p';
+            case Des3Wrap:      return 'w';
+            case SeedWrap:      return 'W';
+            case Rfc3394Wrap:   return 'U';
 
             case ZenMatrix3:    return 'U';    // ZenMatrix3
             case JAes:          return 'E';    // JAes
@@ -251,12 +260,8 @@ public enum CipherEnum  {
             cnames.add(cipherEnum.getName());
             cnt++;
         }
-        Collections.sort(cnames, new Comparator<String>() {
-            @Override
-            public int compare(String s0, String s1) {
-                return s0.compareToIgnoreCase(s1);
-            }
-        });
+        StringComparer comparer = new StringComparer();
+        Collections.sort(cnames, comparer);
 
         return cnames.toArray(new String[cnt]);
     }
@@ -341,6 +346,8 @@ public enum CipherEnum  {
         }
         return CipherEnum.Aes;
     }
+
+
 
 }
 

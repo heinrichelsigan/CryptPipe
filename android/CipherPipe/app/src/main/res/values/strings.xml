@@ -75,9 +75,9 @@
     <string name="action_layout">Layout</string>
     <string name="action_stop">Stop</string>
 
-    <string name="help_text">8-staged symmetric cipher pipeline.\n\nAn eight staged symmetric block cipher crypto pipeline to improve advanced encryption standard based on meta DES, 3DES with P-Box S-Box. The following image shows you an example of a symmetric cipher 8 staged encryption pipe and the corresponding decryption inverse pipe.\n\nSymmetric Bockcipher Algorithms:\n\tAes, AesLight, AesNet, Rijndael\n\tBruce Schneier’s BlowFish, 2-Fish, 3-Fish, 3-Fish-256\n\tCamellia, CamelliaLight\n\tCast5, Cast6\n\tNational security agency’s Des, 3-Des, Triple-Des.Net, SkipJack\n\tDstu7624\n\tGost28147, Idea, Noekeon\n\tRC2, RC532, RC564, RC6\n\tSeed, SM4\n\tSerpent, Tnepres\n\tTea, XTea\n\tand some other block cipher aögos</string>
+    <string name="help_text">8-staged symmetric cipher pipeline.\n\nAn eight staged symmetric block cipher crypto pipeline to improve advanced encryption standard based on meta DES, 3DES with P-Box S-Box. The following image shows you an example of a symmetric cipher 8 staged encryption pipe and the corresponding decryption inverse pipe.\n\nSymmetric Bockcipher Algorithms:\n\tAes, AesLight, AesNet, Rijndael\n\tBruce Schneier’s BlowFish, 2-Fish, 3-Fish, 3-Fish-256\n\tCamellia, CamelliaLight\n\tCast5, Cast6\n\tNational security agency’s Des, 3-Des, Triple-Des.Net, SkipJack\n\tDstu7624\n\tGost28147, Idea, Noekeon\n\tRC2, RC532, RC564, RC6\n\tSeed, SM4\n\tSerpent, Tnepres\n\tTea, XTea\n\Aead-, tStream- and Wrao-Ciphers\n\tand some other block cipher aögos</string>
     <string name="help_help">QUICK START GUIDE:\nLay stones without color repeating in column and row!\n\nVH: Visual Help\nSM: Size Small\nGA: Game Automation\nS: Sound\nAS: Autosave\nQS: Quicksave</string>
-    <string name="build_with">Build with Android Studio Otter 2 Feature Drop | 2025.2.2 Patch 1</string>
+    <string name="build_with">Build with Android Studio Rabbit 2 Feature Drop | 2026.2.2 Patch 1</string>
     <string name="learn_more">Learn more</string>
     <string name="back_button">Back</string>
     <string name="help_uri">https://cqrxs.eu/help/</string>

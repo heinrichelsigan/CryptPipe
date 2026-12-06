@@ -29,7 +29,8 @@ public class ChaChaPoly {
         ChaCha20Poly1305 cipher = new ChaCha20Poly1305();
         int macSize = 128;
         byte[] nonce = new byte[12];
-        byte[] nonceIv = paramS.ivBytes.length == 0 ? Constants.AUTHOR_IV.getBytes(StandardCharsets.UTF_8) : paramS.ivBytes;
+        // byte[] nonceIv = paramS.ivBytes.length == 0 ? Constants.AUTHOR_IV.getBytes(StandardCharsets.UTF_8) : paramS.ivBytes;
+        byte[] nonceIv = Constants.AUTHOR_IV.getBytes(StandardCharsets.UTF_8);
         System.arraycopy(nonceIv, 0, nonce, 0,12);
         byte[] associatedText =  Constants.AUTHOR_EMAIL.getBytes();
         AEADParameters keyParamAead = new AEADParameters(paramS.keyParameter, macSize, nonce, associatedText);
@@ -61,7 +62,8 @@ public class ChaChaPoly {
         ChaCha20Poly1305 cipher = new ChaCha20Poly1305();
         int macSize = 128;
         byte[] nonce = new byte[12];
-        byte[] nonceIv =  paramS.ivBytes.length == 0 ? Constants.AUTHOR_IV.getBytes(StandardCharsets.UTF_8) : paramS.ivBytes;
+        // byte[] nonceIv =  paramS.ivBytes.length == 0 ? Constants.AUTHOR_IV.getBytes(StandardCharsets.UTF_8) : paramS.ivBytes;
+        byte[] nonceIv = Constants.AUTHOR_IV.getBytes(StandardCharsets.UTF_8);
         System.arraycopy(nonceIv, 0, nonce, 0,12);
         byte[] associatedText = Constants.AUTHOR_EMAIL.getBytes();
         AEADParameters keyParamAead = new AEADParameters(paramS.keyParameter, macSize, nonce, associatedText);

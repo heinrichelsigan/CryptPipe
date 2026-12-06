@@ -33,8 +33,10 @@ public class CcmAeadCipher {
         int macSize = 8 * symmetricBlockCipher.getBlockSize();
         byte[] nonce = new byte[12];
         byte[] associatedText = Constants.AUTHOR_EMAIL.getBytes(StandardCharsets.UTF_8);
-        byte[] ivNonce = paramS.ivBytes.length == 0 ? Constants.AUTHOR_IV.getBytes(StandardCharsets.UTF_8) : paramS.ivBytes;
+        // byte[] ivNonce = paramS.ivBytes.length == 0 ? Constants.AUTHOR_IV.getBytes(StandardCharsets.UTF_8) : paramS.ivBytes;
+        byte[] ivNonce = Constants.AUTHOR_IV.getBytes(StandardCharsets.UTF_8);
         System.arraycopy(ivNonce, 0, nonce, 0, nonce.length);
+
         AEADParameters keyParamAead = new AEADParameters(paramS.keyParameter, macSize, nonce, associatedText);
         CCMBlockCipher cipherMode = new CCMBlockCipher(symmetricBlockCipher);
         cipherMode.init(true, keyParamAead);
@@ -65,10 +67,11 @@ public class CcmAeadCipher {
         int macSize = 8 * symmetricBlockCipher.getBlockSize();
         byte[] nonce = new byte[12];
         byte[] associatedText = Constants.AUTHOR_EMAIL.getBytes(StandardCharsets.UTF_8);
-        byte[] ivNonce =  paramS.ivBytes.length == 0 ? Constants.AUTHOR_IV.getBytes(StandardCharsets.UTF_8) : paramS.ivBytes;
+        // byte[] ivNonce =  paramS.ivBytes.length == 0 ? Constants.AUTHOR_IV.getBytes(StandardCharsets.UTF_8) : paramS.ivBytes;
+        byte[] ivNonce = Constants.AUTHOR_IV.getBytes(StandardCharsets.UTF_8);
         System.arraycopy(ivNonce, 0, nonce, 0, nonce.length);
-        AEADParameters keyParamAead = new AEADParameters(paramS.keyParameter, macSize, nonce, associatedText);
 
+        AEADParameters keyParamAead = new AEADParameters(paramS.keyParameter, macSize, nonce, associatedText);
         CCMBlockCipher cipherMode = new CCMBlockCipher(symmetricBlockCipher);
         cipherMode.init(false, keyParamAead);
         cipherMode.processBytes(cipherData, 0, cipherData.length, null, 0);
