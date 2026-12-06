@@ -916,6 +916,8 @@
         <member name="T:EU.CqrXs.Crypt.Cipher.Wrap.Rfc3394Wrap">
             <summary>
             Rfc3394Wrap uses <see cref="T:Org.BouncyCastle.Crypto.Engines.SkipjackEngine" /> inside <see cref="T:Org.BouncyCastle.Crypto.Engines.Rfc3394WrapEngine"/>
+            <see href="https://www.hjp.at/doc/rfc/rfc3394.html"/>
+            <see href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38F.pdf" />
             </summary>
         </member>
         <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.Rfc3394Wrap.Wrap(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
