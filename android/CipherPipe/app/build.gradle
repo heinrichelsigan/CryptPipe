@@ -35,6 +35,10 @@ android {
             useLegacyPackaging = false
         }
     }
+    dependenciesInfo {
+        includeInApk true
+        includeInBundle true
+    }
 }
 
 dependencies {
