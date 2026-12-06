@@ -34,7 +34,8 @@ including the follwing symmetric cipher algorithms:
 - [Serpent](https://en.wikipedia.org/wiki/Serpent_(cipher)), Tnepres
 - [Tea](https://de.wikipedia.org/wiki/Tiny_Encryption_Algorithm), [XTea](https://en.wikipedia.org/wiki/XTEA)
 - StreamCiphers like [ChaCha20](https://en.wikipedia.org/wiki/Salsa20#ChaCha_variant), [Isaac](https://rosettacode.org/wiki/The_ISAAC_cipher), [RC4](https://en.wikipedia.org/wiki/RC4), [Salsa2ß](https://en.wikipedia.org/wiki/Salsa2), [Vmpc](https://en.wikipedia.org/wiki/Variably_Modified_Permutation_Composition#External_links), ...
-- AeadCiphers experimental like ChaCha20PolyCipher, CcmBlockCipher, GcmBlockCipher, ...
+- [AeadCiphers](https://en.wikipedia.org/wiki/Authenticated_encryption) experimental like ChaCha20PolyCipher, CcmBlockCipher, GcmBlockCipher, ...
+- [Wrap Ciphers](https://cryptologie.net/posts/key-wrapping-and-nonce-misuse-resistance/) like [Rfc3394Wrap](https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs/Crypt/Cipher/Wrap/Rfc3394Wrap.cs) with any SymmetricCipher e.g. SkipJack, Aes also AesWrapPad, Des3Wrap, SeedWrap 
 - and my own simplest below average symmetric block cipher alogrithms: ZenMatrix, ZenMatrix2	
 
 ### Online [latex help](https://cqrxs.eu/help/Making_symmetric_BlockCipher_meta_permutating_again.pdf)
