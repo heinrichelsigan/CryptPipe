@@ -57,10 +57,12 @@ namespace EU.CqrXs.Crypt.Cipher
         AesGcm = 0x29,
         Ascon = 0x2a,
         ChachaPoly = 0x2b,
-        Ff3_1Fpe = 0x2c,
-        Rfc3211Wrap = 0x2d,
-        Rfc3394Wrap = 0x2e,
-        Rfc5649Wrap = 0x2f,
+        
+        AesWrapPad = 0x2c,
+        Des3Wrap = 0x2d,
+        SeedWrap = 0x2e,
+        Rfc3394Wrap = 0x2f,
+        // RC2Wrap = 0x2f,
         
         Des3Net = 0x30,
         AesNet = 0x31,

@@ -18,8 +18,7 @@ import eu.cqrxs.util.DbgWriter;
 import eu.cqrxs.util.Fortune;
 import eu.cqrxs.zip.ZipType;
 
-import java.awt.Color;
-import java.awt.Font;
+import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseEvent;
@@ -711,23 +710,9 @@ public class CqrJdFrame extends CqrBaseFrame {
 		jTextField_Key.setText(Constants.AUTHOR_EMAIL);
 		jTextField_Key.setBounds(48,30,640,25);
 		jTextField_Key.setFont(cryptFont);
-		jTextField_Key.getDocument().addDocumentListener(new DocumentListener() {
-			public void changedUpdate(DocumentEvent e) {
-				warn();
-			}
-			public void removeUpdate(DocumentEvent e) {
-				warn();
-			}
-			public void insertUpdate(DocumentEvent e) {
-				warn();
-			}
+		TextBoxKeyListener textBoxListener = new TextBoxKeyListener(jTextField_Key);
+		jTextField_Key.getDocument().addDocumentListener(textBoxListener);
 
-			public void warn() {
-				if (jTextField_Key.getText().length() > 0) {
-					hashKey_action();
-				}
-			}
-		});
 		jTextField_Key.addActionListener(lSymAction);
 		getContentPane().add(jTextField_Key);
 		
@@ -1011,6 +996,9 @@ public class CqrJdFrame extends CqrBaseFrame {
 				hashKey_action();
 			} else if (object.equals(jLabelImgX)) {
 				jTextField_Pipe.setText("");
+				dropPanel.setPipeImg(ImageHelper.getJarIncludedImage("eu/cqrxs/gui/img/cipherpipeblank.png"), "");
+				dropPanel.resetFileLabels();
+				setInfoMsg("CipherPipe cleared.");
 				// } else if (object.equals(imInFile)) {
 				// 	if (openFileBytes == null || openFileBytes.length < 1)
 				// 		open_action();
@@ -1154,6 +1142,43 @@ public class CqrJdFrame extends CqrBaseFrame {
 					resetForm_action(event);
 				else if (object.equals(menuMain_itemShowSimple))
 					showSimple_action(event);
+			}
+		}
+	}
+
+
+	/**
+	 * TextBoxKeyListener derived from {@link DocumentListener}
+	 */
+	protected class TextBoxKeyListener implements DocumentListener {
+
+		JTextField jTextFieldToListen;
+
+		public TextBoxKeyListener() {
+			jTextFieldToListen = jTextField_Key;
+		}
+
+		public TextBoxKeyListener(JTextField jTextBox) {
+			jTextFieldToListen = (jTextBox != null) ?
+					jTextBox : jTextField_Key;
+		}
+
+
+		public void changedUpdate(DocumentEvent e) {
+			warn();
+		}
+
+		public void removeUpdate(DocumentEvent e) {
+			warn();
+		}
+
+		public void insertUpdate(DocumentEvent e) {
+			warn();
+		}
+
+		public void warn() {
+			if (jTextFieldToListen.getText().length() > 0) {
+				hashKey_action();
 			}
 		}
 	}

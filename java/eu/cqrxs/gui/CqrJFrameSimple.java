@@ -563,21 +563,7 @@ public class CqrJFrameSimple extends CqrBaseFrame {
 		jBar = AddMenus(lSymAction);
 		setJMenuBar(jBar);
 
-		this.addWindowListener(new WindowAdapter(){
-			@SuppressWarnings("deprecation")
-            public void windowClosing(WindowEvent e) {
-				try {
-					if (cqrJdFrame == null) {
-						cqrJdFrame = new CqrJdFrame(cqrJFrameSimple);
-						cqrJdFrame.show();
-					} else {
-						cqrJdFrame.setVisible(true);
-					}
-				} catch (Exception exi) {
-					DbgWriter.msgex(exi, false);
-				}
-			}
-		});
+		this.addWindowListener(new CqrWindowListener());
 
 		jLabelImgKey = new JLabel(ImageHelper.getKeyRing());
 		jLabelImgKey.setBounds(12,26,30,30);
@@ -897,6 +883,54 @@ public class CqrJFrameSimple extends CqrBaseFrame {
 			}
 		}
 	}
+
+	protected class CqrWindowListener implements WindowListener {
+
+		@Override
+		public void windowOpened(WindowEvent windowEvent) {
+			DbgWriter.msg(windowEvent.getID() + " " + windowEvent.getNewState() + " " + windowEvent.paramString(), false);
+		}
+
+		@Override
+		public void windowClosing(WindowEvent windowEvent) {
+			try {
+				if (cqrJdFrame == null) {
+					cqrJdFrame = new CqrJdFrame(cqrJFrameSimple);
+					cqrJdFrame.show();
+				} else {
+					cqrJdFrame.setVisible(true);
+				}
+			} catch (Exception exi) {
+				DbgWriter.msgex(exi, false);
+			}
+		}
+
+		@Override
+		public void windowClosed(WindowEvent windowEvent) {
+			DbgWriter.msg(windowEvent.getID() + " " + windowEvent.getNewState() + " " + windowEvent.paramString(), false);
+		}
+
+		@Override
+		public void windowIconified(WindowEvent windowEvent) {
+			DbgWriter.msg(windowEvent.getID() + " " + windowEvent.getNewState() + " " + windowEvent.paramString(), false);
+		}
+
+		@Override
+		public void windowDeiconified(WindowEvent windowEvent) {
+			DbgWriter.msg(windowEvent.getID() + " " + windowEvent.getNewState() + " " + windowEvent.paramString(), false);
+		}
+
+		@Override
+		public void windowActivated(WindowEvent windowEvent) {
+			DbgWriter.msg(windowEvent.getID() + " " + windowEvent.getNewState() + " " + windowEvent.paramString(), false);
+		}
+
+		@Override
+		public void windowDeactivated(WindowEvent windowEvent) {
+			DbgWriter.msg(windowEvent.getID() + " " + windowEvent.getNewState() + " " + windowEvent.paramString(), false);
+		}
+	}
+
 
 
 	public void open_delegate(String fpath) {
@@ -1262,6 +1296,9 @@ public class CqrJFrameSimple extends CqrBaseFrame {
 				// keyHash.Hash(
 			} else if (object.equals(jLabelImgX)) {
 				jTextField_Pipe.setText("");
+				dropPanel.setPipeImg(ImageHelper.getJarIncludedImage("eu/cqrxs/gui/img/cipherpipeblank.png"), "");
+				dropPanel.resetFileLabels();
+				setInfoMsg("CipherPipe cleared.");
 			// } else if (object.equals(dropPanel.jLabelImgIn)) {
 			// 	if (openFileBytes == null || openFileBytes.length < 1)
 			// 		open_action();

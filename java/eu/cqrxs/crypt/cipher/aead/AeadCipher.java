@@ -34,16 +34,10 @@ public class AeadCipher {
                 return AsconCipher.asconAEADEncrypt(parameters, plainData);
             case CipherEnum.ChachaPoly:
                 return ChaChaPoly.chacha20poly1305AEADEncrypt(parameters, plainData);
-            case CipherEnum.Ff3_1Fpe:
-                char[] plainTextChars = plainData.toString().toCharArray();
-                char[] encryptedChars = FF3_1_FPE.ff3_1FPEEncrypt(parameters, alfaBetaGammaDelta, plainTextChars);
-                return encryptedChars.toString().getBytes(StandardCharsets.UTF_8);
-            case CipherEnum.Rfc3211Wrap:
-                return Rfc3211Wrap.wrapRfc3211(parameters, plainData);
-            case CipherEnum.Rfc3394Wrap:
-                    return Rfc3394Wrap.wrapRfc3394(parameters, plainData);
-            case CipherEnum.Rfc5649Wrap:
-                    return Rfc5649Wrap.wrapRfc5649(parameters, plainData);
+            // case CipherEnum.Ff3_1Fpe:
+            //     char[] plainTextChars = plainData.toString().toCharArray();
+            //      char[] encryptedChars = FF3_1_FPE.ff3_1FPEEncrypt(parameters, alfaBetaGammaDelta, plainTextChars);
+            //     return encryptedChars.toString().getBytes(StandardCharsets.UTF_8);
             default:
                 throw new RuntimeException("Unsupported AEAD cipher");
         }
@@ -68,16 +62,10 @@ public class AeadCipher {
                 return AsconCipher.asconAEADDecrypt(parameters, cipherData);
             case CipherEnum.ChachaPoly:
                 return ChaChaPoly.chacha20poly1305AEADDecrypt(parameters, cipherData);
-            case CipherEnum.Ff3_1Fpe:
-                char[] cipherTextChars = cipherData.toString().toCharArray();
-                char[] decryptedChars = FF3_1_FPE.ff3_1FPEDecrypt(parameters, alfaBetaGammaDelta, cipherTextChars);
-                return decryptedChars.toString().getBytes(StandardCharsets.UTF_8);
-            case CipherEnum.Rfc3211Wrap:
-                return Rfc3211Wrap.unwrapRfc3211(parameters, cipherData);
-            case CipherEnum.Rfc3394Wrap:
-                return Rfc3394Wrap.unwrapRfc3394(parameters, cipherData);
-            case CipherEnum.Rfc5649Wrap:
-                return Rfc5649Wrap.unwrapRfc5649(parameters, cipherData);
+            // case CipherEnum.Ff3_1Fpe:
+            //     char[] cipherTextChars = cipherData.toString().toCharArray();
+            //     char[] decryptedChars = FF3_1_FPE.ff3_1FPEDecrypt(parameters, alfaBetaGammaDelta, cipherTextChars);
+            //     return decryptedChars.toString().getBytes(StandardCharsets.UTF_8);
             default:
                 throw new RuntimeException("Unsupported AEAD cipher");
         }

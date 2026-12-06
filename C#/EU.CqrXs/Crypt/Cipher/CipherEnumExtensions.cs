@@ -8,7 +8,7 @@ namespace EU.CqrXs.Crypt.Cipher
     /// </summary>
     public static class CipherEnumExtensions
     {
-        public static readonly string CipherExtensionString = "l23456AabCcDdEeFfgIJjlNRSsTtXrZz$%";
+        public static readonly string CipherExtensionString = "$02456789AaBbCcDdEefFGgHhIiJjLlMNnPRrSsTtUVvWwXxZ%";
 
         public static CipherEnum[] GetCipherTypes(bool symmetricOnly = true)
         {
@@ -102,10 +102,12 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.AesGcm: return 'G';
                 case CipherEnum.Ascon: return 'n';
                 case CipherEnum.ChachaPoly: return 'P';
-                case CipherEnum.Ff3_1Fpe: return 'p';
-                case CipherEnum.Rfc3211Wrap: return 'w';
-                case CipherEnum.Rfc3394Wrap: return 'W';
-                case CipherEnum.Rfc5649Wrap: return 'U';
+                
+                case CipherEnum.AesWrapPad: return 'p';
+                case CipherEnum.Des3Wrap: return 'w';
+                case CipherEnum.SeedWrap: return 'W';
+                case CipherEnum.Rfc3394Wrap: return 'U';
+                
                 
                 case CipherEnum.ZenMatrix2: return 'Z';
                 case CipherEnum.AesNet: return 'E';
@@ -158,7 +160,7 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.AesGcm:
                 case CipherEnum.Ascon:
                 case CipherEnum.ChachaPoly:
-                case CipherEnum.Ff3_1Fpe:
+                // case CipherEnum.Ff3_1Fpe:
                     return true;
             }
             return false;
@@ -169,9 +171,10 @@ namespace EU.CqrXs.Crypt.Cipher
         {
             switch (cipher)
             {
-                case CipherEnum.Rfc3211Wrap:
+                case CipherEnum.AesWrapPad:
+                case CipherEnum.Des3Wrap:
+                case CipherEnum.SeedWrap:
                 case CipherEnum.Rfc3394Wrap:
-                case CipherEnum.Rfc5649Wrap:
                     return true;
             }
 

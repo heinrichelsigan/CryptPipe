@@ -1,5 +1,6 @@
 ﻿using EU.CqrXs.Crypt.Cipher.Aead;
 using EU.CqrXs.Crypt.Cipher.Symmetric;
+using EU.CqrXs.Crypt.Cipher.Wrap;
 using EU.CqrXs.Crypt.EnDeCoding;
 using EU.CqrXs.Crypt.Hash;
 using EU.CqrXs.Util;
@@ -353,12 +354,16 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.AesGcm:
                 case CipherEnum.Ascon:
                 case CipherEnum.ChachaPoly:
-                case CipherEnum.Rfc3211Wrap:
-                case CipherEnum.Rfc3394Wrap:
-                case CipherEnum.Rfc5649Wrap:
-                case CipherEnum.Ff3_1Fpe:
                     cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
                     encryptBytes = AeadCipher.Encrypt(cipherAlgo, cpParams.CipherParameters, inBytes);
+                    break;
+                
+                case CipherEnum.AesWrapPad:
+                case CipherEnum.Des3Wrap:
+                case CipherEnum.SeedWrap:
+                case CipherEnum.Rfc3394Wrap:
+                    cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
+                    encryptBytes = WrapCipher.Encrypt(cipherAlgo, cpParams.CipherParameters, inBytes);
                     break;
 
                 default:
@@ -438,12 +443,16 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.AesGcm:
                 case CipherEnum.Ascon:
                 case CipherEnum.ChachaPoly:
-                case CipherEnum.Rfc3211Wrap:
-                case CipherEnum.Rfc3394Wrap:
-                case CipherEnum.Rfc5649Wrap:
-                case CipherEnum.Ff3_1Fpe:
                     cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
                     decryptBytes = AeadCipher.Decrypt(cipherAlgo, cpParams.CipherParameters, cipherBytes);
+                    break;
+                
+                case CipherEnum.AesWrapPad:
+                case CipherEnum.Des3Wrap:
+                case CipherEnum.SeedWrap:
+                case CipherEnum.Rfc3394Wrap:
+                    cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
+                    decryptBytes = WrapCipher.Decrypt(cipherAlgo, cpParams.CipherParameters, cipherBytes);
                     break;
 
                 default:

@@ -12,6 +12,7 @@ package eu.cqrxs.crypt.cipher;
 import eu.cqrxs.crypt.cipher.aead.AeadCipher;
 import eu.cqrxs.crypt.cipher.asymmetric.RsaCipher;
 import eu.cqrxs.crypt.cipher.symmetric.*;
+import eu.cqrxs.crypt.cipher.wrap.WrapCipher;
 import eu.cqrxs.crypt.encoding.EncodeEnum;
 import eu.cqrxs.crypt.hash.KeyHash;
 import eu.cqrxs.util.CException;
@@ -123,6 +124,7 @@ public class SecureCipherPipe extends CipherPipe {
         short scnt = 0;
         int modulo = otherCiphers ?
                 Constants.PIPE_MODULO_STREAMCIPHER :
+                // Constants.PIPE_MODULO_ALL :
                 Constants.PIPE_MODULO_BLOCKCIPHER;
 				
         List<CipherEnum> pipeList = new ArrayList<CipherEnum>();
@@ -234,12 +236,17 @@ public class SecureCipherPipe extends CipherPipe {
             case AesGcm:
             case Ascon:
             case ChachaPoly:
-            case Ff3_1Fpe:
-            case Rfc3211Wrap:
-            case Rfc3394Wrap:
-            case Rfc5649Wrap:
+            // case Ff3_1Fpe:
                 cpParams = new CryptParams(cipherAlgo, hashKey, hashKey, cmode2);
                 encryptBytes = AeadCipher.encrypt(cipherAlgo, cpParams.cipherParameters, inBytes);
+                break;
+
+            case AesWrapPad:
+            case Des3Wrap:
+            case SeedWrap:
+            case Rfc3394Wrap:
+                cpParams = new CryptParams(cipherAlgo, hashKey, hashKey, cmode2);
+                encryptBytes = WrapCipher.encrypt(cipherAlgo, cpParams.cipherParameters, inBytes);
                 break;
 
             default:
@@ -314,12 +321,17 @@ public class SecureCipherPipe extends CipherPipe {
             case AesGcm:
             case Ascon:
             case ChachaPoly:
-            case Ff3_1Fpe:
-            case Rfc3211Wrap:
-            case Rfc3394Wrap:
-            case Rfc5649Wrap:
+            // case Ff3_1Fpe:
                 cpParams = new CryptParams(cipherAlgo, hashKey, hashKey, cmode2);
                 decryptBytes = AeadCipher.decrypt(cipherAlgo,  cpParams.cipherParameters, cipherBytes);
+                break;
+
+            case AesWrapPad:
+            case Des3Wrap:
+            case SeedWrap:
+            case Rfc3394Wrap:
+                cpParams = new CryptParams(cipherAlgo, hashKey, hashKey, cmode2);
+                decryptBytes = WrapCipher.decrypt(cipherAlgo,  cpParams.cipherParameters, cipherBytes);
                 break;
 
             default:

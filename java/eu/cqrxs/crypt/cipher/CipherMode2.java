@@ -10,6 +10,7 @@
 package eu.cqrxs.crypt.cipher;
 
 import eu.cqrxs.util.Constants;
+import eu.cqrxs.util.StringComparer;
 
 import java.util.*;
 
@@ -103,12 +104,9 @@ public enum CipherMode2 {
 			cnames.add(cipherMode2.getName());
 			cnt++;
 		}
-		Collections.sort(cnames, new Comparator<String>() {
-            @Override
-            public int compare(String s0, String s1) {                
-                return s0.compareToIgnoreCase(s1);
-            }
-        });
+
+		StringComparer comparer = new StringComparer();
+		Collections.sort(cnames, comparer);
 		
 		return cnames.toArray(new String[cnt]);		
     }

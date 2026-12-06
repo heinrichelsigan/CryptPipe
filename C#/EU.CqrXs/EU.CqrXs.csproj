@@ -39,9 +39,6 @@
     <Compile Remove="**" />
     <Compile Remove="Crypt\CqrJd\**" />
     <Compile Remove="EnDeCoding\**" />
-    <Compile Include="Crypt\Cipher\Aead\Rfc3211Wrap.cs" />
-    <Compile Include="Crypt\Cipher\Aead\Rfc3394Wrap.cs" />
-    <Compile Include="Crypt\Cipher\Aead\Rfc5649Wrap.cs" />
     <Compile Include="Crypt\Cipher\CipherEnumExtensions.cs" />
     <Compile Include="Crypt\Cipher\CipherModeExtensions.cs" />
     <Compile Include="Crypt\Cipher\Aead\ChaCha20Poly.cs" />
@@ -54,7 +51,12 @@
     <Compile Include="Crypt\Cipher\Symmetric\BlockCipherBC.cs" />
     <Compile Include="Crypt\Cipher\Symmetric\CryptBounceCastle.cs" />
     <Compile Include="Crypt\Cipher\Symmetric\StreamCipherBC.cs" />
-    <Compile Include="Crypt\Cipher\Aead\SymmKeyWrap.cs" />
+    <Compile Include="Crypt\Cipher\Wrap\AesWrapPad.cs" />
+    <Compile Include="Crypt\Cipher\Wrap\RC2Wrap.cs" />
+    <Compile Include="Crypt\Cipher\Wrap\Rfc3394Wrap.cs" />
+    <Compile Include="Crypt\Cipher\Wrap\Des3Wrap.cs" />
+    <Compile Include="Crypt\Cipher\Wrap\SeedWrap.cs" />
+    <Compile Include="Crypt\Cipher\Wrap\WrapCipher.cs" />
     <Compile Include="Zip\ZipTypeExtensions.cs" />
     <EmbeddedResource Remove="Cipher\**" />
     <EmbeddedResource Remove="**" />

@@ -39,7 +39,7 @@
 
   <ItemGroup>
     <Content Include="README.MD">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="Properties\ConsoleIcon.ico" />
   </ItemGroup>
@@ -62,9 +62,13 @@
       <Pack>True</Pack>
       <PackagePath>\</PackagePath>
     </None>
-    <None Update="cosole_test.sh">
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="cosole_test.sh" />
+    <AdditionalFiles Include="cosole_test.sh">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
+    </AdditionalFiles>
   </ItemGroup>
 
 </Project>

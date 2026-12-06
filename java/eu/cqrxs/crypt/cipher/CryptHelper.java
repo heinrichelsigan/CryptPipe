@@ -344,33 +344,8 @@ public class CryptHelper {
 
 
     public static ParamStruct getKeyIvParams(CipherParameters cipherParams) {
-        byte[] keyBytes = new byte[0];
-        byte[] ivBytes = new byte[0];
-        ParamStruct paramS = new ParamStruct();
 
-        if (cipherParams instanceof KeyParameter)
-        {
-            keyBytes = ((KeyParameter)cipherParams).getKey();
-            keyBytes = keyBytes == null || keyBytes.length == 0 ? new byte[0] : keyBytes;
-            paramS = new ParamStruct(keyBytes);
-        }
-        if (cipherParams instanceof ParametersWithIV)
-        {
-            if (((ParametersWithIV)cipherParams).getParameters() instanceof KeyParameter)
-            {
-                keyBytes = ((KeyParameter)((ParametersWithIV)cipherParams).getParameters()).getKey();
-                keyBytes = keyBytes == null || keyBytes.length == 0 ? new byte[0] : keyBytes;
-            }
-
-            ivBytes = ((ParametersWithIV)cipherParams).getIV();
-            ivBytes = ivBytes == null || ivBytes.length == 0 ? new byte[0] : ivBytes;
-            paramS = new ParamStruct(keyBytes, ivBytes);
-        }
-
-        if (keyBytes.length == 0 && ivBytes.length == 0)
-            throw new IllegalArgumentException("cipherParams",
-                    new Throwable("KeyParameter and/or ParametersWithIV contain a null or empty key or iv."));
-
+        ParamStruct paramS = getKeyIvParams(cipherParams, 0, 0);
         return paramS;
     }
 

@@ -1,18 +1,19 @@
-﻿using Org.BouncyCastle.Crypto;
+﻿using EU.CqrXs.Util;
+using Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Crypto.Parameters;
 
 namespace EU.CqrXs.Crypt.Cipher
 {
-    
+
     public struct ParamStruct
     {
         public byte[] keyBytes = new byte[32];
         public byte[] ivBytes = new byte[32];
         public KeyParameter keyParameter;
         public ParametersWithIV keyIvParameter;
-        
+
         public ICipherParameters CipherParameters { get; set; }
-        
+
         /// <summary>
         /// parameterless standard ctor default
         /// </summary>
@@ -31,7 +32,7 @@ namespace EU.CqrXs.Crypt.Cipher
             keyParameter = new KeyParameter(keyBytes);
             CipherParameters = keyParameter;
         }
-        
+
         public ParamStruct(byte[] keyed, byte[] hashed) : this()
         {
             keyBytes = keyed;
@@ -44,7 +45,26 @@ namespace EU.CqrXs.Crypt.Cipher
                 CipherParameters = keyIvParameter;
             }
         }
-        
+
+        public ParamStruct(byte[] keyed, int keyLen, byte[] hashed, int ivLen) : this()
+        {
+            keyBytes = keyed;
+            if (keyLen > 0 && keyLen < keyBytes.Length)
+                keyBytes = keyed.StretchCutToLength(keyLen);
+            ivBytes = hashed;
+            if (ivLen > 0 && ivLen < ivBytes.Length)
+                ivBytes = hashed.StretchCutToLength(ivLen);
+
+            keyParameter = new KeyParameter(keyBytes);
+            CipherParameters = keyParameter;
+            if (ivBytes != null && ivBytes.Length > 0)
+            {
+                keyIvParameter = new ParametersWithIV(keyParameter, ivBytes);
+                CipherParameters = keyIvParameter;
+            }
+
+        }
+
     }
     
 }

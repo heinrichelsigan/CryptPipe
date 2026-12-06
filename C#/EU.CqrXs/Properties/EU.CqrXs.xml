@@ -4,42 +4,6 @@
         <name>EU.CqrXs</name>
     </assembly>
     <members>
-        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.ChaChaPoly">
-            <summary>
-            ChachaPoly 
-            </summary>
-        </member>
-        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher">
-            <summary>
-            Ascon Aead Cipher
-            </summary>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher.asconAEADEncrypt(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
-            <summary>
-            ascon AEAD Encrypt
-            </summary>
-            <param name="parameters"></param>
-            <param name="plainData">data to encrypt</param>
-            <returns><see cref="T:byte[]"/> encrypted data</returns>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher.asconAEADDecrypt(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
-            <summary>
-            Ascon AEAD Decrypt
-            </summary>
-            <param name="parameters"></param>
-            <param name="cipherData">encrypted cipher data</param>
-            <returns>decrypted data <see cref="T:byte[]"/> </returns>
-        </member>
-        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.CcmAeadCipher">
-            <summary>
-            Aes Ccm AEAD Cipher
-            </summary>
-        </member>
-        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.FF3_1_FPE">
-            <summary>
-            ff3_1FPE Encrypt / Decrypt functions
-            </summary>
-        </member>
         <member name="T:EU.CqrXs.Crypt.Cipher.CipherEnumExtensions">
             <summary>
             Extensions methods for <see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum"/>
@@ -97,6 +61,67 @@
             </summary>
             <param name="text">semicolon separated pipe string to CipherList </param>
             <returns><see cref="T:CipherMode2"/> array of ciphers for the pipe</returns>
+        </member>
+        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.ChaChaPoly">
+            <summary>
+            ChachaPoly 
+            </summary>
+        </member>
+        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher">
+            <summary>
+            Ascon Aead Cipher
+            </summary>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher.asconAEADEncrypt(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            ascon AEAD Encrypt
+            </summary>
+            <param name="parameters"></param>
+            <param name="plainData">data to encrypt</param>
+            <returns><see cref="T:byte[]"/> encrypted data</returns>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher.asconAEADDecrypt(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            Ascon AEAD Decrypt
+            </summary>
+            <param name="parameters"></param>
+            <param name="cipherData">encrypted cipher data</param>
+            <returns>decrypted data <see cref="T:byte[]"/> </returns>
+        </member>
+        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.CcmAeadCipher">
+            <summary>
+            Aes Ccm AEAD Cipher
+            </summary>
+        </member>
+        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher">
+            <summary>
+            Aead generic cipher that reroutes static encrypt / decrypt
+            </summary>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.Encrypt(EU.CqrXs.Crypt.Cipher.CipherEnum,Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            Encrypt 
+            </summary>
+            <param name="cipher"></param>
+            <param name="parameters"></param>
+            <param name="plainTextData"></param>
+            <returns>encrypted bytes</returns>
+            <exception cref="T:System.Exception"></exception>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.Decrypt(EU.CqrXs.Crypt.Cipher.CipherEnum,Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            Decrypt
+            </summary>
+            <param name="cipher"></param>
+            <param name="parameters"></param>
+            <param name="cipherTextData"></param>
+            <returns>plain decrypted bytes</returns>
+            <exception cref="T:System.Exception"></exception>
+        </member>
+        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.FF3_1_FPE">
+            <summary>
+            ff3_1FPE Encrypt / Decrypt functions
+            </summary>
         </member>
         <member name="M:EU.CqrXs.Crypt.Cipher.ParamStruct.#ctor">
             <summary>
@@ -845,6 +870,136 @@
             <param name="outByte"><see cref="T:System.Byte"/> mapped out byte</param>
             <param name="encrypt">true for encryption, false for decryption</param>
             <returns>An <see cref="T:byte[]"/> array with 2  0x0 - 0xf segments (most significant + least significant) bit</returns>
+        </member>
+        <member name="T:EU.CqrXs.Crypt.Cipher.Wrap.AesWrapPad">
+            <summary>
+            AesWrapPad using <see cref="T:Org.BouncyCastle.Crypto.Engines.AesWrapPadEngine" />
+            </summary>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.AesWrapPad.Wrap(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            wrapS unwrapped data to wrapped 
+            </summary>
+            <param name="parameters"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters"/></param>
+            <param name="unwrapped"><see cref="T:byte[]" /> unwrapped</param>
+            <returns>wrapped <see cref="T:byte[]" /></returns>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.AesWrapPad.UnWrap(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            unwraps wrapped data to unwrapped
+            </summary>
+            <param name="parameters"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters"/></param>
+            <param name="wrapped"><see cref="T:byte[]"/> wrapped data</param>
+            <returns><see cref="T:byte[]"/> unwrapped data</returns>
+        </member>
+        <member name="T:EU.CqrXs.Crypt.Cipher.Wrap.RC2Wrap">
+            <summary>
+            CryptoWrap uses <see cref="T:Org.BouncyCastle.Crypto.Engines.RC2WrapEngine" />
+            </summary>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.RC2Wrap.Wrap(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            wraps unwrapped data to wrapped
+            </summary>
+            <param name="parameters"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters"/></param>
+            <param name="unwrapped"><see cref="T:byte[]"/> unwrapped</param>
+            <returns><see cref="T:byte[]"/> wrapped</returns>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.RC2Wrap.UnWrap(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            unwraps wrapped data to unwrapped
+            </summary>
+            <param name="parameters"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters"/></param>
+            <param name="wrapped"><see cref="T:byte[]"/> wrapped</param>
+            <returns><see cref="T:byte[]"/> unwrapped</returns>
+        </member>
+        <member name="T:EU.CqrXs.Crypt.Cipher.Wrap.Rfc3394Wrap">
+            <summary>
+            Rfc3394Wrap uses <see cref="T:Org.BouncyCastle.Crypto.Engines.SkipjackEngine" /> inside <see cref="T:Org.BouncyCastle.Crypto.Engines.Rfc3394WrapEngine"/>
+            </summary>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.Rfc3394Wrap.Wrap(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            wraps unwrapped data to wrapped
+            </summary>
+            <param name="parameters"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters"/></param>
+            <param name="unwrapped"><see cref="T:byte[]"/> unwrapped</param>
+            <returns><see cref="T:byte[]"/> wrapped</returns>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.Rfc3394Wrap.UnWrap(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            unwraps wrapped data to unwrapped
+            </summary>
+            <param name="parameters"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters"/></param>
+            <param name="wrapped"><see cref="T:byte[]"/> wrapped</param>
+            <returns><see cref="T:byte[]"/> unwrapped</returns>
+        </member>
+        <member name="T:EU.CqrXs.Crypt.Cipher.Wrap.Des3Wrap">
+            <summary>
+            Des3Wrap uses <see cref="T:Org.BouncyCastle.Crypto.Engines.DesEdeWrapEngine" />
+            </summary>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.Des3Wrap.Wrap(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            wraps unwrapped data to wrapped
+            </summary>
+            <param name="parameters"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters"/></param>
+            <param name="unwrapped"><see cref="T:byte[]"/> unwrapped</param>
+            <returns><see cref="T:byte[]"/> wrapped</returns>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.Des3Wrap.UnWrap(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            unwraps wrapped data to unwrapped
+            </summary>
+            <param name="parameters"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters"/></param>
+            <param name="wrapped"><see cref="T:byte[]"/> wrapped</param>
+            <returns><see cref="T:byte[]"/> unwrapped</returns>
+        </member>
+        <member name="T:EU.CqrXs.Crypt.Cipher.Wrap.SeedWrap">
+            <summary>
+            SeedWrap uses <see cref="T:Org.BouncyCastle.Crypto.Engines.SeedWrapEngine" />
+            </summary>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.SeedWrap.Wrap(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            wraps unwrapped data to wrapped
+            </summary>
+            <param name="parameters"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters"/></param>
+            <param name="unwrapped"><see cref="T:byte[]"/> unwrapped</param>
+            <returns><see cref="T:byte[]"/> wrapped</returns>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.SeedWrap.UnWrap(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            unwraps wrapped data to unwrapped
+            </summary>
+            <param name="parameters"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters"/></param>
+            <param name="wrapped"><see cref="T:byte[]"/> wrapped</param>
+            <returns><see cref="T:byte[]"/> unwrapped</returns>
+        </member>
+        <member name="T:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher">
+            <summary>
+            Wrap Cipher reroutes static en- / decrypt
+            </summary>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher.Encrypt(EU.CqrXs.Crypt.Cipher.CipherEnum,Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            Wraps plainData to wrapped data
+            </summary>
+            <param name="cipher"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum" /></param>
+            <param name="parameters"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters" /></param>
+            <param name="plainData">plain bytes data</param>
+            <returns>wrapped data</returns>
+            <exception cref="T:System.Exception"></exception>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher.Decrypt(EU.CqrXs.Crypt.Cipher.CipherEnum,Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            Unwraps wrapped data to plain data
+            </summary>
+            <param name="cipher"></param>
+            <param name="parameters"></param>
+            <param name="wrappedData"></param>
+            <returns></returns>
+            <exception cref="T:System.Exception"></exception>
         </member>
         <member name="T:EU.CqrXs.Crypt.Cipher.Asymmetric.DH">
             <summary>

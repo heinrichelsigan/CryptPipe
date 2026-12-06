@@ -7,11 +7,23 @@ using System.Net.Http.Headers;
 
 namespace EU.CqrXs.Crypt.Cipher.Aead
 {
+    
+    /// <summary>
+    /// Aead generic cipher that reroutes static encrypt / decrypt
+    /// </summary>
     public class AeadCipher
     {
-        static char[] alfaBetaGammaDelta = ((string)("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz._@!:#$'´` \\\t\r\n\"")).ToCharArray();
-
         
+        static char[] alfaBetaGammaDelta = ((string)("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz._@!:#$'´` \\\t\r\n\"")).ToCharArray();
+        
+        /// <summary>
+        /// Encrypt 
+        /// </summary>
+        /// <param name="cipher"></param>
+        /// <param name="parameters"></param>
+        /// <param name="plainTextData"></param>
+        /// <returns>encrypted bytes</returns>
+        /// <exception cref="Exception"></exception>
         public static byte[] Encrypt(CipherEnum cipher, ICipherParameters parameters, byte[] plainTextData)
         {
             switch (cipher)
@@ -24,22 +36,24 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
                     return AsconAeadCipher.asconAEADEncrypt(parameters, plainTextData);
                 case CipherEnum.ChachaPoly:
                     return ChaChaPoly.chacha20poly1305AEADEncrypt(parameters, plainTextData);
-                case CipherEnum.Ff3_1Fpe:
-                    char[] plainTextChars = Encoding.UTF8.GetString(plainTextData).ToCharArray();
-                    char[] encryptedChars = FF3_1_FPE.ff3_1FPEEncrypt(parameters, alfaBetaGammaDelta, plainTextChars);
-                    return Encoding.UTF8.GetBytes(encryptedChars);
-                case CipherEnum.Rfc3211Wrap:
-                    return Rfc3211Wrap.wrapRfc3211(parameters,  plainTextData);
-                case CipherEnum.Rfc3394Wrap:
-                    return Rfc3394Wrap.wrapRfc3394(parameters,  plainTextData);
-                case CipherEnum.Rfc5649Wrap:
-                    return Rfc5649Wrap.wrapRfc5649(parameters,  plainTextData);
+                // case CipherEnum.Ff3_1Fpe:
+                //     char[] plainTextChars = Encoding.UTF8.GetString(plainTextData).ToCharArray();
+                //     char[] encryptedChars = FF3_1_FPE.ff3_1FPEEncrypt(parameters, alfaBetaGammaDelta, plainTextChars);
+                //  return Encoding.UTF8.GetBytes(encryptedChars);
                 default:
                     throw new System.Exception("Unsupported AEAD cipher");
             }
             
         }
 
+        /// <summary>
+        /// Decrypt
+        /// </summary>
+        /// <param name="cipher"></param>
+        /// <param name="parameters"></param>
+        /// <param name="cipherTextData"></param>
+        /// <returns>plain decrypted bytes</returns>
+        /// <exception cref="Exception"></exception>
         public static byte[] Decrypt(CipherEnum cipher, ICipherParameters parameters, byte[] cipherTextData)
         {
             switch (cipher)
@@ -52,16 +66,10 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
                     return AsconAeadCipher.asconAEADDecrypt(parameters, cipherTextData);
                 case CipherEnum.ChachaPoly:
                     return ChaChaPoly.chacha20poly1305AEADDecrypt(parameters, cipherTextData);
-                case CipherEnum.Ff3_1Fpe:
-                    char[] cipherTextChars = Encoding.UTF8.GetString(cipherTextData).ToCharArray();            
-                    char[] decryptedChars = FF3_1_FPE.ff3_1FPEDecrypt(parameters, alfaBetaGammaDelta, cipherTextChars);
-                    return Encoding.UTF8.GetBytes(decryptedChars);
-                case CipherEnum.Rfc3211Wrap:
-                    return Rfc3211Wrap.unwrapRfc3211(parameters,  cipherTextData);
-                case CipherEnum.Rfc3394Wrap:
-                    return Rfc3394Wrap.unwrapRfc3394(parameters, cipherTextData);
-                case CipherEnum.Rfc5649Wrap:
-                    return Rfc5649Wrap.unwrapRfc5649(parameters,  cipherTextData);
+                // case CipherEnum.Ff3_1Fpe:
+                //     char[] cipherTextChars = Encoding.UTF8.GetString(cipherTextData).ToCharArray();            
+                //     char[] decryptedChars = FF3_1_FPE.ff3_1FPEDecrypt(parameters, alfaBetaGammaDelta, cipherTextChars);
+                //  return Encoding.UTF8.GetBytes(decryptedChars);
                 default:
                     throw new System.Exception("Unsupported AEAD cipher");
             }

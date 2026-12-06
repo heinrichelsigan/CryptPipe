@@ -336,16 +336,18 @@ namespace EU.CqrXs.Crypt.Cipher
                     SetKeyIvLen(32, 12);
                     break;
                     
-                case CipherEnum.Rfc3211Wrap:
+                case CipherEnum.AesWrapPad:
+                    BlockCipher = new AesEngine();
+                    SetKeyIvLen(16, 4);
+                    break;   
+                    
+                case CipherEnum.Des3Wrap:
+                case CipherEnum.SeedWrap:
                 case CipherEnum.Rfc3394Wrap:
                     BlockCipher = new AesEngine();
                     SetKeyIvLen(16, 8);
                     break;   
-                
-                case CipherEnum.Rfc5649Wrap:
-                    BlockCipher = new AesEngine();
-                    SetKeyIvLen(16, 4);
-                    break;   
+                       
                 
                 default:
                     BlockCipher = new Org.BouncyCastle.Crypto.Engines.AesEngine();
