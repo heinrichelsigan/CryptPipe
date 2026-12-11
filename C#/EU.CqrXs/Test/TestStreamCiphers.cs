@@ -29,10 +29,10 @@ namespace EU.CqrXs.Test
         }
         
         [TestMethod]
-        public void TestAllStreamCiphers()
+        public void TestSingleStreamCipher()
         {
             string className = "TestStreamCiphers";
-            string methodBase = "TestAllStreamCiphers";
+            string methodBase = "TestSingleStreamCipher";
             try
             {
                 className = MethodBase.GetCurrentMethod().DeclaringType.Name;
@@ -41,7 +41,7 @@ namespace EU.CqrXs.Test
             catch
             {
                 className = this.GetType().BaseType.Name;
-                methodBase = "TestAllEncryptionSingleAlgo";
+                methodBase = "TestSingleStreamCipher";
             }
             Console.WriteLine($"{DateTime.Now.Area23DateTimeWithSeconds()} \t{className}.{methodBase}() \t[started]");
 
@@ -112,6 +112,91 @@ namespace EU.CqrXs.Test
                 }                
 
             }
+            Console.WriteLine($"{DateTime.Now.Area23DateTimeWithSeconds()} \t{className}.{methodBase}() \t[finished]");
+            return;
+        }
+
+
+        [TestMethod]
+        public void TestCombinedStreamCiphers()
+        {
+            string className = "TestStreamCiphers";
+            string methodBase = "TestCombinedStreamCiphers";
+            try
+            {
+                className = MethodBase.GetCurrentMethod().DeclaringType.Name;
+                methodBase = MethodBase.GetCurrentMethod().Name;
+            }
+            catch
+            {
+                className = this.GetType().BaseType.Name;
+                methodBase = "TestCombinedStreamCiphers";
+            }
+            Console.WriteLine($"{DateTime.Now.Area23DateTimeWithSeconds()} \t{className}.{methodBase}() \t[started]");
+
+            DateTime startOp = DateTime.Now, midOp = DateTime.Now, endOp = DateTime.Now;
+            TimeSpan encOpTime, decOpTime, allOpTime = TimeSpan.Zero;
+            string fileBytesTest = AppContext.BaseDirectory + Path.DirectorySeparatorChar + "2025-09-23_Stats.gif";
+            string fileTextTest = AppContext.BaseDirectory + Path.DirectorySeparatorChar + "README.MD";
+            string fileCsvOut = AppContext.BaseDirectory + Path.DirectorySeparatorChar + DateTime.Now.ToString("yyyy-MM-dd_hh_") + $"{className}_{methodBase}.csv";
+
+            Assert.IsTrue(File.Exists(fileTextTest));
+            CipherEnum[] cipherTypes =
+            {
+                CipherEnum.ChaCha, CipherEnum.XSalsa20,
+                CipherEnum.HC128, CipherEnum.HC256,
+                CipherEnum.Isaac, CipherEnum.RC4,
+                CipherEnum.Vmpc, CipherEnum.VmpcKsa3
+            };
+            CipherEnum cipherType = CipherEnum.VmpcKsa3;
+            ZipType[] zTypes = new ZipType[] { ZipType.None };
+            KeyHash kHash = KeyHash.Hex;
+            ZipType zType = ZipType.None;
+            EncodingType[] encodingTypes = EncodingTypesExtensions.GetEncodingTypes();
+            EncodingType encType = EncodingType.Base64;
+            string plainText = File.ReadAllText(fileTextTest);
+            byte[] plainBytes = File.ReadAllBytes(fileBytesTest);
+
+
+            CipherEnum[] cipherEnums = new CipherEnum[] { CipherEnum.ChaCha, CipherEnum.XSalsa20, CipherEnum.HC128, CipherEnum.HC256,
+                                                                CipherEnum.Isaac, CipherEnum.RC4, CipherEnum.Vmpc, CipherEnum.VmpcKsa3 };
+            CipherPipe pipe = new CipherPipe(cipherEnums); // new CipherPipe(Encoding.UTF8.GetBytes(Constants.AUTHOR_EMAIL), 0);
+            try
+            {
+                startOp = DateTime.Now;
+                byte[] cipherBytes = pipe.EncryptEncodeBytes(plainBytes, Email, KeyHash.Hex.Hash(Email),
+                                            encType, zType, kHash);
+                Assert.IsNotNull(cipherBytes);
+
+                midOp = DateTime.Now;
+                encOpTime = midOp.Subtract(startOp);
+                byte[] deCodedBytes = pipe.DecodeDecrpytBytes(cipherBytes, Email, KeyHash.Hex.Hash(Email),
+                                        encType, zType, kHash);
+                Assert.IsTrue(plainBytes != null && deCodedBytes != null && deCodedBytes.Length > 0 &&
+                    ((plainBytes.Length == deCodedBytes.Length) ||
+                     Math.Abs(deCodedBytes.Length - plainBytes.Length) <= Constants.PIPE_BYTES_DELTA_SMALL));
+
+                endOp = DateTime.Now;
+                decOpTime = endOp.Subtract(midOp);
+                allOpTime = endOp.Subtract(startOp);
+
+                if (deCodedBytes == null || deCodedBytes.Length < 1 ||
+                    (deCodedBytes.Length != plainBytes.Length &&
+                     Math.Abs(deCodedBytes.Length - plainBytes.Length) > Constants.PIPE_BYTES_DELTA_SMALL))
+                {
+                    Console.WriteLine($"{pipe.PipeFullExtension} for {Email}\tencrypt in {encOpTime.ToString("ss'.'ffff")} \tdecrypt in {decOpTime.ToString("ss'.'ffff")} \ttotal {allOpTime.ToString("ss'.'ffff")} [failed]");
+                    Console.WriteLine($"          \tdeCodedBytes.Length ({deCodedBytes.Length}) != plainBytes.Length ({plainBytes.Length})");
+                    Assert.Fail();
+                }
+                double size = deCodedBytes.Length / (1024);
+                Console.WriteLine($"{size}KB {pipe.PipeFullExtension} for {Email} \tencrypt in {encOpTime.ToString("ss'.'ffff")} \tdecrypt in {decOpTime.ToString("ss'.'ffff")} \ttotal {allOpTime.ToString("ss'.'ffff")} [passed]");
+
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine($"{pipe.PipeFullExtension} for {Email} \tException: {e.GetType()} \t{e.Message}\r\n      \t{e.StackTrace}");
+            }
+
             Console.WriteLine($"{DateTime.Now.Area23DateTimeWithSeconds()} \t{className}.{methodBase}() \t[finished]");
             return;
         }

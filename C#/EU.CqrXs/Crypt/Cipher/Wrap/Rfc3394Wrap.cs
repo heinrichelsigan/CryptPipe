@@ -18,22 +18,22 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
         /// wraps unwrapped data to wrapped
         /// </summary>
         /// <param name="cparams"><see cref="ICipherParameters"/></param>
-        /// <param name="unwrp"><see cref="T:byte[]"/> unwrapped</param>
+        /// <param name="uwrp"><see cref="T:byte[]"/> unwrapped</param>
         /// <returns><see cref="T:byte[]"/> wrapped</returns>
-        public static byte[] Wrap(ICipherParameters cparams, byte[] unwrp)
+        public static byte[] Wrap(ICipherParameters cparams, byte[] uwrp)
         {
             ParamStruct parmS = CryptHelper.GetKeyIvParams(cparams);
-            if ((WrapCipher.RestLen = (8 - (unwrp.Length % 8))) > 0)
+            if ((WrapCipher.RestLen = (8 - (uwrp.Length % 8))) > 0)
             {
                 byte[] restBytes = new byte[WrapCipher.RestLen];
-                unwrp = unwrp.TarBytes(
+                uwrp = uwrp.TarBytes(
                     restBytes.FillWithZeros(WrapCipher.RestLen));
             }
         
             IBlockCipher symmBlckC = new SkipjackEngine();
             Rfc3394WrapEngine wrpEng = new Rfc3394WrapEngine(symmBlckC);
             wrpEng.Init(true, parmS.CipherParameters);
-            byte[] wrapped = wrpEng.Wrap(unwrp, 0, unwrp.Length);
+            byte[] wrapped = wrpEng.Wrap(uwrp, 0, uwrp.Length);
 
             return wrapped;
         }
@@ -55,7 +55,7 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
             IBlockCipher symmetricBlockCipher = new SkipjackEngine();
             Rfc3394WrapEngine wrapEngine = new Rfc3394WrapEngine(symmetricBlockCipher);
             wrapEngine.Init(false, parmS.CipherParameters);
-            byte[] unwrapped = wrapEngine.Unwrap(wrapped, 0, wrapped.Length);
+            byte[] unwrapped = wrapEngine.Unwrap(wrp, 0, wrp.Length);
 
             return EnDeCodeHelper.GetBytesTrimNulls(unwrapped);
         }
