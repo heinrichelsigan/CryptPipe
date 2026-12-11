@@ -4,6 +4,7 @@ using EU.CqrXs.Crypt.Hash;
 using EU.CqrXs.Util;
 using EU.CqrXs.Zip;
 using System.Reflection;
+using Org.BouncyCastle.Security;
 
 namespace EU.CqrXs.Test
 {
@@ -60,7 +61,7 @@ namespace EU.CqrXs.Test
                 CipherEnum.Isaac, CipherEnum.RC4,
                 CipherEnum.Vmpc, CipherEnum.VmpcKsa3
             };
-            CipherEnum cipherType = CipherEnum.Des3;
+            CipherEnum cipherType = CipherEnum.ChaCha;
             ZipType[] zTypes = new ZipType[] { ZipType.None };
             KeyHash kHash = KeyHash.Hex;
             ZipType zType = ZipType.None;
@@ -157,10 +158,12 @@ namespace EU.CqrXs.Test
             string plainText = File.ReadAllText(fileTextTest);
             byte[] plainBytes = File.ReadAllBytes(fileBytesTest);
 
-
-            CipherEnum[] cipherEnums = new CipherEnum[] { CipherEnum.ChaCha, CipherEnum.XSalsa20, CipherEnum.HC128, CipherEnum.HC256,
-                                                                CipherEnum.Isaac, CipherEnum.RC4, CipherEnum.Vmpc, CipherEnum.VmpcKsa3 };
-            CipherPipe pipe = new CipherPipe(cipherEnums); // new CipherPipe(Encoding.UTF8.GetBytes(Constants.AUTHOR_EMAIL), 0);
+            SecureRandom rand = new SecureRandom();
+            Span<CipherEnum> spanCiphersn = new Span<CipherEnum>(cipherTypes);
+            rand.Shuffle(spanCiphersn);
+                
+            CipherPipe pipe = new CipherPipe(spanCiphersn.ToArray()); // new CipherPipe(Encoding.UTF8.GetBytes(Constants.AUTHOR_EMAIL), 0);
+            Console.WriteLine($"Created cipher pipe: " + pipe.PipeFullExtension);
             try
             {
                 startOp = DateTime.Now;

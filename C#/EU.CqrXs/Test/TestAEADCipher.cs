@@ -4,19 +4,19 @@ using EU.CqrXs.Crypt.Hash;
 using EU.CqrXs.Util;
 using EU.CqrXs.Zip;
 using System.Reflection;
+using Org.BouncyCastle.Security;
 
 namespace EU.CqrXs.Test
 {
     /// <summary>
-    /// TestStreamCiphers tests all encryption / decryption via <see cref="CipherEnum"/> = <see cref="CipherEnumExtensions.GetCipherTypes()" />
-    /// Aes, BlowFish, Camellia, Cast6, Des3, Fish2, Fish3, ...        
+    /// TestAEADCiphers tests AEAD ciphers encryption / decryption from <see cref="CipherEnum"/> = <see cref="CipherEnumExtensions.GetCipherTypes()" />
     /// </summary>
     [TestClass]
-    public sealed class TestWrapCiphers
+    public sealed class TestAEADCiphers
     {
         internal static readonly string Email = Constants.AUTHOR_EMAIL;
 
-        static TestWrapCiphers()
+        static TestAEADCiphers()
         {
             try
             {
@@ -28,11 +28,12 @@ namespace EU.CqrXs.Test
             }
         }
         
+           
         [TestMethod]
-        public void TestSingleWrapCipher()
+        public void TestSingleAEADCiphers()
         {
-            string className = "TestWrapCiphers";
-            string methodBase = "TestSingleWrapCipher";
+            string className = "TestAEADCiphers";
+            string methodBase = "TestSingleAEADCiphers";
             try
             {
                 className = MethodBase.GetCurrentMethod().DeclaringType.Name;
@@ -41,7 +42,7 @@ namespace EU.CqrXs.Test
             catch
             {
                 className = this.GetType().BaseType.Name;
-                methodBase = "TestSingleWrapCipher";
+                methodBase = "TestSingleAEADCiphers";
             }
             Console.WriteLine($"{DateTime.Now.Area23DateTimeWithSeconds()} \t{className}.{methodBase}() \t[started]");
 
@@ -52,8 +53,8 @@ namespace EU.CqrXs.Test
             string fileCsvOut = AppContext.BaseDirectory + Path.DirectorySeparatorChar + DateTime.Now.ToString("yyyy-MM-dd_hh_") + $"{className}_{methodBase}.csv";
             
             Assert.IsTrue(File.Exists(fileTextTest));
-            CipherEnum[] cipherTypes = {  CipherEnum.AesWrapPad, CipherEnum.Des3Wrap, CipherEnum.Rfc3394Wrap, CipherEnum.SeedWrap };
-            CipherEnum cipherType = CipherEnum.AesWrapPad;
+            CipherEnum[] cipherTypes = { CipherEnum.AesCcm, CipherEnum.AesGcm, CipherEnum.Ascon, CipherEnum.ChachaPoly };
+            CipherEnum cipherType = CipherEnum.ChachaPoly;
             ZipType[] zTypes = new ZipType[] { ZipType.None };
             KeyHash kHash = KeyHash.Hex;
             ZipType zType = ZipType.None;
@@ -111,10 +112,10 @@ namespace EU.CqrXs.Test
 
 
         [TestMethod]
-        public void TestCombinedWrapCiphers()
+        public void TestCombinedAEADCiphers()
         {
-            string className = "TestWrapCiphers";
-            string methodBase = "TestCombinedWrapCiphers";
+            string className = "TestAEADCiphers";
+            string methodBase = "TestCombinedAEADCiphers";
             try
             {
                 className = MethodBase.GetCurrentMethod().DeclaringType.Name;
@@ -123,7 +124,7 @@ namespace EU.CqrXs.Test
             catch
             {
                 className = this.GetType().BaseType.Name;
-                methodBase = "TestCombinedWrapCiphers";
+                methodBase = "TestCombinedAEADCiphers";
             }
             Console.WriteLine($"{DateTime.Now.Area23DateTimeWithSeconds()} \t{className}.{methodBase}() \t[started]");
 
@@ -134,8 +135,8 @@ namespace EU.CqrXs.Test
             string fileCsvOut = AppContext.BaseDirectory + Path.DirectorySeparatorChar + DateTime.Now.ToString("yyyy-MM-dd_hh_") + $"{className}_{methodBase}.csv";
 
             Assert.IsTrue(File.Exists(fileTextTest));
-            CipherEnum[] cipherTypes = { CipherEnum.Des3Wrap, CipherEnum.AesWrapPad, CipherEnum.SeedWrap, CipherEnum.Rfc3394Wrap };
-            CipherEnum cipherType = CipherEnum.Des3Wrap;
+            CipherEnum[] cipherTypes = { CipherEnum.AesCcm, CipherEnum.AesGcm, CipherEnum.Ascon, CipherEnum.ChachaPoly };
+            CipherEnum cipherType = CipherEnum.ChachaPoly;
             ZipType[] zTypes = new ZipType[] { ZipType.None };
             KeyHash kHash = KeyHash.Hex;
             ZipType zType = ZipType.None;
@@ -144,9 +145,12 @@ namespace EU.CqrXs.Test
             string plainText = File.ReadAllText(fileTextTest);
             byte[] plainBytes = File.ReadAllBytes(fileBytesTest);
 
+            SecureRandom rand = new SecureRandom();
+            Span<CipherEnum> spanCiphersn = new Span<CipherEnum>(cipherTypes);
+            rand.Shuffle(spanCiphersn);
             
-            CipherEnum[] cipherEnums = new CipherEnum[] { CipherEnum.Des3Wrap, CipherEnum.AesWrapPad, CipherEnum.SeedWrap, CipherEnum.Rfc3394Wrap };
-            CipherPipe pipe = new CipherPipe(cipherEnums); // new CipherPipe(Encoding.UTF8.GetBytes(Constants.AUTHOR_EMAIL), 0);
+            CipherPipe pipe = new CipherPipe(spanCiphersn.ToArray()); // new CipherPipe(Encoding.UTF8.GetBytes(Constants.AUTHOR_EMAIL), 0);
+            Console.WriteLine($"Created cipher pipe: " + pipe.PipeFullExtension);
             try
             {
                 startOp = DateTime.Now;
@@ -188,6 +192,6 @@ namespace EU.CqrXs.Test
             return;
         }
 
-
+        
     }
 }
