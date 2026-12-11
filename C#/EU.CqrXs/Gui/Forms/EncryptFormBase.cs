@@ -1,6 +1,7 @@
 ﻿using EU.CqrXs.Crypt.Cipher;
 using EU.CqrXs.Crypt.EnDeCoding;
 using EU.CqrXs.Crypt.Hash;
+using EU.CqrXs.Gui.Controls;
 using EU.CqrXs.Gui.Helper;
 using EU.CqrXs.Gui.Properties;
 using EU.CqrXs.Gui.Sound;
@@ -168,6 +169,90 @@ namespace EU.CqrXs.Gui.Forms
                     if (groupBox != null && textToSet != null)
                         groupBox.Text = textToSet;
                 }
+            }
+        }
+
+
+        /// <summary>
+        /// SwitchAddAlgo
+        /// </summary>
+        /// <param name="cipherEnum"></param>
+        /// <param name="groupBoxFiles"></param>
+        protected internal virtual void SwitchAddAlgo(CipherEnum cipherEnum, GroupBoxFiles groupBoxFiles)
+        {
+            switch (cipherEnum)
+            {
+                case CipherEnum.BlowFish:
+                    SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.blowfish, "", true);
+                    break;
+                case CipherEnum.Fish2:
+                    SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.TwoFish, "", true);
+                    break;
+                case CipherEnum.Fish3:
+                    //case CipherEnum.ThreeFish256:
+                    SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.ThreeFish, "", true);
+                    break;
+                case CipherEnum.Serpent:
+                    SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.Serpent, "", true);
+                    break;
+                case CipherEnum.SkipJack:
+                    SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.SkipJack, "", true);
+                    break;
+                case CipherEnum.XTea:
+                    SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.XTea, "", true);
+                    break;
+                case CipherEnum.Tea:
+                    SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.Tea, "", true);
+                    break;
+                case CipherEnum.Des:
+                    SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.Des, "", true);
+                    break;
+                case CipherEnum.Des3:
+                case CipherEnum.Des3Net:
+                    SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.TripleDes, "", true);
+                    break;
+                case CipherEnum.RC2:
+                case CipherEnum.RC4:
+                case CipherEnum.RC532:
+                case CipherEnum.RC564:
+                case CipherEnum.RC6:
+                    SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.RC, "", true);
+                    break;
+                case CipherEnum.Camellia:
+                case CipherEnum.CamelliaLight:
+                    SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.Camellia, "", true);
+                    break;
+                case CipherEnum.ChaCha:
+                case CipherEnum.ChaCha7539:
+                case CipherEnum.HC128:
+                case CipherEnum.HC256:
+                case CipherEnum.Isaac:
+                case CipherEnum.Salsa20:
+                case CipherEnum.Vmpc:
+                case CipherEnum.VmpcKsa3:
+                case CipherEnum.XChaCha20:
+                case CipherEnum.XSalsa20:
+                    SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.StreamCipher, "", true);
+                    break;
+                case CipherEnum.AesCcm:
+                case CipherEnum.AesGcm:
+                case CipherEnum.Ascon:
+                case CipherEnum.ChachaPoly:
+                    SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.AEADCipher, "", true);
+                    break;
+                case CipherEnum.AesWrapPad:
+                case CipherEnum.Des3Wrap:
+                case CipherEnum.SeedWrap:
+                case CipherEnum.Rfc3394Wrap:
+                    SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.WrapCipher, "", true);
+                    break;
+                case CipherEnum.ZenMatrix:
+                case CipherEnum.ZenMatrix2:
+                    SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.ZenMatrix, "", true);
+                    break;
+                default:
+                    SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.Algo, "", true);
+                    break;
             }
         }
 

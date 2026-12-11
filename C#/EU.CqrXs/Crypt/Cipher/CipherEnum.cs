@@ -57,7 +57,7 @@ namespace EU.CqrXs.Crypt.Cipher
         AesGcm = 0x29,
         Ascon = 0x2a,
         ChachaPoly = 0x2b,
-        
+
         AesWrapPad = 0x2c,
         Des3Wrap = 0x2d,
         SeedWrap = 0x2e,

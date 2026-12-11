@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-	<TargetFramework>net10.0</TargetFramework>
+	<TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
@@ -164,14 +164,13 @@
 
   <ItemGroup>
     <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
-    <PackageReference Include="Microsoft.Bcl.TimeProvider" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Bcl.TimeProvider" Version="11.0.1" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="runtime.osx.10.10-x64.CoreCompat.System.Drawing" Version="6.0.5.128" />
     <PackageReference Include="SharpZipLib" Version="1.4.2" />
-    <PackageReference Include="System.Configuration.ConfigurationManager" Version="11.0.0" />
-    <PackageReference Include="System.Drawing.Common" Version="11.0.0" />
-    <PackageReference Include="System.Resources.Extensions" Version="11.0.0" />
-    <PackageReference Include="System.Runtime.Extensions" Version="4.3.1" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="11.0.1" />
+    <PackageReference Include="System.Drawing.Common" Version="11.0.1" />
+    <PackageReference Include="System.Resources.Extensions" Version="11.0.1" />
   </ItemGroup>
 
 </Project>

@@ -320,4 +320,23 @@
     <value>..\Resources\ChiffrePentacle.gif;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>ChiffrePentacle</comment>
   </data>
+  <data name="AEADCipher" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Algos\AEADCipher.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <comment>AEADCipher</comment>
+  </data>
+  <data name="Algo" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Algos\Algo.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="StreamCipher" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Algos\StreamCipher.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="WrapCipher" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Algos\WrapCipher.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="SkipJack" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Algos\SkipJack.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="ZenMatrix" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Algos\ZenMatrix.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
 </root>

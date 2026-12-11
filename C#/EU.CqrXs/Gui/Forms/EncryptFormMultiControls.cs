@@ -1,4 +1,5 @@
 ﻿using EU.CqrXs.Crypt.Cipher;
+using EU.CqrXs.Crypt.Cipher.Aead;
 using EU.CqrXs.Crypt.EnDeCoding;
 using EU.CqrXs.Crypt.Hash;
 using EU.CqrXs.Gui.Controls;
@@ -7,6 +8,7 @@ using EU.CqrXs.Gui.Properties;
 using EU.CqrXs.Gui.Sound;
 using EU.CqrXs.Util;
 using EU.CqrXs.Zip;
+using Org.BouncyCastle.Tls.Crypto.Impl.BC;
 using System.Security.Cryptography;
 
 
@@ -587,47 +589,7 @@ namespace EU.CqrXs.Gui.Forms
             {
                 if (cipherAlgos.Length < Constants.PIPE_MAX_LEN)
                 {
-                    switch (cipherEnum)
-                    {
-                        case CipherEnum.BlowFish:
-                            SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.blowfish, "", true);
-                            break;
-                        case CipherEnum.Fish2:
-                            SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.TwoFish, "", true);
-                            break;
-                        case CipherEnum.Fish3:
-                            //case CipherEnum.ThreeFish256:
-                            SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.ThreeFish, "", true);
-                            break;
-                        case CipherEnum.Serpent:
-                            SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.Serpent, "", true);
-                            break;
-                        case CipherEnum.XTea:
-                            SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.XTea, "", true);
-                            break;
-                        case CipherEnum.Tea:
-                            SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.Tea, "", true);
-                            break;
-                        case CipherEnum.Des:
-                            SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.Des, "", true);
-                            break;
-                        case CipherEnum.Des3:
-                        case CipherEnum.Des3Net:
-                            SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.TripleDes, "", true);
-                            break;
-                        case CipherEnum.RC2:
-                        case CipherEnum.RC532:
-                        case CipherEnum.RC564:
-                        case CipherEnum.RC6:
-                            SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.RC, "", true);
-                            break;
-                        case CipherEnum.Camellia:
-                        case CipherEnum.CamelliaLight:
-                            SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.Camellia, "", true);
-                            break;
-                        default:
-                            break;
-                    }
+                    SwitchAddAlgo(cipherEnum, groupBoxFiles);
                     this.textBoxPipe.Text += cipherEnum.ToString() + ";";
                     cipherAlgos = CipherEnumExtensions.ParsePipeText(this.textBoxPipe.Text);
                     cPipe = new CipherPipe(cipherAlgos, Constants.PIPE_MAX_LEN, GetEncoding(), GetZip(), GetHash(), GetCipherMode2());
