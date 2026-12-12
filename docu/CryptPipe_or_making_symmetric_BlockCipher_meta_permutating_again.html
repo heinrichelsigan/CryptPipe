@@ -188,12 +188,11 @@
 again</h1>
 <p class="author">Heinrich Elsigan</p>
 <div class="abstract">
-	<div class="abstract-title"><a href="CryptPipe_or_making_symmetric_BlockCipher_meta_permutating_again.pdf" target="_blank">Download .pdf</a></div>
+	<div class="abstract-title">
+		<a href="CryptPipe_or_making_symmetric_BlockCipher_meta_permutating_again.pdf" target="_blank">Download PDF</a>
+	</div>
 
 </div>
-
-
-
 </header>
 <h1 id="staged-symmetric-cipher-pipeline">8-staged symmetric cipher
 pipeline</h1>
@@ -484,10 +483,10 @@ of the pipe will not be encrypted with the same secure key; furthermore,
 each pipe stage will be encrypted with a secure hashed key with a
 different hash.</p>
 <figure id="fig:Simple_SecureCipherPipe">
-<img src="./Simple_SecureCipherPipe.png" style="width:100.0%" />
+<img src="./Simple_SecureCipherPipe.png" />
 <figcaption>Simple SecureCipherPipe</figcaption>
 </figure>
-<p>WebForm for simple mode is <a
+<p>The WebForm for simple mode is <a
 href="https://area23.at/net/Crypt/AesImprove.aspx"
 class="uri">https://area23.at/net/Crypt/AesImprove.aspx</a> or <a
 href="https://cqrxs.eu/net/Crypt/AesImprove.aspx"
@@ -541,7 +540,7 @@ href="https://io.cqrxs.eu/download/EU.CqrXs.Console/">io.cqrxs.eu/download/EU.Cq
     -?  | --gethelp</code></pre>
 </div>
 <figure id="fig:EU.CqrXs.Console.exe">
-<img src="./20260217_ConsoleText.png" style="width:100.0%" />
+<img src="./20260217_ConsoleText.png" />
 <figcaption><span id="fig:EU.CqrXs.Console.exe"
 data-label="fig:EU.CqrXs.Console.exe"></span>Windows
 EU.CqrXs.Console.exe</figcaption>
@@ -696,17 +695,33 @@ combined with a pseudorandom cipher digit stream (keystream). In a
 stream cipher, each plaintext digit is encrypted one at a time with the
 corresponding digit of the keystream, to give a digit of the ciphertext
 stream.</p>
+<h3 id="streamciphers-provided-by-cryptpipe">StreamCiphers provided by
+CryptPipe</h3>
+<p>Salsa20, ChaCha, ChaCha7539, HC128, HC256, Isaac, RC4, Vmpc,
+VmpcKsa3, XChaCha20, XSalsa20</p>
 <figure id="fig:placeholder">
 <img src="./StreamCipherx.png" style="width:60.0%" />
 <figcaption>StreamCipherAbstraction</figcaption>
 </figure>
 <h2 id="aead-ciphers">AEAD Ciphers</h2>
+<p><a href="https://en.wikipedia.org/wiki/Authenticated_encryption">AEAD
+Authenticated encryption</a></p>
+<h3 id="aeadciphers-provided-by-cryptpipe">AEADCiphers provided by
+CryptPipe</h3>
+<p>AesCcm, AesGcm, Ascon, ChachaPoly</p>
+<figure id="fig:placeholder">
+<img src="./2026-12-12_AEAD_CIpher_Variants.png" style="width:75.0%" />
+<figcaption>AEAD Cipher Variants</figcaption>
+</figure>
 <h3 id="chacha20-poly1305">ChaCha20-Poly1305</h3>
 <figure id="fig:placeholder">
-<img src="./ChaCha20-Poly1305.png" style="width:75.0%" />
+<img src="./ChaCha20-Poly1305.png" style="width:60.0%" />
 <figcaption>Enter Caption</figcaption>
 </figure>
 <h2 id="wrap-ciphers">Wrap Ciphers</h2>
+<h3 id="wrap-ciphers-provided-by-cryptpipe">Wrap Ciphers provided by
+CryptPipe</h3>
+<p>AesWrapPad, Des3Wrap, SeedWrap, Rfc3394Wrap</p>
 <h3 id="c-code-rfc3394wrap">C# Code Rfc3394Wrap</h3>
 <div class="small">
 <pre><code>using EU.CqrXs.Util;
@@ -738,8 +753,10 @@ public class Rfc3394Wrap
         }
         
         IBlockCipher symmBlckC = new SkipjackEngine();
+        
         Rfc3394WrapEngine wrpEng = new Rfc3394WrapEngine(symmBlckC);
         wrpEng.Init(true, parmS.CipherParameters);
+        
         byte[] wrapped = wrpEng.Wrap(unwrp, 0, unwrp.Length);
 
         return wrapped;
@@ -756,8 +773,9 @@ public class Rfc3394Wrap
         ParamStruct parmS = CryptHelper.GetKeyIvParams(cparams);
         
         IBlockCipher symmBlckC = new SkipjackEngine();
+        
         Rfc3394WrapEngine wrpEng = new Rfc3394WrapEngine(symmBlckC);
-        wrpEng.Init(false, parmS.CipherParameters);
+        wrpEng.Init(false, parmS.CipherParameters);        
         byte[] unwrp = wrpEng.Unwrap(wrp, 0, wrp.Length);
 
         return EU.CqrXs.Crypt.EnDeCoding.
@@ -1657,13 +1675,10 @@ if (!reverseDirection) { // encrypt
     }
 }</code></pre>
 </div>
-
 <h2 id="good-luck">Good luck!</h2>
 <p>We hope you find PermAgainCrypt useful, and good luck. To contact me,
 use the contacts at <a href="https://heinrichelsigan.area23.at"
 class="uri">https://heinrichelsigan.area23.at</a>.</p>
-
-<h2 id="aboutMe">About me</h2>
 <div>
 <p>Hi, I’m <a href="https://heinrichelsigan.area23.at/">Heinrich
 Elsigan</a> I am interested in C#, Java, MSSQL, .Net Core, Android and
@@ -1684,6 +1699,5 @@ href="https://heinrichelsigan.area23.at/cv">heinrichelsigan.area23.at/cv</a></p>
 href="https://area23.at/net/">area23.at/net</a></p></li>
 </ol>
 </div>
-
 </body>
 </html>
