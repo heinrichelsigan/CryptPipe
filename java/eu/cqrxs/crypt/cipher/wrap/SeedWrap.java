@@ -3,10 +3,8 @@ package eu.cqrxs.crypt.cipher.wrap;
 import eu.cqrxs.crypt.cipher.CryptHelper;
 import eu.cqrxs.crypt.cipher.ParamStruct;
 import eu.cqrxs.crypt.encoding.EnDeCodeHelper;
-import org.bouncycastle.crypto.BlockCipher;
 import org.bouncycastle.crypto.CipherParameters;
 import org.bouncycastle.crypto.InvalidCipherTextException;
-import org.bouncycastle.crypto.engines.DESedeEngine;
 import org.bouncycastle.crypto.engines.SEEDWrapEngine;
 
 /**

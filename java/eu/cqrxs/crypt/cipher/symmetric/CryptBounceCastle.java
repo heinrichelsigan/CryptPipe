@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 
+import eu.cqrxs.crypt.cipher.CipherEnum;
 import eu.cqrxs.crypt.cipher.CipherMode2;
 import eu.cqrxs.crypt.cipher.CryptHelper;
 import eu.cqrxs.crypt.cipher.CryptParams;
@@ -209,6 +210,39 @@ public class CryptBounceCastle  {
     }
 
 
+    private PaddedBufferedBlockCipher switchCipherMode2(PaddedBufferedBlockCipher padBufChffre, CipherMode2 cMode) {
+        if (cMode == CipherMode2.CBC)
+            padBufChffre = new PaddedBufferedBlockCipher(new CBCBlockCipher(CryptoBlockCipher), CryptoBlockCipherPadding);
+        else if (cMode == CipherMode2.ECB)
+            padBufChffre = new PaddedBufferedBlockCipher(CryptoBlockCipher, CryptoBlockCipherPadding);
+        else if (cMode == CipherMode2.CFB)
+            padBufChffre = new PaddedBufferedBlockCipher(new CFBBlockCipher(CryptoBlockCipher, size), CryptoBlockCipherPadding);
+            // else if (cMode == CipherMode2.CCM") {
+            //     org.bouncycastle.crypto.modes.CCMBlockCipher ccmCipher = new CCMBlockCipher(CryptoBlockCipher);
+            //     cipherMode = new PaddedBufferedBlockCipher((BlockCipher)ccmCipher, CryptoBlockCipherPadding);
+            //  }
+        else if (cMode == CipherMode2.CTS) {
+            org.bouncycastle.crypto.modes.CTSBlockCipher ctsCipher = new CTSBlockCipher(CryptoBlockCipher);
+            padBufChffre = new PaddedBufferedBlockCipher((BlockCipher) ctsCipher, CryptoBlockCipherPadding);
+        }
+        else if (cMode == CipherMode2.EAX) {
+            org.bouncycastle.crypto.modes.EAXBlockCipher eaxCipher = new EAXBlockCipher(CryptoBlockCipher);
+            padBufChffre = new PaddedBufferedBlockCipher((BlockCipher) eaxCipher, CryptoBlockCipherPadding);
+        }
+        else if (cMode == CipherMode2.GOFB) {
+            org.bouncycastle.crypto.modes.GOFBBlockCipher gOfbCipher = new GOFBBlockCipher(CryptoBlockCipher);
+            padBufChffre = new PaddedBufferedBlockCipher((BlockCipher) gOfbCipher, CryptoBlockCipherPadding);
+        }
+        else  {
+            if (IsNullByteArray(iv)) {
+                padBufChffre = new PaddedBufferedBlockCipher(CryptoBlockCipher, CryptoBlockCipherPadding);
+                cmode2 = CipherMode2.ECB;
+            }
+        }
+
+        return padBufChffre;
+    }
+
     /***
      *  Generic CryptBounceCastle encrypt member function
      *  difference between out parameter encryptedData and return value, are 2 different encryption methods, but with the same result at the end
@@ -220,41 +254,9 @@ public class CryptBounceCastle  {
         var cipher = CryptoBlockCipher;
         plainData = (CryptoBlockCipher.getAlgorithmName() == "RC564" || CryptoBlockCipher.getAlgorithmName() == "RC5-64") ?
                 EnDeCodeHelper.getBytesFromBytes(plainData, 64, true) : plainData;
-        PaddedBufferedBlockCipher cipherMode = new PaddedBufferedBlockCipher(CryptoBlockCipher, CryptoBlockCipherPadding);
 
-        switch (cmode2) {
-            case CipherMode2.CBC:
-                cipherMode = new PaddedBufferedBlockCipher(new CBCBlockCipher(CryptoBlockCipher), CryptoBlockCipherPadding);
-                break;
-            case CipherMode2.ECB:
-                cipherMode = new PaddedBufferedBlockCipher(CryptoBlockCipher, CryptoBlockCipherPadding);
-                break;
-            case CipherMode2.CFB:
-                cipherMode = new PaddedBufferedBlockCipher(new CFBBlockCipher(CryptoBlockCipher, size), CryptoBlockCipherPadding);
-                break;
-            // case "CCM":
-            //     org.bouncycastle.crypto.modes.CCMBlockCipher ccmCipher = new CCMBlockCipher(CryptoBlockCipher);
-            //     cipherMode = new PaddedBufferedBlockCipher((BlockCipher)ccmCipher, CryptoBlockCipherPadding);
-            //     break;
-            case CipherMode2.CTS:
-                org.bouncycastle.crypto.modes.CTSBlockCipher ctsCipher = new CTSBlockCipher(CryptoBlockCipher);
-                cipherMode = new PaddedBufferedBlockCipher((BlockCipher)ctsCipher, CryptoBlockCipherPadding);
-                break;
-            case CipherMode2.EAX:
-                org.bouncycastle.crypto.modes.EAXBlockCipher eaxCipher = new EAXBlockCipher(CryptoBlockCipher);
-                cipherMode = new PaddedBufferedBlockCipher((BlockCipher)eaxCipher, CryptoBlockCipherPadding);
-                break;
-            case CipherMode2.GOFB:
-                org.bouncycastle.crypto.modes.GOFBBlockCipher gOfbCipher = new GOFBBlockCipher(CryptoBlockCipher);
-                cipherMode = new PaddedBufferedBlockCipher((BlockCipher)gOfbCipher, CryptoBlockCipherPadding);
-                break;
-            default:
-                if (IsNullByteArray(iv)) {
-                    cipherMode = new PaddedBufferedBlockCipher(CryptoBlockCipher, CryptoBlockCipherPadding);
-                    cmode2 = CipherMode2.ECB;
-                }
-                break;
-        }
+        PaddedBufferedBlockCipher cipherMode = new PaddedBufferedBlockCipher(CryptoBlockCipher, CryptoBlockCipherPadding);
+        cipherMode = switchCipherMode2(cipherMode, cmode2);
 
         CipherParameters keyParam;
         if (CryptoBlockCipher.getAlgorithmName() == "RC564" || CryptoBlockCipher.getAlgorithmName() == "RC5-64")
@@ -290,41 +292,10 @@ public class CryptBounceCastle  {
     @SuppressWarnings("deprecation")
     public byte[] decrypt(byte[] cipherData) throws InvalidCipherTextException {
         var cipher = CryptoBlockCipher;
-        PaddedBufferedBlockCipher cipherMode = new PaddedBufferedBlockCipher(CryptoBlockCipher, CryptoBlockCipherPadding);
 
-        switch (cmode2) {
-            case CipherMode2.CBC:
-                cipherMode = new PaddedBufferedBlockCipher(new CBCBlockCipher(CryptoBlockCipher), CryptoBlockCipherPadding);
-                break;
-            case CipherMode2.ECB:
-                cipherMode = new PaddedBufferedBlockCipher(CryptoBlockCipher, CryptoBlockCipherPadding);
-                break;
-            case CipherMode2.CFB:
-                cipherMode = new PaddedBufferedBlockCipher(new CFBBlockCipher(CryptoBlockCipher, size), CryptoBlockCipherPadding);
-                break;
-            // case "CCM":
-            //     org.bouncycastle.crypto.modes.CCMBlockCipher ccmCipher = new CCMBlockCipher(CryptoBlockCipher);
-            //     cipherMode = new PaddedBufferedBlockCipher((BlockCipher)ccmCipher, CryptoBlockCipherPadding);
-            //     break;
-            case CipherMode2.CTS:
-                org.bouncycastle.crypto.modes.CTSBlockCipher ctsCipher = new CTSBlockCipher(CryptoBlockCipher);
-                cipherMode = new PaddedBufferedBlockCipher((BlockCipher)ctsCipher, CryptoBlockCipherPadding);
-                break;
-            case CipherMode2.EAX:
-                org.bouncycastle.crypto.modes.EAXBlockCipher eaxCipher = new EAXBlockCipher(CryptoBlockCipher);
-                cipherMode = new PaddedBufferedBlockCipher((BlockCipher)eaxCipher, CryptoBlockCipherPadding);
-                break;
-            case CipherMode2.GOFB:
-                org.bouncycastle.crypto.modes.GOFBBlockCipher gOfbCipher = new GOFBBlockCipher(CryptoBlockCipher);
-                cipherMode = new PaddedBufferedBlockCipher((BlockCipher)gOfbCipher, CryptoBlockCipherPadding);
-                break;
-            default:
-                if (IsNullByteArray(iv)) {
-                    cipherMode = new PaddedBufferedBlockCipher(CryptoBlockCipher, CryptoBlockCipherPadding);
-                    cmode2 = CipherMode2.ECB;
-                }
-                break;
-        }
+        PaddedBufferedBlockCipher cipherMode = new PaddedBufferedBlockCipher(CryptoBlockCipher, CryptoBlockCipherPadding);
+        cipherMode = switchCipherMode2(cipherMode, cmode2);
+
         // cipherMode.Reset()
 
         CipherParameters keyParam;

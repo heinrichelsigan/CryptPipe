@@ -13,16 +13,19 @@ package eu.cqrxs.crypt.cipher.aead;
 import eu.cqrxs.crypt.cipher.CryptHelper;
 import eu.cqrxs.crypt.cipher.ParamStruct;
 import eu.cqrxs.util.Constants;
+import eu.cqrxs.util.DbgWriter;
 import org.bouncycastle.crypto.CipherParameters;
 import org.bouncycastle.crypto.InvalidCipherTextException;
 import org.bouncycastle.crypto.engines.AsconEngine;
 import org.bouncycastle.crypto.params.AEADParameters;
-import org.bouncycastle.crypto.params.KeyParameter;
+
+import java.nio.charset.StandardCharsets;
 
 /**
  * 	Ascon Aead Cipher
  */
 public class AsconCipher {
+
 
     /**
      * ascon AEAD Encrypt
@@ -51,7 +54,7 @@ public class AsconCipher {
         try {
             cipher.doFinal(cipherTextData, result);
         } catch (InvalidCipherTextException e) {
-            throw new RuntimeException(e);
+            DbgWriter.msgInfoEx("Exception on ascon encrypt", e, false);
         }
 
         return cipherTextData;
@@ -85,10 +88,11 @@ public class AsconCipher {
         try {
             cipher.doFinal(plainTextData, result);
         } catch (InvalidCipherTextException e) {
-            throw new RuntimeException(e);
+            DbgWriter.msgInfoEx("Exception on ascon decrypt", e, false);
         }
 
         return plainTextData;
     }
+
 }
 

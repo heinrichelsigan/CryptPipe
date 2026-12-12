@@ -1,17 +1,13 @@
 package eu.cqrxs.crypt.cipher.aead;
 
 import eu.cqrxs.crypt.cipher.CryptHelper;
-import eu.cqrxs.crypt.cipher.CryptParams;
 import eu.cqrxs.crypt.cipher.ParamStruct;
 import org.bouncycastle.crypto.*;
 import org.bouncycastle.crypto.engines.AESEngine;
-import org.bouncycastle.crypto.engines.ChaChaEngine;
 import org.bouncycastle.crypto.fpe.FPEFF3_1Engine;
 import org.bouncycastle.crypto.modes.*;
 import org.bouncycastle.crypto.params.FPEParameters;
-import org.bouncycastle.crypto.params.KeyParameter;
 import org.bouncycastle.crypto.util.BasicAlphabetMapper;
-
 import java.nio.charset.StandardCharsets;
 
 

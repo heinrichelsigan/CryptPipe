@@ -81,6 +81,18 @@ public class Constants {
 	public final static String MADRID_CQRXS_EU = "madrid.cqrxs.eu";
 	public final static String BARCELONA_CQRXS_EU = "barcelona.cqrxs.eu";
 
+
+	public final static byte[] ASCON_MAC =  { (byte)0x00, (byte)0xe0, (byte)0x1a,(byte) 0x00, (byte)0x00, (byte)0x36};
+	public final static byte[] ASCON_NONCE = {
+			(byte)0x2a, (byte)0x05, (byte)0xd0, (byte)0x12,
+			(byte)0x02, (byte)0x09, (byte)0xee, (byte)0x00,
+			(byte)0x91, (byte)0xbd, (byte)0x32, (byte)0x71,
+			(byte)0xe0, (byte)0xdb, (byte)0x6c, (byte)0x21
+	};
+
+	public final static String ASCON_TEXT =  "00:e0:1a:00:00:36";
+
+
 	public final static String IT_CQRXS_EU = "it.cqrxs.eu";
 	public final static String MILAN_CQRXS_EU = "milan.cqrxs.eu";
 	public final static String SICILIENNE_CQRXS_EU = "sicilienne.cqrxs.eu";

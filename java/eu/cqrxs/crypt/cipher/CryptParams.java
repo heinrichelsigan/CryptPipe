@@ -171,118 +171,118 @@ public class CryptParams {
 		setSizeKeyIvLen(256, 32, 32);
 
         switch (cipher) {
-            case Aes:
+            case CipherEnum.Aes:
                 blockCipher = new AESEngine();
                 break;
-            case JAes:
+            case CipherEnum.JAes:
                 blockCipher = new JAes(size);
                 size = 128;
                 break;
-            case AesLight:
+            case CipherEnum.AesLight:
 				setSizeKeyIvLen(128, 32, 32);
                 blockCipher = new AESLightEngine();
                 break;
-            case Aria:
+            case CipherEnum.Aria:
 				setSizeKeyIvLen(128, 32, 32);
                 blockCipher = new ARIAEngine();
                 break;
-            case BlowFish: ;
+            case CipherEnum.BlowFish: ;
                 setSizeKeyIvLen(64, 8,  8);
 				blockCipher = new BlowfishEngine();               
                 break;
-            case Fish2:
+            case CipherEnum.Fish2:
                 setSizeKeyIvLen(128, 16,  16);
 				blockCipher = new TwofishEngine();                
                 break;
-            case Fish3:
+            case CipherEnum.Fish3:
 				setSizeKeyIvLen(256, 32,  32);
                 blockCipher = new ThreefishEngine(size);
                 break;
-            case Camellia:
+            case CipherEnum.Camellia:
 				setSizeKeyIvLen(128, 16,  16);
                 blockCipher = new CamelliaEngine();                
                 break;
-            case CamelliaLight:
+            case CipherEnum.CamelliaLight:
 				setSizeKeyIvLen(128, 16,  16);
                 blockCipher = new CamelliaLightEngine();                
                 break;
-            case Cast5:
+            case CipherEnum.Cast5:
 				setSizeKeyIvLen(128, 16,  16);
                 blockCipher = new CAST5Engine();                
                 break;
-            case Cast6:
+            case CipherEnum.Cast6:
 				setSizeKeyIvLen(256, 32,  32);
                 blockCipher = new CAST6Engine();
                 break;
-            case Des:
+            case CipherEnum.Des:
                 blockCipher = new DESEngine();
                 setSizeKeyIvLen(64, 8, 8);
                 break;
-            case Des3:
+            case CipherEnum.Des3:
 				setSizeKeyIvLen(128, 16,  8);
                 blockCipher = new DESedeEngine();                
                 break;
-            case Dstu7624:
+            case CipherEnum.Dstu7624:
                 setSizeKeyIvLen(128, 16,  16);
                 blockCipher = new DSTU7624Engine(size);
                 break;
-            case Gost28147:
+            case CipherEnum.Gost28147:
                 blockCipher = new GOST28147Engine();
                 break;
-            case Idea:
+            case CipherEnum.Idea:
                 blockCipher = new IDEAEngine();
                 break;
-            case Noekeon:
+            case CipherEnum.Noekeon:
 				setSizeKeyIvLen(128, 16,  16);
                 blockCipher = new NoekeonEngine();                
                 break;
-            case RC2:
+            case CipherEnum.RC2:
 				setSizeKeyIvLen(128, 32,  32);
                 blockCipher = new RC2Engine();
                 break;
-            case RC532:
+            case CipherEnum.RC532:
                 blockCipher = new RC532Engine();
                 break;
-            case RC564:
+            case CipherEnum.RC564:
 				setSizeKeyIvLen(64, 32,  32);
 				blockCipher = new RC564Engine();                
                 break;
-            case RC6:
+            case CipherEnum.RC6:
 				// size = 128;
                 blockCipher = new RC6Engine();                
                 break;
-            case Rijndael:
+            case CipherEnum.Rijndael:
                 blockCipher = new RijndaelEngine();
                 break;
-            case Seed:
+            case CipherEnum.Seed:
 				setSizeKeyIvLen(128, 16,  16);
                 blockCipher = new SEEDEngine();                
                 break;
-            case Serpent:
+            case CipherEnum.Serpent:
                 setSizeKeyIvLen(128, 16,  16);
 				blockCipher = new org.bouncycastle.crypto.engines.SerpentEngine();                
                 break;
-            case SM4:
+            case CipherEnum.SM4:
 				setSizeKeyIvLen(128, 16,  16);
                 blockCipher = new SM4Engine();                
                 break;
-            case SkipJack:
+            case CipherEnum.SkipJack:
                 blockCipher = new SkipjackEngine();
                 break;
-            case Tea:
+            case CipherEnum.Tea:
 				setSizeKeyIvLen(128, 16,  16);
                 blockCipher = new TEAEngine();                
                 break;
-            case Tnepres:
+            case CipherEnum.Tnepres:
 				setSizeKeyIvLen(128, 32,  32);
                 blockCipher = new TnepresEngine();                
                 break;
-            case XTea:
+            case CipherEnum.XTea:
                 size = 128;
 				setSizeKeyIvLen(128, 16, 16);
                 blockCipher = new XTEAEngine();                
                 break;
-            case ZenMatrix:
+            case CipherEnum.ZenMatrix:
                 setSizeKeyIvLen(16, 16,  16);
                 // TODO: port it to java
                 blockCipher = new ZenMatrix(size);
@@ -296,37 +296,37 @@ public class CryptParams {
                 // blockCipher = new ZenMatrix2();
                 // break;
              */
-            case ChaCha:
+            case CipherEnum.ChaCha:
 				setKeyIvLen(32, 8);
                 streamCipher = new ChaChaEngine();                
                 break;
-            case ChaCha7539:
+            case CipherEnum.ChaCha7539:
 				setKeyIvLen(32, 12);
                 streamCipher = new ChaCha7539Engine();                
                 break;
-            case XChaCha20:
+            case CipherEnum.XChaCha20:
 				setKeyIvLen(32, 24);
                 streamCipher = new XChaCha20Engine();                
                 break;
-            case HC128:
+            case CipherEnum.HC128:
 				setKeyIvLen(16, 16);
                 streamCipher = new HC128Engine();                
                 break;
-            case HC256:
+            case CipherEnum.HC256:
 				setKeyIvLen(32, 16);
                 streamCipher = new HC256Engine();                
                 break;
-            case RC4:
+            case CipherEnum.RC4:
                 streamCipher = new RC4Engine();
                 break;
-            case Isaac:
+            case CipherEnum.Isaac:
                 streamCipher = new ISAACEngine();
                 break;
-            case Salsa20:
+            case CipherEnum.Salsa20:
 				setKeyIvLen(32, 8);
                 streamCipher = new Salsa20Engine();                
                 break;
-            case XSalsa20:
+            case CipherEnum.XSalsa20:
 				setKeyIvLen(32, 24);
                 streamCipher = new XSalsa20Engine();                
                 break;
