@@ -51,6 +51,7 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
         /// <returns>decrypted data <see cref="T:byte[]"/> </returns>
         public static byte[] asconAEADDecrypt(ICipherParameters parameters, byte[] cipherData)
         {
+            System.SByte b = new System.SByte();   
             ParamStruct paramS = CryptHelper.GetKeyIvParams(parameters);
             
             AsconEngine cipher = new AsconEngine(AsconEngine.AsconParameters.ascon128a);

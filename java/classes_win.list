@@ -52,7 +52,6 @@ eu\cqrxs\crypt\cipher\symmetric\BlockCipherBC.class
 eu\cqrxs\crypt\cipher\symmetric\BlockCipherBC$1.class
 eu\cqrxs\crypt\cipher\symmetric\ZenMatrix2.class
 eu\cqrxs\crypt\cipher\aead\AeadCipher.class
-eu\cqrxs\crypt\cipher\aead\AeadCipher$1.class
 eu\cqrxs\crypt\cipher\aead\AsconCipher.class
 eu\cqrxs\crypt\cipher\aead\CcmAeadCipher.class
 eu\cqrxs\crypt\cipher\aead\GcmAeadCipher.class
