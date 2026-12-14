@@ -404,8 +404,8 @@ FodyWeavers.xsd
 *.des3
 *.aes
 
-java/META-INF/services
-java/META-INF/versions
+# java/META-INF/versions
+# java/META-INF/services
 java/META-INF/BCRSA204.RSA
 java/META-INF/BCRSA204.SF
 

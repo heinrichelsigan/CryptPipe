@@ -24,8 +24,8 @@
 *.des3
 *.aes
 
+# META-INF/versions
 META-INF/services
-META-INF/versions
 META-INF/BCRSA204.RSA
 META-INF/BCRSA204.SF
 
