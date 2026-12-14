@@ -79,7 +79,7 @@ goto ende
 :bouncycastle
 echo Setting bouncy-castle jar and MYCLASSPATH
 set EXTJAR=bcprov-jdk18on-1.86.jar;bcpkix-jdk18on-1.86.jar;commons-compress-1.28.0.jar;commons-io-2.22.0.jar
-set MYCLASSPATH=%CLASSPATH%;.\;.\%EXTJAR%;.\eu\cqrxs\;.\eu\cqrxs\gui\;.\eu\cqrxs\net\;eu\cqrxs\net\addr\;.\eu\cqrxs\util\;.\eu\cqrxs\crypt\;.\eu\cqrxs\crypt\encoding\;.\eu\cqrxs\crypt\cipher\;.\eu\cqrxs\crypt\hash\;	
+set MYCLASSPATH=%CLASSPATH%;.\;.\%EXTJAR%;.\eu\cqrxs\;.\eu\cqrxs\gui\;.\eu\cqrxs\net\;eu\cqrxs\net\addr\;.\eu\cqrxs\util\;.\eu\cqrxs\crypt\;.\eu\cqrxs\crypt\encoding\;.\eu\cqrxs\crypt\cipher\;.\eu\cqrxs\crypt\cipher\aead\;.\eu\cqrxs\crypt\cipher\symmetric\;.\eu\cqrxs\crypt\cipher\asymmetric\;.\eu\cqrxs\crypt\cipher\wrap\;.\eu\cqrxs\crypt\hash\;	
 
 echo "compiling CqrXs.Eu.* now with javac"
 
@@ -100,7 +100,6 @@ javac.exe -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation eu\cqrxs\
 
 echo "javac.exe  -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation eu\cqrxs\crypt\hash\OpenBSDCrypt.java eu\cqrxs\crypt\hash\BCrypt.java eu\cqrxs\crypt\hash\SCrypt.java eu\cqrxs\crypt\hash\MD5.java eu\cqrxs\crypt\hash\Sha256.java  eu\cqrxs\crypt\hash\Sha512.java eu\cqrxs\crypt\hash\KeyHash.java"
 javac.exe  -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation eu\cqrxs\crypt\hash\OpenBSDCrypt.java eu\cqrxs\crypt\hash\BCrypt.java eu\cqrxs\crypt\hash\SCrypt.java  eu\cqrxs\crypt\hash\MD5.java eu\cqrxs\crypt\hash\Sha256.java eu\cqrxs\crypt\hash\Sha512.java eu\cqrxs\crypt\hash\KeyHash.java 
- 
 
 
 echo "javac.exe -classpath %MYCLASSPATH% -Xlint:deprecation eu\cqrxs\zip\GZ.java  eu\cqrxs\zip\ZipType.java"
@@ -115,7 +114,7 @@ javac.exe -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation eu\cqrxs\
 echo "build finished"
 
 echo "Making jar file CryptPipe.jar"
-jar --create --file CryptPipe.jar --main-class eu.cqrxs.gui.CqrJdFrame @classes_win.list
+jar --create --file CryptPipe.jar --main-class eu.cqrxs.gui.CqrJdFrame --manifest=META-INF\MANIFEST.MF  @classes_win.list
 
 echo "starting jar package CryptPipe.jar"
 echo "java.exe -jar CryptPipe.jar"
