@@ -29,45 +29,72 @@
 
 \maketitle
 
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{Crypt_Cipher_Pipeline.png}
+    \caption{Crypt Cipher Pipeline}
+    \label{CryptCipherPipeline}
+\end{figure}
+
+An eight staged symmetric block cipher crypto pipeline to improve advanced encryption standard based on meta DES, 3DES with P-Box S-Box.
+
 \tableofcontents
 
 \pagebreak
 
 \section{8-staged symmetric cipher pipeline}
 
-An eight staged symmetric block cipher crypto pipeline to improve advanced encryption standard based on meta DES, 3DES with P-Box S-Box.
-
-\begin{figure}
-\includegraphics[width=0.8\textwidth,natwidth=868,natheight=506]{Symmetric_Cipher_Pipeline.png}
-\caption{\label{fig:CipherPipeline}Cipher Pipeline}
-\end{figure}
 
 Before entering the encryption pipe, the file can be zipped to avoid huge amount of symmetric cipher blocks and after exiting the encryption pipe the file can be ascii encoded with base64 mime, uuencode, xxencode or hex16, because symmetric chiphered binary files might lose their block padding.
 
+
+
 The implementation is based on my blog article: \href{https://area23-at.blogspot.com/2024/04/making-symetric-chiffer-encryption.html}{Making symmetric cipher encryption meta permutating again}, including the following symmetric cipher algorithms:
 
-\begin{itemize}
-    \item \href{https://en.wikipedia.org/wiki/Advanced_Encryption_Standard}{Aes}, AesLight, AesNet, \href{hhttps://en.wikipedia.org/wiki/Advanced_Encryption_Standard}{Rijndael}    
-    \item \href{https://www.schneier.com/}{Bruce Schneier}'s BlowFish, 2-Fish, 3-Fish, 3-Fish-256    
-    \item \href{https://en.wikipedia.org/wiki/Camellia_(cipher)}{Camellia}, CamelliaLight    
-    \item \href{https://en.wikipedia.org/wiki/CAST-128}{Cast5}, Cast6    
-    \item \href{https://nsa.gov/}{National security agency}'s Des, 3-Des, Triple-Des.Net, \href{https://en.wikipedia.org/wiki/Skipjack_(cipher)}{SkipJack}    
-    \item \href{https://en.wikipedia.org/wiki/Kupyna}{Dstu7624}
-    \item \href{https://en.wikipedia.org/wiki/GOST_(block_cipher)}{Gost28147}, \href{https://en.wikipedia.org/wiki/International_Data_Encryption_Algorithm}{Idea}, \href{https://en.wikipedia.org/wiki/NOEKEON}{Noekeon}
-    \item \href{https://de.wikipedia.org/wiki/RC2_(Blockchiffre)}{RC2}, 
-    \href{https://en.wikipedia.org/wiki/RC5}{RC5}32, RC564, \href{https://en.wikipedia.org/wiki/RC6}{RC6}
-    \item \href{https://en.wikipedia.org/wiki/SEED}{Seed}, \href{https://en.wikipedia.org/wiki/SM4_(cipher)}{SM4}
-    \item \href{https://en.wikipedia.org/wiki/Serpent_(cipher)}{Serpent}, Tnepres
-    \item \href{https://de.wikipedia.org/wiki/Tiny_Encryption_Algorithm}{Tea}, \href{https://en.wikipedia.org/wiki/XTEA}{XTea}
-    \item \href{https://en.wikipedia.org/wiki/Stream_cipher}{Streamciphers} 
-    like ChaCha20, Salsa20. RC4, ISAAC, HC256
+\begin{enumerate}
+    \item Symmetric Block Ciphers
+    \begin{itemize}
+        \item \href{https://en.wikipedia.org/wiki/Advanced_Encryption_Standard}{Aes}, AesLight, AesNet, \href{hhttps://en.wikipedia.org/wiki/Advanced_Encryption_Standard}{Rijndael}    
+        \item \href{https://www.schneier.com/}{Bruce Schneier}'s BlowFish, 2-Fish, 3-Fish, 3-Fish-256    
+        \item \href{https://en.wikipedia.org/wiki/Camellia_(cipher)}{Camellia}, CamelliaLight    
+        \item \href{https://en.wikipedia.org/wiki/CAST-128}{Cast5}, Cast6    
+        \item \href{https://nsa.gov/}{National security agency}'s Des, 3-Des, Triple-Des.Net, \href{https://en.wikipedia.org/wiki/Skipjack_(cipher)}{SkipJack}    
+        \item \href{https://en.wikipedia.org/wiki/Kupyna}{Dstu7624}
+        \item \href{https://en.wikipedia.org/wiki/GOST_(block_cipher)}{Gost28147}, \href{https://en.wikipedia.org/wiki/International_Data_Encryption_Algorithm}{Idea}, \href{https://en.wikipedia.org/wiki/NOEKEON}{Noekeon}
+        \item \href{https://de.wikipedia.org/wiki/RC2_(Blockchiffre)}{RC2}, 
+        \href{https://en.wikipedia.org/wiki/RC5}{RC5}32, RC564, \href{https://en.wikipedia.org/wiki/RC6}{RC6}
+        \item \href{https://en.wikipedia.org/wiki/SEED}{Seed}, \href{https://en.wikipedia.org/wiki/SM4_(cipher)}{SM4}
+        \item \href{https://en.wikipedia.org/wiki/Serpent_(cipher)}{Serpent}, Tnepres
+        \item \href{https://de.wikipedia.org/wiki/Tiny_Encryption_Algorithm}{Tea}, \href{https://en.wikipedia.org/wiki/XTEA}{XTea}    
+        \item and my own simplest below average symmetric block cipher alogrithms: ZenMatrix, ZenMatrix2
+    \end{itemize}
+    \item \href{https://en.wikipedia.org/wiki/Stream_cipher}{Stream Ciphers} 
+    like 
+    \begin{itemize}
+        \item ChaCha20
+        \item Salsa20
+        \item RC4
+        \item ISAAC
+        \item HC128, HC256
+    \end{itemize}
     \item \href{https://en.wikipedia.org/wiki/Authenticated_encryption}{AEAD Ciphers}
-    like AesCcm, AesGcm, Ascon, \href{https://en.wikipedia.org/wiki/ChaCha20-Poly1305}{ChaCha20-Poly1305} 
+    \begin{itemize}
+        \item AesCcm
+        \item AesGc
+        \item Ascon
+        \item \href{https://en.wikipedia.org/wiki/ChaCha20-Poly1305}{ChaCha20-Poly1305} 
+    \end{itemize}
     \item \href{https://cryptologie.net/posts/key-wrapping-and-nonce-misuse-resistance/}{Wrap Ciphers} 
-    like \href{https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs/Crypt/Cipher/Wrap/Rfc3394Wrap.cs}{Rfc3394Wrap} with SkipJack, Aes as  AesWrapPad, Des3Wrap, SeedWrap 
-    
-    \item and my own simplest below average symmetric block cipher alogrithms: ZenMatrix, ZenMatrix2
-\end{itemize}
+    \begin{itemize}
+        \item AesWrapPad
+        \item Des3Wrap
+        \item \href{https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs/Crypt/Cipher/Wrap/Rfc3394Wrap.cs}{Rfc3394Wrap} with SkipJack,
+        \item SeedWrap
+    \end{itemize}
+\end{enumerate}    
+
+
+\pagebreak
 
 \section{Thanks to}
 
@@ -400,38 +427,89 @@ The following image shows you an example of a symmetric cipher 8 staged encrypti
 
 Before entering the encryption pipe, the file can be zipped to avoid huge amount of symmetric cipher blocks and after exiting the encryption pipe the file can be ascii encoded with base64 mime, uuencode, xxencode or hex16, because symmetric chiphered binary files might lose their block padding.
 
-Implementation is based on my blog article: \href{https://area23-at.blogspot.com/2024/04/making-symetric-chiffer-encryption.html}{Making symmetric cipher meta permutating again}\cite{c1}, including the follwing symmetric cipher algorithms:
+Implementation is based on my blog article: \href{https://area23-at.blogspot.com/2024/04/making-symetric-chiffer-encryption.html}{Making symmetric cipher meta permutating again}\cite{c1}, including the follwing kind of cipher algorithms:
 
-\begin{itemize}
-\item \href{https://en.wikipedia.org/wiki/Advanced_Encryption_Standard}{Aes}, AesLight, \href{https://en.wikipedia.org/wiki/Advanced_Encryption_Standard}{Rijndael}
-\item \href{https://www.schneier.com/}{Bruce Schneier's} BlowFish, 2-Fish, 3-Fish
-\item \href{https://en.wikipedia.org/wiki/Camellia_(cipher)}{Camellia}, CamelliaLight
-\item \href{https://en.wikipedia.org/wiki/CAST-128}{Cast5}, Cast6
-\item \href{https://nsa.gov/}{National security agency's} Des, 3-Des, \href{https://en.wikipedia.org/wiki/Skipjack_(cipher)}{SkipJack}
-\item \href{https://en.wikipedia.org/wiki/Kupyna}{Dstu7624}
-\item \href{https://en.wikipedia.org/wiki/GOST_(block_cipher)}{Ghost}, \href{https://en.wikipedia.org/wiki/International_Data_Encryption_Algorithm}{Idea}, \href{https://en.wikipedia.org/wiki/NOEKEON}{Noekeon}
-\item \href{https://de.wikipedia.org/wiki/RC2_(Blockchiffre)}{RC2}, \href{https://en.wikipedia.org/wiki/RC5}{RC5}32, RC564, \href{https://en.wikipedia.org/wiki/RC6}{RC6}
-\item \href{https://en.wikipedia.org/wiki/SEED}{SEED}, \href{https://en.wikipedia.org/wiki/SM4_(cipher)}{SM4}
-\item \href{https://en.wikipedia.org/wiki/Serpent_(cipher)}{Serpent}, Tnepres
-\item \href{https://de.wikipedia.org/wiki/Tiny_Encryption_Algorithm}{Tea}, \href{https://en.wikipedia.org/wiki/XTEA}{XTea}
-\item \href{https://en.wikipedia.org/wiki/Stream_cipher}{Streamciphers} 
-    like ChaCha20, Salsa20. RC4, ISAAC, HC256
-\item \href{https://en.wikipedia.org/wiki/Authenticated_encryption}{AEAD Ciphers} like AesCcm, AesGcm, Ascon, \href{https://en.wikipedia.org/wiki/ChaCha20-Poly1305}{ChaCha20-Poly1305} 
-\item \href{https://cryptologie.net/posts/key-wrapping-and-nonce-misuse-resistance/}{Wrap Ciphers} like \href{https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs/Crypt/Cipher/Wrap/Rfc3394Wrap.cs}{Rfc3394Wrap} with SkipJack, Aes as AesWrapPad, Des3Wrap, SeedWrap     
-\item \href{https://en.wikipedia.org/wiki/Stream_cipher}{StreamCiphers} like ChaCha20, Salsa20, HC256, ISAAC, RC4, VMPC
-\item and my own simplest symmetric block cipher alogrithms: ZenMatrix, ZenMatrix2
-\end{itemize}
+
+\begin{enumerate}
+    \item Symmetric Block Ciphers    
+    \item \href{https://en.wikipedia.org/wiki/Stream_cipher}{Stream Ciphers}     
+    \item \href{https://en.wikipedia.org/wiki/Authenticated_encryption}{AEAD Ciphers}    
+    \item \href{https://cryptologie.net/posts/key-wrapping-and-nonce-misuse-resistance/}{Wrap Ciphers}     
+\end{enumerate}    
+
+
+\subsection{Mathematical theory}
+
+\begin{large}    
+Consider that there are full bijective desterministic inversible functions, \newline
+where the inverse function of  
+\begin{math}
+y_x = F(x,...) 
+\end{math}
+is 
+\begin{math}
+x_y = f(y,..)
+\end{math}
+\newline then inverse function 
+\newline
+to 
+\begin{math}
+y_x = F( G( H( I( J( K( L( M( N(x, ...)))))))))
+\end{math}
+\newline is 
+\begin{math}
+x_y = n( m( l( k( j( i( h( g( f(y,...)))))))))
+\end{math}
+.
+\newline
+
+You can see a mappings from ascii-8  
+$\longmapsto$ 
+ascii-8,
+\newline
+also always as Matrix from R256 
+$\longmapsto$ R256 
+\newline
+or hexadecimal from  Rx100  
+$\longmapsto$ Rx100.
+\newline
+you can see mappings from UTF-8 
+$\longrightarrow$
+\href{https://en.wikipedia.org/wiki/UTF-8#:~:text=UTF%2D8%20is%20a%20character,than%20any%20alternative%20text%20encoding.}{UTF-8}
+\newline
+\end{large}
+
+\pagebreak
+
+
+
 
 \begin{figure}
-\includegraphics[width=1\textwidth,natwidth=1028.natheight=488]{SymmetricBlockCipher_Structure0.png}
+\includegraphics[width=1\textwidth]{SymmetricBlockCipher_Structure0.png}
 \caption{\label{fig:SymmetricBlockCipherStructure}Symmetric BlockCipher Structure}
 \end{figure}
 
-\subsection{What are advantages and disadvantages of Symmetric Block Cipher}
+\subsection{Symmetric block Cipher}
+\begin{itemize}
+    \item \href{https://en.wikipedia.org/wiki/Advanced_Encryption_Standard}{Aes}, AesLight, AesNet, \href{hhttps://en.wikipedia.org/wiki/Advanced_Encryption_Standard}{Rijndael}    
+    \item \href{https://www.schneier.com/}{Bruce Schneier}'s BlowFish, 2-Fish, 3-Fish, 3-Fish-256    
+    \item \href{https://en.wikipedia.org/wiki/Camellia_(cipher)}{Camellia}, CamelliaLight    
+    \item \href{https://en.wikipedia.org/wiki/CAST-128}{Cast5}, Cast6    
+    \item \href{https://nsa.gov/}{National security agency}'s Des, 3-Des, Triple-Des.Net, \href{https://en.wikipedia.org/wiki/Skipjack_(cipher)}{SkipJack}    
+    \item \href{https://en.wikipedia.org/wiki/Kupyna}{Dstu7624}
+    \item \href{https://en.wikipedia.org/wiki/GOST_(block_cipher)}{Gost28147}, \href{https://en.wikipedia.org/wiki/International_Data_Encryption_Algorithm}{Idea}, \href{https://en.wikipedia.org/wiki/NOEKEON}{Noekeon}
+    \item \href{https://de.wikipedia.org/wiki/RC2_(Blockchiffre)}{RC2}, 
+    \href{https://en.wikipedia.org/wiki/RC5}{RC5}32, RC564, \href{https://en.wikipedia.org/wiki/RC6}{RC6}
+    \item \href{https://en.wikipedia.org/wiki/SEED}{Seed}, \href{https://en.wikipedia.org/wiki/SM4_(cipher)}{SM4}
+    \item \href{https://en.wikipedia.org/wiki/Serpent_(cipher)}{Serpent}, Tnepres
+    \item \href{https://de.wikipedia.org/wiki/Tiny_Encryption_Algorithm}{Tea}, \href{https://en.wikipedia.org/wiki/XTEA}{XTea}    
+    \item and my own simplest below average symmetric block cipher alogrithms: ZenMatrix, ZenMatrix2
+\end{itemize}
+
+What are advantages and disadvantages of Symmetric Block Cipher?
 
 \subsubsection{Advantages}
 Since symmetric block cipher ciphers each block in the same encrypting way
-
 parallel processing can be implemented quiet easy with average performance bust on huge multiprocessor machines.
 
 \begin{figure}
@@ -463,16 +541,101 @@ sudo nice -n -17 dd if=/dev/zero of=/mnt/h/zeros.txt bs=4k  count=64
 
 That is why we have added a gzip, bzip2, zip before to compress illegal character blocks inside the file to encrypt.
 
+\subsubsection{ZenMatrix a simplest possible algortihm to basically understand symmetric blockcipher}
+
+Starting from a no permutating 1-matrix, where projection is same as base,
+ZenMatrix generates a permutating mapping with blocksize 16
+a matrix with only one 1 per row and column (rest is 0)
+to change position inside block and value offset.
+
+\url{https://area23.at/net/Crypt/ZenMatrixVisualize.aspx}
+\newline
+\begin{figure}
+\includegraphics[width=0.7\textwidth,natwidth=1288,natheight=974]{2026-01-25_ZenMatrixVisualize.png}
+\caption{\label{fig:ZenMatrixVisualize}ZenMatrix Visualize}
+\end{figure}
+
+
+\begin{tabular}{|c||c c c c c c c c c c c c c c c c c|}
+ \hline
+  x & x0 & x1 & x2 & x3 & x4 & x5 & x6 & x7 & x8 & x9 & xA & xB & xC & xD & xE & xF & \\ [0.5ex]
+\hline
+ x0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
+ x1 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
+ x2 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
+ x3 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
+ x4 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
+ x5 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
+ x6 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
+ x7 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
+ x8 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
+ x9 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & \\
+ xA & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & \\
+ xB & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & \\
+ xC & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & \\
+ xD & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & \\
+ xE & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & \\
+ xF & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & \\
+ \hline
+\end{tabular}
+
+\pagebreak
+When entering he@cqrxs.eu with hash empty and not fully symmetric checked, 
+the matrix will look like this:
+\newline
+
+\begin{tabular}{||c|c c c c c c c c c c c c c c c c|c||}
+ \hline
+  x & x0 & x1 & x2 & x3 & x4 & x5 & x6 & x7 & x8 & x9 & xA & xB & xC & xD & xE & xF & Mx \\ [0.5ex]
+ \hline
+ x0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 8 \\
+ x1 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 5 \\
+ x2 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+ x3 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & b \\
+ x4 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 \\
+ x5 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 2 \\
+ x6 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 9 \\
+ x7 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 3 \\
+ x8 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & e \\
+ x9 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & d \\
+ xA & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 6 \\
+ xB & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 7 \\
+ xC & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 4 \\
+ xD & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & f \\
+ xE & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & a \\
+ xF & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & c \\
+ \hline
+\end{tabular}
+
+\begin{figure}
+\includegraphics[width=0.8\textwidth,natwidth=709,natheight=617]{2026-11-01_ZenMatrix.png}
+\caption{\label{fig:ZenMatrix_WinForm}ZenMatrix WinForm}
+\end{figure}
+
+
 \subsection{StreamCiphers}
 
 A stream cipher is a symmetric key cipher where plaintext digits are combined with a pseudorandom cipher digit stream (keystream). In a stream cipher, each plaintext digit is encrypted one at a time with the corresponding digit of the keystream, to give a digit of the ciphertext stream. 
 
 \subsubsection{StreamCiphers provided by CryptPipe}
-Salsa20, ChaCha, ChaCha7539, HC128, HC256, Isaac, RC4, Vmpc, VmpcKsa3, XChaCha20, XSalsa20
+
+\begin{itemize}
+    \item ChaCha20
+    \item ChaCha7539    
+    \item ISAAC
+    \item HC128 
+    \item HC256
+    \item RC4
+    \item Salsa20
+    \item Vmpc
+    \item VmpcKsa3
+    \item XChaCha20
+    \item XSalsa20    
+\end{itemize}
 
 \begin{figure}
     \centering
-    \includegraphics[width=0.6\linewidth,natwidth=566,natheight=282]{StreamCipherx.png}
+    \includegraphics[width=0.6\linewidth]{StreamCipherx.png}
     \caption{StreamCipherAbstraction}
     \label{fig:placeholder}
 \end{figure}
@@ -483,9 +646,6 @@ Salsa20, ChaCha, ChaCha7539, HC128, HC256, Isaac, RC4, Vmpc, VmpcKsa3, XChaCha20
 
 \href{https://en.wikipedia.org/wiki/Authenticated_encryption}{AEAD Authenticated encryption}
 
-\subsubsection{AEADCiphers provided by CryptPipe}
-AesCcm, AesGcm, Ascon, ChachaPoly    
-
 \begin{figure}
     \centering
     \includegraphics[width=0.75\linewidth]{2026-12-12_AEAD_CIpher_Variants.png}
@@ -493,21 +653,127 @@ AesCcm, AesGcm, Ascon, ChachaPoly
     \label{fig:placeholder}
 \end{figure}
 
+\subsubsection{AEADCiphers provided by CryptPipe}
+\begin{itemize}
+    \item AesCcm
+    \item AesGc
+    \item Ascon
+    \item \href{https://en.wikipedia.org/wiki/ChaCha20-Poly1305}{ChaCha20-Poly1305} 
+\end{itemize}
+
+
 \subsubsection{ChaCha20-Poly1305}
 
 \begin{figure}
     \centering
-    \includegraphics[width=0.6\linewidth,natwidth=1280,natheight=973]{ChaCha20-Poly1305.png}
+    \includegraphics[width=0.6\linewidth]{ChaCha20-Poly1305.png}
     \caption{Enter Caption}
     \label{fig:placeholder}
 \end{figure}
 
+
 \subsection{Wrap Ciphers}
 
 \subsubsection{Wrap Ciphers provided by CryptPipe}
-AesWrapPad, Des3Wrap, SeedWrap, Rfc3394Wrap
+\begin{itemize}
+        \item AesWrapPad
+        \item Des3Wrap
+        \item \href{https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs/Crypt/Cipher/Wrap/Rfc3394Wrap.cs}{Rfc3394Wrap} with SkipJack,
+        \item SeedWrap
+    \end{itemize}
+
 
 \pagebreak
+\section{Code Examples}
+
+\subsection{C\# Code Example}
+\begin{small}
+\begin{verbatim}    
+string s = "This is another text to test CipherPipe en-/decryption.";
+string hash = KeyHash.Hex.Hash(key), key = "myKey", 
+        hashIv = KeyHash.Hex.Hash(key);
+    
+// 1. C\# constructing a CipherPipe with parameter key and hash
+CipherPipe cPipe = new CipherPipe(key, hash, EncodingType.Base64,
+    ZipType.None, KeyHash.Hex, CipherMode2.CFB);
+        
+// 2. constructing with an array of ciphers, e.g. BlowFish;TwoFish;ThreeFish
+string algos = "BlowFish;TwoFish;ThreeFish";
+CipherEnum[] pipeAlgos = CipherEnumExtensions.ParsePipeText(algos);
+cPipe = new CipherPipe(pipeAlgos, 8, EncodingType.Base64,
+    ZipType.None, KeyHash.Hex, CipherMode2.CFB);    
+                
+// 3. calling CipherPipe encrypt text
+string encryptext = cPipe.EncrpytTextGoRounds(s, key, hashIv, 
+    EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB);
+                            
+// 4. calling CipherPipe encrypt bytes
+byte[] cbytes = cPipe.EncryptEncodeBytes(
+    System.Text.Encoding.Utf8.GetBytes(s), key, hashIv,
+    EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB); 
+                        
+// 5. calling CipherPipe decrypt text
+string dcrypt = cPipe.DecryptTextRoundsGo(encryptext, key, hashIv, 
+    EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB);
+                          
+// 6. calling CipherPipe decypt bytes
+byte[] outBytes = cPipe.DecodeDecrpytBytes(cbytes, key, hashIv, 
+    EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB);
+                            
+\end{verbatim}
+\end{small}
+
+\pagebreak
+\subsection{Java Example}
+
+\begin{small}
+\begin{verbatim}
+boolean reverseDirection = false; // vars we need later for cipher pipe
+ZipType zipType = ZipType.None;
+EncodeEnum encodingType = EncodeEnum.None;
+KeyHash keyHash = KeyHash.Hex;
+String inString = "Hallo, byte[] inside String will converted soonly!", 
+    outString = "", passKey = "MySecureKey";
+String optCryptAlgos = "Aes,Des,Des3,Blowfish,Fish2,Fish3";
+String[] algos = optCryptAlgos.split(",;:");   
+byte[] outBytes = null, inBytes = inString.getBytes(StandardCharsets.UTF_8);
+    
+CipherPipe pipe;  // Create cipher pipe 4 en-/decrypting
+if (passKey == null || passKey.isEmpty() || algos.length > 0) {
+    pipe =  new CipherPipe(algos, Constants.MAX_PIPE_LEN,
+        encodingType, zipType, keyHash, CipherMode2.CFB); // ECB default 
+    verbout("Created pipe without passkey: " + pipe.getPipeString());
+} else {
+    pipe = new CipherPipe(passKey, keyHash.hash(passKey),
+        encodingType, zipType, keyHash, CipherMode2.CFB); // ECB default
+    verbout("Created pipe with passkey=" + passKey + " pipe=" +     
+        pipe.getPipeString());
+}
+if (!reverseDirection) { // encrypt
+    PrintPipe(pipe, reverseDirection);        
+    try { // CipherPipe encrypt encode
+        passKey = (passKey.length() == 0) ? " " : passKey;
+        outBytes = pipe.encryptEncodeBytes(inBytes, passKey,
+                keyHash.hash(passKey), encodingType, zipType, 
+                keyHash, CipherMode2.CFB);
+    } catch (Exception exi) {
+        exi.printStackTrace();
+    }
+    outString = new String(outBytes);
+} else { // decrypt
+    String inString = new String(inBytes);
+    PrintPipe(pipe, reverseDirection);        
+    try { // CipherPipe decode decrypt
+        passKey = (passKey == null || passKey.isEmpty()) ? "" : passKey;
+        outBytes = pipe.decodeDecrpytBytes(inBytes, passKey,
+            (passKey.isEmpty() ? "" : keyHash.hash(passKey)),
+            encodingType, zipType, keyHash, CipherMode2.CFB); 
+    } catch (Exception exi) {
+        exi.printStackTrace();
+    }
+}
+\end{verbatim}
+\end{small}
 
 \subsubsection{C\# Code Rfc3394Wrap}
 \begin{small}
@@ -639,212 +905,6 @@ public class Rfc3394Wrap {
 \end{verbatim}
 \end{small}
 
-\subsection{Mathematical theory}
-
-\begin{large}    
-Consider that there are full bijective desterministic inversible functions, \newline
-where the inverse function of  
-\begin{math}
-y_x = F(x,...) 
-\end{math}
-is 
-\begin{math}
-x_y = f(y,..)
-\end{math}
-\newline then inverse function 
-\newline
-to 
-\begin{math}
-y_x = F( G( H( I( J( K( L( M( N(x, ...)))))))))
-\end{math}
-\newline is 
-\begin{math}
-x_y = n( m( l( k( j( i( h( g( f(y,...)))))))))
-\end{math}
-.
-\newline
-
-You can see a mappings from ascii-8  
-$\longmapsto$ 
-ascii-8,
-\newline
-also always as Matrix from R256 
-$\longmapsto$ R256 
-\newline
-or hexadecimal from  Rx100  
-$\longmapsto$ Rx100.
-\newline
-you can see mappings from UTF-8 
-$\longrightarrow$
-\href{https://en.wikipedia.org/wiki/UTF-8#:~:text=UTF%2D8%20is%20a%20character,than%20any%20alternative%20text%20encoding.}{UTF-8}
-\newline
-\end{large}
-
-\pagebreak
-
-
-\subsection{ZenMatrix a simplest possible algortihm to basically understand symmetric blockcipher}
-
-Starting from a no permutating 1-matrix, where projection is same as base,
-ZenMatrix generates a permutating mapping with blocksize 16
-a matrix with only one 1 per row and column (rest is 0)
-to change position inside block and value offset.
-
-\url{https://area23.at/net/Crypt/ZenMatrixVisualize.aspx}
-\newline
-\begin{figure}
-\includegraphics[width=0.7\textwidth,natwidth=1288,natheight=974]{2026-01-25_ZenMatrixVisualize.png}
-\caption{\label{fig:ZenMatrixVisualize}ZenMatrix Visualize}
-\end{figure}
-
-
-\begin{tabular}{|c||c c c c c c c c c c c c c c c c c|}
- \hline
-  x & x0 & x1 & x2 & x3 & x4 & x5 & x6 & x7 & x8 & x9 & xA & xB & xC & xD & xE & xF & \\ [0.5ex]
-\hline
- x0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
- x1 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
- x2 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
- x3 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
- x4 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
- x5 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
- x6 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
- x7 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
- x8 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
- x9 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & \\
- xA & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & \\
- xB & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & \\
- xC & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & \\
- xD & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & \\
- xE & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & \\
- xF & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & \\
- \hline
-\end{tabular}
-
-\pagebreak
-When entering he@cqrxs.eu with hash empty and not fully symmetric checked, 
-the matrix will look like this:
-\newline
-
-\begin{tabular}{||c|c c c c c c c c c c c c c c c c|c||}
- \hline
-  x & x0 & x1 & x2 & x3 & x4 & x5 & x6 & x7 & x8 & x9 & xA & xB & xC & xD & xE & xF & Mx \\ [0.5ex]
- \hline
- x0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 8 \\
- x1 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 5 \\
- x2 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
- x3 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & b \\
- x4 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 \\
- x5 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 2 \\
- x6 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 9 \\
- x7 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 3 \\
- x8 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & e \\
- x9 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & d \\
- xA & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 6 \\
- xB & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 7 \\
- xC & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 4 \\
- xD & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & f \\
- xE & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & a \\
- xF & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & c \\
- \hline
-\end{tabular}
-
-\begin{figure}
-\includegraphics[width=0.8\textwidth,natwidth=709,natheight=617]{2026-11-01_ZenMatrix.png}
-\caption{\label{fig:ZenMatrix_WinForm}ZenMatrix WinForm}
-\end{figure}
-
-\pagebreak
-\section{Code Examples}
-
-\subsection{C\# Code Example}
-\begin{small}
-\begin{verbatim}    
-string s = "This is another text to test CipherPipe en-/decryption.";
-string hash = KeyHash.Hex.Hash(key), key = "myKey", 
-        hashIv = KeyHash.Hex.Hash(key);
-    
-// 1. C\# constructing a CipherPipe with parameter key and hash
-CipherPipe cPipe = new CipherPipe(key, hash, EncodingType.Base64,
-    ZipType.None, KeyHash.Hex, CipherMode2.CFB);
-        
-// 2. constructing with an array of ciphers, e.g. BlowFish;TwoFish;ThreeFish
-string algos = "BlowFish;TwoFish;ThreeFish";
-CipherEnum[] pipeAlgos = CipherEnumExtensions.ParsePipeText(algos);
-cPipe = new CipherPipe(pipeAlgos, 8, EncodingType.Base64,
-    ZipType.None, KeyHash.Hex, CipherMode2.CFB);    
-                
-// 3. calling CipherPipe encrypt text
-string encryptext = cPipe.EncrpytTextGoRounds(s, key, hashIv, 
-    EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB);
-                            
-// 4. calling CipherPipe encrypt bytes
-byte[] cbytes = cPipe.EncryptEncodeBytes(
-    System.Text.Encoding.Utf8.GetBytes(s), key, hashIv,
-    EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB); 
-                        
-// 5. calling CipherPipe decrypt text
-string dcrypt = cPipe.DecryptTextRoundsGo(encryptext, key, hashIv, 
-    EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB);
-                          
-// 6. calling CipherPipe decypt bytes
-byte[] outBytes = cPipe.DecodeDecrpytBytes(cbytes, key, hashIv, 
-    EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB);
-                            
-\end{verbatim}
-\end{small}
-
-\pagebreak
-\subsection{Java Example}
-
-\begin{small}
-\begin{verbatim}
-boolean reverseDirection = false; // vars we need later for cipher pipe
-ZipType zipType = ZipType.None;
-EncodeEnum encodingType = EncodeEnum.None;
-KeyHash keyHash = KeyHash.Hex;
-String inString = "Hallo, byte[] inside String will converted soonly!", 
-    outString = "", passKey = "MySecureKey";
-String optCryptAlgos = "Aes,Des,Des3,Blowfish,Fish2,Fish3";
-String[] algos = optCryptAlgos.split(",;:");   
-byte[] outBytes = null, inBytes = inString.getBytes(StandardCharsets.UTF_8);
-    
-CipherPipe pipe;  // Create cipher pipe 4 en-/decrypting
-if (passKey == null || passKey.isEmpty() || algos.length > 0) {
-    pipe =  new CipherPipe(algos, Constants.MAX_PIPE_LEN,
-        encodingType, zipType, keyHash, CipherMode2.CFB); // ECB default 
-    verbout("Created pipe without passkey: " + pipe.getPipeString());
-} else {
-    pipe = new CipherPipe(passKey, keyHash.hash(passKey),
-        encodingType, zipType, keyHash, CipherMode2.CFB); // ECB default
-    verbout("Created pipe with passkey=" + passKey + " pipe=" +     
-        pipe.getPipeString());
-}
-if (!reverseDirection) { // encrypt
-    PrintPipe(pipe, reverseDirection);        
-    try { // CipherPipe encrypt encode
-        passKey = (passKey.length() == 0) ? " " : passKey;
-        outBytes = pipe.encryptEncodeBytes(inBytes, passKey,
-                keyHash.hash(passKey), encodingType, zipType, 
-                keyHash, CipherMode2.CFB);
-    } catch (Exception exi) {
-        exi.printStackTrace();
-    }
-    outString = new String(outBytes);
-} else { // decrypt
-    String inString = new String(inBytes);
-    PrintPipe(pipe, reverseDirection);        
-    try { // CipherPipe decode decrypt
-        passKey = (passKey == null || passKey.isEmpty()) ? "" : passKey;
-        outBytes = pipe.decodeDecrpytBytes(inBytes, passKey,
-            (passKey.isEmpty() ? "" : keyHash.hash(passKey)),
-            encodingType, zipType, keyHash, CipherMode2.CFB); 
-    } catch (Exception exi) {
-        exi.printStackTrace();
-    }
-}
-\end{verbatim}
-\end{small}
 
 \pagebreak
 

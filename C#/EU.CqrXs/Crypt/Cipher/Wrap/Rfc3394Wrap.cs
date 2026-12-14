@@ -23,13 +23,13 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
         public static byte[] Wrap(ICipherParameters cparams, byte[] uwrp)
         {
             ParamStruct parmS = CryptHelper.GetKeyIvParams(cparams);
-            if ((WrapCipher.RestLen = (8 - (uwrp.Length % 8))) > 0)
+            int restlen = (8 - (uwrp.Length % 8));
+            int fullLen = (restlen < 8) ? (uwrp.Length + restlen) : uwrp.Length;
+            if (fullLen > uwrp.Length)
             {
-                byte[] restBytes = new byte[WrapCipher.RestLen];
-                uwrp = uwrp.TarBytes(
-                    restBytes.FillWithZeros(WrapCipher.RestLen));
+                uwrp = uwrp.FillWithZeros(fullLen);
             }
-        
+
             IBlockCipher symmBlckC = new SkipjackEngine();
             Rfc3394WrapEngine wrpEng = new Rfc3394WrapEngine(symmBlckC);
             wrpEng.Init(true, parmS.CipherParameters);

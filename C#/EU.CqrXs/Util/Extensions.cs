@@ -4,15 +4,12 @@ using EU.CqrXs.Crypt.Hash;
 using EU.CqrXs.Zip;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Imaging;
-using System.IO.Pipelines;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Xml.Linq;
-using static Org.BouncyCastle.Crypto.Engines.SM2Engine;
 
 
 namespace EU.CqrXs.Util
@@ -169,25 +166,158 @@ namespace EU.CqrXs.Util
 
         #endregion stream extensions
 
-        #region byteArray extensions
+        #region string extensions
 
         /// <summary>
-        /// <see cref="T:byte[]"/>.GetImageMimeType() extension method: auto detect mime type of an image inside an binary byte[] array
-        /// via <see cref="ImageCodecInfo.GetImageEncoders()"/> <seealso cref="ImageCodecInfo.GetImageDecoders()"/>
+        /// <see cref="string"/>.FromHexString() extension method: converts hexadecimal string to byte[]
         /// </summary>
-        /// <param name="bytes">binary <see cref="T:byte[]">byte[] array</see></param>
-        /// <returns></returns>
-        public static string GetImageMimeType(this byte[] bytes)
+        /// <param name="hexString">hexadecimal string</param>
+        /// <returns><see cref="T:byte[]">byte[]</see> Array of <see cref="T:byte[]"/></returns>
+        public static byte[] FromHexString(this string hexString)
         {
-            using (MemoryStream ms = new MemoryStream(bytes))
+            byte[] bytes = new byte[hexString.Length / 2];
+            for (var i = 0; i < bytes.Length; i++)
             {
-                // using (System.Net.Mime.MediaTypeNames.Image img = System.Net.Mime.MediaTypeNames.Image.FromStream(ms))
-                using (System.Drawing.Image img = System.Drawing.Image.FromStream(ms))
+                bytes[i] = Convert.ToByte(hexString.Substring(i * 2, 2), 16);
+            }
+
+            return bytes; // returns: "Hello world" for "48656C6C6F20776F726C64"
+        }
+
+        /// <summary>
+        /// <see cref="string"/>.Base64ToStream() extension method: converts base64 string to stream
+        /// </summary>
+        /// <param name="base64">base64 encoded string</param>
+        /// <returns>MemoryStream</returns>
+        public static MemoryStream Base64ToStream(this string base64)
+        {
+            byte[] bytes = Convert.FromBase64String(base64);
+            MemoryStream ms = new MemoryStream(bytes.Length);
+            ms.Write(bytes, 0, bytes.Length);
+            ms.Flush();
+            return ms;
+        }
+
+
+        /// <summary>
+        /// <see cref="string"/>.FromHtmlToColor() extension methods: transforms hex #rrggbb string into <see cref="Color"/>
+        /// </summary>
+        /// <param name="htmlRGBString"><see cref="string"/> to transform</param>
+        /// <returns><see cref="Color"/></returns>
+        /// <exception cref="ArgumentException">invalid argument exception, in case of malformatted string</exception>
+        public static Color FromHtmlToColor(this string htmlRGBString)
+        {
+            if (string.IsNullOrWhiteSpace(htmlRGBString) || htmlRGBString.Length != 7 || !htmlRGBString.StartsWith("#"))
+                throw new ArgumentException(
+                    string.Format("System.Drawing.Color.FromHtml(string htmlRGBString = {0}), hex must be an rgb string in format \"#rrggbb\" like \"#3f230e\"!", htmlRGBString));
+
+            Color _color = ColorTranslator.FromHtml(htmlRGBString);
+            return _color;
+        }
+
+        /// <summary>
+        /// <see cref="string"/>.<see cref="GetExtensionFromFileString(string)"/> Extension method
+        /// </summary>
+        /// <param name="fileName">fileName to process</param>
+        /// <returns>extension of fileName</returns>
+        public static string GetExtensionFromFileString(this string fileName)
+        {
+            if (string.IsNullOrEmpty(fileName) || !fileName.Contains("."))
+                return null;
+            int lastIdx = fileName.LastIndexOf('.');
+            string ext = fileName.Substring(lastIdx);
+
+            return ext;
+        }
+
+        /// <summary>
+        /// <see cref="string"/>.<see cref="GetSubStringByPattern(string, string, bool, string, string, bool, StringComparison)"/> Extension method 
+        /// gets a substring beginning with patternStart and ending with patternEnd
+        /// </summary>
+        /// <param name="main">string to transform</param>
+        /// <param name="patternStart">start pattern for substring, 
+        /// if <see cref="string.Contains(string, StringComparison)">main.Contains(patternStart, comparasionType)</see>,
+        /// so that int firstIndex = <see cref="string.IndexOf(string)">main.IndexOf(patternStart)</see> >= 0,
+        /// then substring will start at <see cref="string.Substring(int)">main.Substring(firstIndex)</see>
+        /// </param>
+        /// <param name="firstIndex">default <see cref="System.Boolean.TrueString"/>, 
+        /// if <see cref="System.Boolean.TrueString"/>, then first occurence in main <see cref="string.IndexOf(string)">main.IndexOf(patternStart)</see> will be executed, 
+        /// otherwise if <see cref="System.Boolean.FalseString"/>, then <see cref="string.LastIndexOf(string)">main.LastIndexOf(patternStart)</see> will be executed.
+        /// </param>
+        /// <param name="markStartEnd">if <see cref="string.IsNullOrEmpty(string?)">!string.IsNullOrEmpty(markStartEnd)</see> 
+        /// then start position of substring will be set to <see cref="String.IndexOf(string)">string.IndexOf(markStartEnd)</see>
+        /// </param>
+        /// <param name="patternEnd">end pattern for substring, <see cref="string.LastIndexOf(string)">main.IndexOf(patternEnd)</see></param>
+        /// <param name="lastIndex">default <see cref="System.Boolean.FalseString"/>
+        /// if <see cref="System.Boolean.TrueString"/>, then last occurence <see cref="string.LastIndexOf(string)">main.LastIndexOf(patternEnd)</see> will be executed,
+        /// otherwise if <see cref="System.Boolean.FalseString"/>, then first occurence in main <see cref="string.IndexOf(string)">main.IndexOf(patternEnd)</see> will be executed. 
+        /// </param>
+        /// <param name="comparasionType">
+        /// <see cref="StringComparison">comparasionType</see> is set default to <see cref="StringComparison.CurrentCulture"/>
+        /// </param>
+        /// <returns><see cref="string">substring</see>, if no substring could be extracted, then <see cref="string.Empty"/></returns>
+        public static string GetSubStringByPattern(this string main,
+            string patternStart, bool firstIndex = true, string markStartEnd = "",
+            string patternEnd = "", bool lastIndex = false, StringComparison comparasionType = StringComparison.CurrentCulture)
+        {
+
+            string substring = string.Empty;
+            if (string.IsNullOrEmpty(main))
+                return substring;
+
+            substring = main;
+
+            if (!string.IsNullOrEmpty(patternStart) && substring.Contains(patternStart, comparasionType))
+            {
+                if (firstIndex)
+                    substring = main.Substring(substring.IndexOf(patternStart, comparasionType) + patternStart.Length);
+                else
+                    substring = main.Substring(substring.LastIndexOf(patternStart, comparasionType) + patternStart.Length);
+
+                if (!string.IsNullOrEmpty(markStartEnd) && substring.Contains(markStartEnd, comparasionType))
+                    substring = substring.Substring(substring.IndexOf(markStartEnd, comparasionType) + markStartEnd.Length);
+            }
+            if (!string.IsNullOrEmpty(patternEnd) && substring.Contains(patternEnd, comparasionType))
+            {
+                if (!lastIndex)
+                    substring = substring.Substring(0, substring.IndexOf(patternEnd, comparasionType));
+                else
+                    substring = substring.Substring(0, substring.LastIndexOf(patternEnd, comparasionType));
+            }
+
+            return substring;
+        }
+
+#pragma warning disable CA1416 // Validate platform compatibility
+
+        /// <summary>
+        /// <see cref="string"/>.Base64ToImage() extension method: converts base64 string to an image
+        /// </summary>
+        /// <param name="base64">base64 encoded string</param>
+        /// <returns>Image?</returns>
+        public static System.Drawing.Image? Base64ToImage(this string base64)
+        {
+            Bitmap? bitmap = null;
+            try
+            {
+                byte[] bytes = Convert.FromBase64String(base64);
+                using (MemoryStream ms = new MemoryStream(bytes))
                 {
-                    return ImageCodecInfo.GetImageEncoders().First(codec => codec.FormatID == img.RawFormat.Guid).MimeType;
+                    bitmap = new Bitmap(ms);
                 }
             }
+            catch (Exception ex)
+            {
+                Area23Log.LogOriginMsgEx("Extensions", "Base64ToImage(this string base64)", ex);
+                bitmap = null;
+            }
+            return bitmap;
         }
+
+        #endregion string _extensions
+
+
+        #region byteArray extensions
 
         /// <summary>
         /// <see cref="T:byte[]"/>.ArrayIndexOf(byte value) extension method: gets the first index of specified byte value
@@ -470,11 +600,34 @@ namespace EU.CqrXs.Util
             return bytes.ToArray();
         }
 
-
-        public static byte[] FillWithZeros(this byte[] bytes, int length = 32)
+        public static byte[] SetAllZeros(this byte[] bytes, int length = 32)
         {
             Span<byte> span = new Span<byte>(bytes, 0, length);
             return span.ToArray();
+        }
+
+
+        /// <summary>
+        /// FillWithZeros
+        /// </summary>
+        /// <param name="bytes"></param>
+        /// <param name="length"></param>
+        /// <returns></returns>
+        public static byte[] FillWithZeros(this byte[] bytes, int length = 32)
+        {
+            byte[] outBytes = new byte[length];
+            if (bytes == null || bytes.Length == 0)
+                return (outBytes.SetAllZeros(length));
+            while (bytes.Length < length)
+            {
+                int deltalen = length - bytes.Length;
+                byte[] deltaBytes = new byte[deltalen];
+                deltaBytes = deltaBytes.SetAllZeros(deltalen);
+                bytes = bytes.TarBytes(deltaBytes);
+            }
+            System.Array.Copy(bytes, outBytes, length);
+
+            return outBytes;
         }
 
 
@@ -489,174 +642,147 @@ namespace EU.CqrXs.Util
             return true;
         }
 
-        public static byte[] StretchCutToLength(this byte[] bytes, int length)
+        public static byte[] StretchCutToLength(this byte[] bytes, int length) => bytes.FillWithZeros(length);
+
+
+        /// <summary>
+        /// <see cref="T:byte[]"/>.GetImageMimeType() extension method: auto detect mime type of an image inside an binary byte[] array
+        /// via <see cref="ImageCodecInfo.GetImageEncoders()"/> <seealso cref="ImageCodecInfo.GetImageDecoders()"/>
+        /// </summary>
+        /// <param name="bytes">binary <see cref="T:byte[]">byte[] array</see></param>
+        /// <returns></returns>
+        public static string GetImageMimeType(this byte[] bytes)
         {
-            byte[] outBytes = new byte[length];
-            if (bytes == null || bytes.Length == 0)
-                return (outBytes.FillWithZeros(length));
-            while (bytes.Length < length)
+            using (MemoryStream ms = new MemoryStream(bytes))
             {
-                int deltalen = length - bytes.Length;
-                byte[] deltaBytes = new byte[deltalen];
-                deltaBytes = deltaBytes.FillWithZeros(deltalen);
-                bytes = bytes.TarBytes(deltaBytes);
+                // using (System.Net.Mime.MediaTypeNames.Image img = System.Net.Mime.MediaTypeNames.Image.FromStream(ms))
+                using (System.Drawing.Image img = System.Drawing.Image.FromStream(ms))
+                {
+                    return ImageCodecInfo.GetImageEncoders().First(codec => codec.FormatID == img.RawFormat.Guid).MimeType;
+                }
             }
-            System.Array.Copy(bytes, outBytes, length);
-            
-            return outBytes;
         }
 
         #endregion byteArray extensions
 
-        #region string extensions
+
+        #endregion stream byteArray string extensions
+
+        #region System.Drawing.Image extensions
+
+        #region System.Drawing.Image extensions
 
         /// <summary>
-        /// <see cref="string"/>.FromHexString() extension method: converts hexadecimal string to byte[]
+        /// <see cref="System.Drawing.Image"/>.SaveRawToMemoryStream(ImageFormat imageFormat, out Guid? g) extension method: 
+        /// saves an Image to <see cref="MemoryStream"/> and return <see cref="Guid"/> of <see cref="ImageFormat"/> as out parameter
         /// </summary>
-        /// <param name="hexString">hexadecimal string</param>
-        /// <returns><see cref="T:byte[]">byte[]</see> Array of <see cref="T:byte[]"/></returns>
-        public static byte[] FromHexString(this string hexString)
+        /// <param name="img"><see cref="System.Drawing.Image"/> to be processed by Exentsion Method</param>
+        /// <param name="imageFormat"><see cref="ImageFormat"/></param>
+        /// <param name="g"><see cref="Guid">out Guid g</see></param>
+        /// <returns><see cref="MemoryStream"/></returns>
+        public static MemoryStream SaveRawToMemoryStream(this System.Drawing.Image img, ImageFormat imageFormat, out Guid? g)
         {
-            byte[] bytes = new byte[hexString.Length / 2];
-            for (var i = 0; i < bytes.Length; i++)
-            {
-                bytes[i] = Convert.ToByte(hexString.Substring(i * 2, 2), 16);
-            }
+            imageFormat = imageFormat ?? img.RawFormat;
+            g = imageFormat.Guid;
 
-            return bytes; // returns: "Hello world" for "48656C6C6F20776F726C64"
-        }
+            MemoryStream ms = new MemoryStream();
+            img.Save(ms, imageFormat);
 
-        /// <summary>
-        /// <see cref="string"/>.Base64ToStream() extension method: converts base64 string to stream
-        /// </summary>
-        /// <param name="base64">base64 encoded string</param>
-        /// <returns>MemoryStream</returns>
-        public static MemoryStream Base64ToStream(this string base64)
-        {
-            byte[] bytes = Convert.FromBase64String(base64);
-            MemoryStream ms = new MemoryStream(bytes.Length);
-            ms.Write(bytes, 0, bytes.Length);
-            ms.Flush();
             return ms;
         }
 
         /// <summary>
-        /// <see cref="string"/>.Base64ToImage() extension method: converts base64 string to an image
+        /// <see cref="Image"/>.ToByteArray() extension method: converts <see cref="Image"/> to byte array
         /// </summary>
-        /// <param name="base64">base64 encoded string</param>
-        /// <returns>Image?</returns>
-        public static System.Drawing.Image? Base64ToImage(this string base64)
+        /// <param name="img">this <see cref="Image"/></param>
+        /// <returns><see cref="T:byte[]?"/> array</returns>
+        public static byte[] ToByteArray(this System.Drawing.Image img)
         {
-            Bitmap? bitmap = null;
+            byte[] bytes;
+            MemoryStream ms = new MemoryStream();
+            Guid? imgFormGuid;
             try
             {
-                byte[] bytes = Convert.FromBase64String(base64);
-                using (MemoryStream ms = new MemoryStream(bytes))
+                if (img.RawFormat == ImageFormat.Png)
+                    ms = img.SaveRawToMemoryStream(ImageFormat.Png, out imgFormGuid);
+                else if (img.RawFormat == ImageFormat.Jpeg)
+                    ms = img.SaveRawToMemoryStream(ImageFormat.Jpeg, out imgFormGuid);
+                else if (img.RawFormat == ImageFormat.Gif)
+                    ms = img.SaveRawToMemoryStream(ImageFormat.Gif, out imgFormGuid);
+                else if (img.RawFormat == ImageFormat.Bmp)
+                    ms = img.SaveRawToMemoryStream(ImageFormat.Bmp, out imgFormGuid);
+                else if (img.RawFormat == ImageFormat.Emf)
+                    ms = img.SaveRawToMemoryStream(ImageFormat.Emf, out imgFormGuid);
+                else if (img.RawFormat == ImageFormat.Exif)
+                    ms = img.SaveRawToMemoryStream(ImageFormat.Exif, out imgFormGuid);
+                else if (img.RawFormat == ImageFormat.Wmf)
+                    ms = img.SaveRawToMemoryStream(ImageFormat.Wmf, out imgFormGuid);
+                else if (img.RawFormat == ImageFormat.Tiff)
+                    ms = img.SaveRawToMemoryStream(ImageFormat.Tiff, out imgFormGuid);
+                else if (img.RawFormat == ImageFormat.Icon)
+                    ms = img.SaveRawToMemoryStream(ImageFormat.Icon, out imgFormGuid);
+                else
                 {
-                    bitmap = new Bitmap(ms);
+                    img.Save(ms, img.RawFormat);
+                    imgFormGuid = img.RawFormat.Guid;
                 }
+            }
+            catch (Exception exImgFormat)
+            {
+                imgFormGuid = Guid.Empty;
+                Area23Log.LogOriginMsgEx("Extensions", "ToByteArray(this Image img)", exImgFormat); 
+            }
+
+            if (imgFormGuid != null && imgFormGuid.HasValue && imgFormGuid.Value != Guid.Empty)
+            {
+                ms.Position = 0;
+                bytes = ms.ToArray();
+            }
+            else
+                bytes = new byte[0];
+
+            try
+            {
+                ms.Close();
             }
             catch (Exception ex)
             {
-                Area23Log.LogOriginMsgEx("Extensions", "Base64ToImage(this string base64)", ex);
-                bitmap = null;
+                Area23Log.LogOriginMsgEx("Extensions", "ToByteArray(this Image img)", ex);
             }
-            return bitmap;
+
+            return bytes;
+
         }
 
-        /// <summary>
-        /// <see cref="string"/>.FromHtmlToColor() extension methods: transforms hex #rrggbb string into <see cref="Color"/>
-        /// </summary>
-        /// <param name="htmlRGBString"><see cref="string"/> to transform</param>
-        /// <returns><see cref="Color"/></returns>
-        /// <exception cref="ArgumentException">invalid argument exception, in case of malformatted string</exception>
-        public static Color FromHtmlToColor(this string htmlRGBString)
-        {
-            if (string.IsNullOrWhiteSpace(htmlRGBString) || htmlRGBString.Length != 7 || !htmlRGBString.StartsWith("#"))
-                throw new ArgumentException(
-                    string.Format("System.Drawing.Color.FromHtml(string htmlRGBString = {0}), hex must be an rgb string in format \"#rrggbb\" like \"#3f230e\"!", htmlRGBString));
-
-            Color _color = ColorTranslator.FromHtml(htmlRGBString);
-            return _color;
-        }
+#pragma warning restore CA1416 // Validate platform compatibility
 
         /// <summary>
-        /// <see cref="string"/>.<see cref="GetExtensionFromFileString(string)"/> Extension method
+        /// <see cref="Image"/>.ToBase64() extension method: converts <see cref="Image"/> to base64 string
         /// </summary>
-        /// <param name="fileName">fileName to process</param>
-        /// <returns>extension of fileName</returns>
-        public static string GetExtensionFromFileString(this string fileName)
+        /// <param name="img">this <see cref="Image"/></param>
+        /// <returns>base64 encoded <see cref="T:string?"/></returns>
+        public static string? ToBase64(this System.Drawing.Image img)
         {
-            if (string.IsNullOrEmpty(fileName) || !fileName.Contains("."))
-                return null;
-            int lastIdx = fileName.LastIndexOf('.');
-            string ext = fileName.Substring(lastIdx);
-
-            return ext;
-        }
-
-        /// <summary>
-        /// <see cref="string"/>.<see cref="GetSubStringByPattern(string, string, bool, string, string, bool, StringComparison)"/> Extension method 
-        /// gets a substring beginning with patternStart and ending with patternEnd
-        /// </summary>
-        /// <param name="main">string to transform</param>
-        /// <param name="patternStart">start pattern for substring, 
-        /// if <see cref="string.Contains(string, StringComparison)">main.Contains(patternStart, comparasionType)</see>,
-        /// so that int firstIndex = <see cref="string.IndexOf(string)">main.IndexOf(patternStart)</see> >= 0,
-        /// then substring will start at <see cref="string.Substring(int)">main.Substring(firstIndex)</see>
-        /// </param>
-        /// <param name="firstIndex">default <see cref="System.Boolean.TrueString"/>, 
-        /// if <see cref="System.Boolean.TrueString"/>, then first occurence in main <see cref="string.IndexOf(string)">main.IndexOf(patternStart)</see> will be executed, 
-        /// otherwise if <see cref="System.Boolean.FalseString"/>, then <see cref="string.LastIndexOf(string)">main.LastIndexOf(patternStart)</see> will be executed.
-        /// </param>
-        /// <param name="markStartEnd">if <see cref="string.IsNullOrEmpty(string?)">!string.IsNullOrEmpty(markStartEnd)</see> 
-        /// then start position of substring will be set to <see cref="String.IndexOf(string)">string.IndexOf(markStartEnd)</see>
-        /// </param>
-        /// <param name="patternEnd">end pattern for substring, <see cref="string.LastIndexOf(string)">main.IndexOf(patternEnd)</see></param>
-        /// <param name="lastIndex">default <see cref="System.Boolean.FalseString"/>
-        /// if <see cref="System.Boolean.TrueString"/>, then last occurence <see cref="string.LastIndexOf(string)">main.LastIndexOf(patternEnd)</see> will be executed,
-        /// otherwise if <see cref="System.Boolean.FalseString"/>, then first occurence in main <see cref="string.IndexOf(string)">main.IndexOf(patternEnd)</see> will be executed. 
-        /// </param>
-        /// <param name="comparasionType">
-        /// <see cref="StringComparison">comparasionType</see> is set default to <see cref="StringComparison.CurrentCulture"/>
-        /// </param>
-        /// <returns><see cref="string">substring</see>, if no substring could be extracted, then <see cref="string.Empty"/></returns>
-        public static string GetSubStringByPattern(this string main,
-            string patternStart, bool firstIndex = true, string markStartEnd = "",
-            string patternEnd = "", bool lastIndex = false, StringComparison comparasionType = StringComparison.CurrentCulture)
-        {
-
-            string substring = string.Empty;
-            if (string.IsNullOrEmpty(main))
-                return substring;
-
-            substring = main;
-
-            if (!string.IsNullOrEmpty(patternStart) && substring.Contains(patternStart, comparasionType))
+            
+            string? base64 = null;
+            byte[] bytes;
+            try
             {
-                if (firstIndex)
-                    substring = main.Substring(substring.IndexOf(patternStart, comparasionType) + patternStart.Length);
-                else
-                    substring = main.Substring(substring.LastIndexOf(patternStart, comparasionType) + patternStart.Length);
-
-                if (!string.IsNullOrEmpty(markStartEnd) && substring.Contains(markStartEnd, comparasionType))
-                    substring = substring.Substring(substring.IndexOf(markStartEnd, comparasionType) + markStartEnd.Length);
+                bytes = img.ToByteArray();
+                base64 = Convert.ToBase64String(bytes, Base64FormattingOptions.None); // Crypt.EnDeCoding.Base64.Encode(bytes);
             }
-            if (!string.IsNullOrEmpty(patternEnd) && substring.Contains(patternEnd, comparasionType))
+            catch (Exception ex)
             {
-                if (!lastIndex)
-                    substring = substring.Substring(0, substring.IndexOf(patternEnd, comparasionType));
-                else
-                    substring = substring.Substring(0, substring.LastIndexOf(patternEnd, comparasionType));
+                Area23Log.LogOriginMsgEx("Extensions", "ToBase64(this Image img)", ex);
             }
 
-            return substring;
+            return base64;
         }
 
+        #endregion System.Drawing.Image extensions
 
-        #endregion string _extensions
 
-        #endregion stream byteArray string extensions
+        #endregion System.Drawing.Image extensions
 
         #region System.Exception extensions
 
@@ -780,124 +906,6 @@ namespace EU.CqrXs.Util
         }
 
         #endregion System.Drawing.Color extensions
-
-        #region System.Drawing.Image extensions
-
-        #region System.Drawing.Image extensions
-
-#pragma warning disable CA1416 // Validate platform compatibility
-
-        /// <summary>
-        /// <see cref="System.Drawing.Image"/>.SaveRawToMemoryStream(ImageFormat imageFormat, out Guid? g) extension method: 
-        /// saves an Image to <see cref="MemoryStream"/> and return <see cref="Guid"/> of <see cref="ImageFormat"/> as out parameter
-        /// </summary>
-        /// <param name="img"><see cref="System.Drawing.Image"/> to be processed by Exentsion Method</param>
-        /// <param name="imageFormat"><see cref="ImageFormat"/></param>
-        /// <param name="g"><see cref="Guid">out Guid g</see></param>
-        /// <returns><see cref="MemoryStream"/></returns>
-        public static MemoryStream SaveRawToMemoryStream(this System.Drawing.Image img, ImageFormat imageFormat, out Guid? g)
-        {
-            imageFormat = imageFormat ?? img.RawFormat;
-            g = imageFormat.Guid;
-
-            MemoryStream ms = new MemoryStream();
-            img.Save(ms, imageFormat);
-
-            return ms;
-        }
-
-        /// <summary>
-        /// <see cref="Image"/>.ToByteArray() extension method: converts <see cref="Image"/> to byte array
-        /// </summary>
-        /// <param name="img">this <see cref="Image"/></param>
-        /// <returns><see cref="T:byte[]?"/> array</returns>
-        public static byte[] ToByteArray(this System.Drawing.Image img)
-        {
-            byte[] bytes;
-            MemoryStream ms = new MemoryStream();
-            Guid? imgFormGuid;
-            try
-            {
-                if (img.RawFormat == ImageFormat.Png)
-                    ms = img.SaveRawToMemoryStream(ImageFormat.Png, out imgFormGuid);
-                else if (img.RawFormat == ImageFormat.Jpeg)
-                    ms = img.SaveRawToMemoryStream(ImageFormat.Jpeg, out imgFormGuid);
-                else if (img.RawFormat == ImageFormat.Gif)
-                    ms = img.SaveRawToMemoryStream(ImageFormat.Gif, out imgFormGuid);
-                else if (img.RawFormat == ImageFormat.Bmp)
-                    ms = img.SaveRawToMemoryStream(ImageFormat.Bmp, out imgFormGuid);
-                else if (img.RawFormat == ImageFormat.Emf)
-                    ms = img.SaveRawToMemoryStream(ImageFormat.Emf, out imgFormGuid);
-                else if (img.RawFormat == ImageFormat.Exif)
-                    ms = img.SaveRawToMemoryStream(ImageFormat.Exif, out imgFormGuid);
-                else if (img.RawFormat == ImageFormat.Wmf)
-                    ms = img.SaveRawToMemoryStream(ImageFormat.Wmf, out imgFormGuid);
-                else if (img.RawFormat == ImageFormat.Tiff)
-                    ms = img.SaveRawToMemoryStream(ImageFormat.Tiff, out imgFormGuid);
-                else if (img.RawFormat == ImageFormat.Icon)
-                    ms = img.SaveRawToMemoryStream(ImageFormat.Icon, out imgFormGuid);
-                else
-                {
-                    img.Save(ms, img.RawFormat);
-                    imgFormGuid = img.RawFormat.Guid;
-                }
-            }
-            catch (Exception exImgFormat)
-            {
-                imgFormGuid = Guid.Empty;
-                Area23Log.LogOriginMsgEx("Extensions", "ToByteArray(this Image img)", exImgFormat); 
-            }
-
-            if (imgFormGuid != null && imgFormGuid.HasValue && imgFormGuid.Value != Guid.Empty)
-            {
-                ms.Position = 0;
-                bytes = ms.ToArray();
-            }
-            else
-                bytes = new byte[0];
-
-            try
-            {
-                ms.Close();
-            }
-            catch (Exception ex)
-            {
-                Area23Log.LogOriginMsgEx("Extensions", "ToByteArray(this Image img)", ex);
-            }
-
-            return bytes;
-
-        }
-
-#pragma warning restore CA1416 // Validate platform compatibility
-
-        /// <summary>
-        /// <see cref="Image"/>.ToBase64() extension method: converts <see cref="Image"/> to base64 string
-        /// </summary>
-        /// <param name="img">this <see cref="Image"/></param>
-        /// <returns>base64 encoded <see cref="T:string?"/></returns>
-        public static string? ToBase64(this System.Drawing.Image img)
-        {
-            
-            string? base64 = null;
-            byte[] bytes;
-            try
-            {
-                bytes = img.ToByteArray();
-                base64 = Convert.ToBase64String(bytes, Base64FormattingOptions.None); // Crypt.EnDeCoding.Base64.Encode(bytes);
-            }
-            catch (Exception ex)
-            {
-                Area23Log.LogOriginMsgEx("Extensions", "ToBase64(this Image img)", ex);
-            }
-
-            return base64;
-        }
-
-        #endregion System.Drawing.Image extensions
-
-
-        #endregion System.Drawing.Image extensions
 
         #region Mutex extensions
 
@@ -1156,7 +1164,6 @@ namespace EU.CqrXs.Util
         }
 
         #endregion genericsT_extensions
-
 
         #region cqrxs extensions
 

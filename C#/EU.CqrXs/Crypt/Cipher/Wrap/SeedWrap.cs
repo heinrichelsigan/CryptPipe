@@ -22,12 +22,13 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
         {
             ParamStruct parmS = CryptHelper.GetKeyIvParams(parameters);
 
-            int restLen = (8 - (unwrapped.Length % 8));
-            if (restLen > 0) {
-                byte[] restBytes = new byte[restLen];
-                unwrapped = unwrapped.TarBytes(restBytes.FillWithZeros(restLen));
+            int restlen = (8 - (unwrapped.Length % 8));
+            int fullLen = (restlen < 8) ? (unwrapped.Length + restlen) : unwrapped.Length;
+            if (fullLen > unwrapped.Length)
+            {
+                unwrapped = unwrapped.FillWithZeros(fullLen);
             }
-            
+
             IBlockCipher symmetricBlockCipher = new SeedEngine();
             SeedWrapEngine wrapEngine = new SeedWrapEngine();            
             wrapEngine.Init(true, parmS.CipherParameters);

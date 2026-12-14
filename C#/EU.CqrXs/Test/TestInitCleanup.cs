@@ -99,7 +99,7 @@ namespace EU.CqrXs.Test
                     }
                     catch (Exception exi)
                     {
-                        Area23Log.LogOriginEx("TestInit", exi);
+                        Area23Log.LogOriginEx("TestCleanup", exi);
                     }
                 }
             }

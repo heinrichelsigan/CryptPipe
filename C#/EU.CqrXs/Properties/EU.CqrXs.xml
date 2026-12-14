@@ -3180,13 +3180,69 @@
             <param name="stream"><see cref="T:System.IO.Stream"/> which static methods are now extended</param>
             <returns>binary <see cref="T:byte[]">byte[] array</see></returns>
         </member>
-        <member name="M:EU.CqrXs.Util.Extensions.GetImageMimeType(System.Byte[])">
+        <member name="M:EU.CqrXs.Util.Extensions.FromHexString(System.String)">
             <summary>
-            <see cref="T:byte[]"/>.GetImageMimeType() extension method: auto detect mime type of an image inside an binary byte[] array
-            via <see cref="M:System.Drawing.Imaging.ImageCodecInfo.GetImageEncoders"/> <seealso cref="M:System.Drawing.Imaging.ImageCodecInfo.GetImageDecoders"/>
+            <see cref="T:System.String"/>.FromHexString() extension method: converts hexadecimal string to byte[]
             </summary>
-            <param name="bytes">binary <see cref="T:byte[]">byte[] array</see></param>
-            <returns></returns>
+            <param name="hexString">hexadecimal string</param>
+            <returns><see cref="T:byte[]">byte[]</see> Array of <see cref="T:byte[]"/></returns>
+        </member>
+        <member name="M:EU.CqrXs.Util.Extensions.Base64ToStream(System.String)">
+            <summary>
+            <see cref="T:System.String"/>.Base64ToStream() extension method: converts base64 string to stream
+            </summary>
+            <param name="base64">base64 encoded string</param>
+            <returns>MemoryStream</returns>
+        </member>
+        <member name="M:EU.CqrXs.Util.Extensions.FromHtmlToColor(System.String)">
+            <summary>
+            <see cref="T:System.String"/>.FromHtmlToColor() extension methods: transforms hex #rrggbb string into <see cref="T:System.Drawing.Color"/>
+            </summary>
+            <param name="htmlRGBString"><see cref="T:System.String"/> to transform</param>
+            <returns><see cref="T:System.Drawing.Color"/></returns>
+            <exception cref="T:System.ArgumentException">invalid argument exception, in case of malformatted string</exception>
+        </member>
+        <member name="M:EU.CqrXs.Util.Extensions.GetExtensionFromFileString(System.String)">
+            <summary>
+            <see cref="T:System.String"/>.<see cref="M:EU.CqrXs.Util.Extensions.GetExtensionFromFileString(System.String)"/> Extension method
+            </summary>
+            <param name="fileName">fileName to process</param>
+            <returns>extension of fileName</returns>
+        </member>
+        <member name="M:EU.CqrXs.Util.Extensions.GetSubStringByPattern(System.String,System.String,System.Boolean,System.String,System.String,System.Boolean,System.StringComparison)">
+            <summary>
+            <see cref="T:System.String"/>.<see cref="M:EU.CqrXs.Util.Extensions.GetSubStringByPattern(System.String,System.String,System.Boolean,System.String,System.String,System.Boolean,System.StringComparison)"/> Extension method 
+            gets a substring beginning with patternStart and ending with patternEnd
+            </summary>
+            <param name="main">string to transform</param>
+            <param name="patternStart">start pattern for substring, 
+            if <see cref="M:System.String.Contains(System.String,System.StringComparison)">main.Contains(patternStart, comparasionType)</see>,
+            so that int firstIndex = <see cref="M:System.String.IndexOf(System.String)">main.IndexOf(patternStart)</see> >= 0,
+            then substring will start at <see cref="M:System.String.Substring(System.Int32)">main.Substring(firstIndex)</see>
+            </param>
+            <param name="firstIndex">default <see cref="F:System.Boolean.TrueString"/>, 
+            if <see cref="F:System.Boolean.TrueString"/>, then first occurence in main <see cref="M:System.String.IndexOf(System.String)">main.IndexOf(patternStart)</see> will be executed, 
+            otherwise if <see cref="F:System.Boolean.FalseString"/>, then <see cref="M:System.String.LastIndexOf(System.String)">main.LastIndexOf(patternStart)</see> will be executed.
+            </param>
+            <param name="markStartEnd">if <see cref="M:System.String.IsNullOrEmpty(System.String)">!string.IsNullOrEmpty(markStartEnd)</see> 
+            then start position of substring will be set to <see cref="M:System.String.IndexOf(System.String)">string.IndexOf(markStartEnd)</see>
+            </param>
+            <param name="patternEnd">end pattern for substring, <see cref="M:System.String.LastIndexOf(System.String)">main.IndexOf(patternEnd)</see></param>
+            <param name="lastIndex">default <see cref="F:System.Boolean.FalseString"/>
+            if <see cref="F:System.Boolean.TrueString"/>, then last occurence <see cref="M:System.String.LastIndexOf(System.String)">main.LastIndexOf(patternEnd)</see> will be executed,
+            otherwise if <see cref="F:System.Boolean.FalseString"/>, then first occurence in main <see cref="M:System.String.IndexOf(System.String)">main.IndexOf(patternEnd)</see> will be executed. 
+            </param>
+            <param name="comparasionType">
+            <see cref="T:System.StringComparison">comparasionType</see> is set default to <see cref="F:System.StringComparison.CurrentCulture"/>
+            </param>
+            <returns><see cref="T:System.String">substring</see>, if no substring could be extracted, then <see cref="F:System.String.Empty"/></returns>
+        </member>
+        <member name="M:EU.CqrXs.Util.Extensions.Base64ToImage(System.String)">
+            <summary>
+            <see cref="T:System.String"/>.Base64ToImage() extension method: converts base64 string to an image
+            </summary>
+            <param name="base64">base64 encoded string</param>
+            <returns>Image?</returns>
         </member>
         <member name="M:EU.CqrXs.Util.Extensions.ArrayIndexOf(System.Byte[],System.Byte)">
             <summary>
@@ -3258,69 +3314,45 @@
             <param name="partially">true: only compare less then half of bytes, false: all byter</param>
             <returns>something like Levenstein Distanz</returns>
         </member>
-        <member name="M:EU.CqrXs.Util.Extensions.FromHexString(System.String)">
+        <member name="M:EU.CqrXs.Util.Extensions.FillWithZeros(System.Byte[],System.Int32)">
             <summary>
-            <see cref="T:System.String"/>.FromHexString() extension method: converts hexadecimal string to byte[]
+            FillWithZeros
             </summary>
-            <param name="hexString">hexadecimal string</param>
-            <returns><see cref="T:byte[]">byte[]</see> Array of <see cref="T:byte[]"/></returns>
+            <param name="bytes"></param>
+            <param name="length"></param>
+            <returns></returns>
         </member>
-        <member name="M:EU.CqrXs.Util.Extensions.Base64ToStream(System.String)">
+        <member name="M:EU.CqrXs.Util.Extensions.GetImageMimeType(System.Byte[])">
             <summary>
-            <see cref="T:System.String"/>.Base64ToStream() extension method: converts base64 string to stream
+            <see cref="T:byte[]"/>.GetImageMimeType() extension method: auto detect mime type of an image inside an binary byte[] array
+            via <see cref="M:System.Drawing.Imaging.ImageCodecInfo.GetImageEncoders"/> <seealso cref="M:System.Drawing.Imaging.ImageCodecInfo.GetImageDecoders"/>
             </summary>
-            <param name="base64">base64 encoded string</param>
-            <returns>MemoryStream</returns>
+            <param name="bytes">binary <see cref="T:byte[]">byte[] array</see></param>
+            <returns></returns>
         </member>
-        <member name="M:EU.CqrXs.Util.Extensions.Base64ToImage(System.String)">
+        <member name="M:EU.CqrXs.Util.Extensions.SaveRawToMemoryStream(System.Drawing.Image,System.Drawing.Imaging.ImageFormat,System.Nullable{System.Guid}@)">
             <summary>
-            <see cref="T:System.String"/>.Base64ToImage() extension method: converts base64 string to an image
+            <see cref="T:System.Drawing.Image"/>.SaveRawToMemoryStream(ImageFormat imageFormat, out Guid? g) extension method: 
+            saves an Image to <see cref="T:System.IO.MemoryStream"/> and return <see cref="T:System.Guid"/> of <see cref="T:System.Drawing.Imaging.ImageFormat"/> as out parameter
             </summary>
-            <param name="base64">base64 encoded string</param>
-            <returns>Image?</returns>
+            <param name="img"><see cref="T:System.Drawing.Image"/> to be processed by Exentsion Method</param>
+            <param name="imageFormat"><see cref="T:System.Drawing.Imaging.ImageFormat"/></param>
+            <param name="g"><see cref="T:System.Guid">out Guid g</see></param>
+            <returns><see cref="T:System.IO.MemoryStream"/></returns>
         </member>
-        <member name="M:EU.CqrXs.Util.Extensions.FromHtmlToColor(System.String)">
+        <member name="M:EU.CqrXs.Util.Extensions.ToByteArray(System.Drawing.Image)">
             <summary>
-            <see cref="T:System.String"/>.FromHtmlToColor() extension methods: transforms hex #rrggbb string into <see cref="T:System.Drawing.Color"/>
+            <see cref="T:System.Drawing.Image"/>.ToByteArray() extension method: converts <see cref="T:System.Drawing.Image"/> to byte array
             </summary>
-            <param name="htmlRGBString"><see cref="T:System.String"/> to transform</param>
-            <returns><see cref="T:System.Drawing.Color"/></returns>
-            <exception cref="T:System.ArgumentException">invalid argument exception, in case of malformatted string</exception>
+            <param name="img">this <see cref="T:System.Drawing.Image"/></param>
+            <returns><see cref="T:byte[]?"/> array</returns>
         </member>
-        <member name="M:EU.CqrXs.Util.Extensions.GetExtensionFromFileString(System.String)">
+        <member name="M:EU.CqrXs.Util.Extensions.ToBase64(System.Drawing.Image)">
             <summary>
-            <see cref="T:System.String"/>.<see cref="M:EU.CqrXs.Util.Extensions.GetExtensionFromFileString(System.String)"/> Extension method
+            <see cref="T:System.Drawing.Image"/>.ToBase64() extension method: converts <see cref="T:System.Drawing.Image"/> to base64 string
             </summary>
-            <param name="fileName">fileName to process</param>
-            <returns>extension of fileName</returns>
-        </member>
-        <member name="M:EU.CqrXs.Util.Extensions.GetSubStringByPattern(System.String,System.String,System.Boolean,System.String,System.String,System.Boolean,System.StringComparison)">
-            <summary>
-            <see cref="T:System.String"/>.<see cref="M:EU.CqrXs.Util.Extensions.GetSubStringByPattern(System.String,System.String,System.Boolean,System.String,System.String,System.Boolean,System.StringComparison)"/> Extension method 
-            gets a substring beginning with patternStart and ending with patternEnd
-            </summary>
-            <param name="main">string to transform</param>
-            <param name="patternStart">start pattern for substring, 
-            if <see cref="M:System.String.Contains(System.String,System.StringComparison)">main.Contains(patternStart, comparasionType)</see>,
-            so that int firstIndex = <see cref="M:System.String.IndexOf(System.String)">main.IndexOf(patternStart)</see> >= 0,
-            then substring will start at <see cref="M:System.String.Substring(System.Int32)">main.Substring(firstIndex)</see>
-            </param>
-            <param name="firstIndex">default <see cref="F:System.Boolean.TrueString"/>, 
-            if <see cref="F:System.Boolean.TrueString"/>, then first occurence in main <see cref="M:System.String.IndexOf(System.String)">main.IndexOf(patternStart)</see> will be executed, 
-            otherwise if <see cref="F:System.Boolean.FalseString"/>, then <see cref="M:System.String.LastIndexOf(System.String)">main.LastIndexOf(patternStart)</see> will be executed.
-            </param>
-            <param name="markStartEnd">if <see cref="M:System.String.IsNullOrEmpty(System.String)">!string.IsNullOrEmpty(markStartEnd)</see> 
-            then start position of substring will be set to <see cref="M:System.String.IndexOf(System.String)">string.IndexOf(markStartEnd)</see>
-            </param>
-            <param name="patternEnd">end pattern for substring, <see cref="M:System.String.LastIndexOf(System.String)">main.IndexOf(patternEnd)</see></param>
-            <param name="lastIndex">default <see cref="F:System.Boolean.FalseString"/>
-            if <see cref="F:System.Boolean.TrueString"/>, then last occurence <see cref="M:System.String.LastIndexOf(System.String)">main.LastIndexOf(patternEnd)</see> will be executed,
-            otherwise if <see cref="F:System.Boolean.FalseString"/>, then first occurence in main <see cref="M:System.String.IndexOf(System.String)">main.IndexOf(patternEnd)</see> will be executed. 
-            </param>
-            <param name="comparasionType">
-            <see cref="T:System.StringComparison">comparasionType</see> is set default to <see cref="F:System.StringComparison.CurrentCulture"/>
-            </param>
-            <returns><see cref="T:System.String">substring</see>, if no substring could be extracted, then <see cref="F:System.String.Empty"/></returns>
+            <param name="img">this <see cref="T:System.Drawing.Image"/></param>
+            <returns>base64 encoded <see cref="T:string?"/></returns>
         </member>
         <member name="M:EU.CqrXs.Util.Extensions.ToLogMsg(System.Exception)">
             <summary>
@@ -3371,30 +3403,6 @@
             <param name="colorCompare"><see cref="T:System.Drawing.Color"/> to compare with</param>
             <param name="levenSteinDelta">the absolute distance between to colors to tolerate</param>
             <returns>true, if both colors are inside Levenstein distance</returns>
-        </member>
-        <member name="M:EU.CqrXs.Util.Extensions.SaveRawToMemoryStream(System.Drawing.Image,System.Drawing.Imaging.ImageFormat,System.Nullable{System.Guid}@)">
-            <summary>
-            <see cref="T:System.Drawing.Image"/>.SaveRawToMemoryStream(ImageFormat imageFormat, out Guid? g) extension method: 
-            saves an Image to <see cref="T:System.IO.MemoryStream"/> and return <see cref="T:System.Guid"/> of <see cref="T:System.Drawing.Imaging.ImageFormat"/> as out parameter
-            </summary>
-            <param name="img"><see cref="T:System.Drawing.Image"/> to be processed by Exentsion Method</param>
-            <param name="imageFormat"><see cref="T:System.Drawing.Imaging.ImageFormat"/></param>
-            <param name="g"><see cref="T:System.Guid">out Guid g</see></param>
-            <returns><see cref="T:System.IO.MemoryStream"/></returns>
-        </member>
-        <member name="M:EU.CqrXs.Util.Extensions.ToByteArray(System.Drawing.Image)">
-            <summary>
-            <see cref="T:System.Drawing.Image"/>.ToByteArray() extension method: converts <see cref="T:System.Drawing.Image"/> to byte array
-            </summary>
-            <param name="img">this <see cref="T:System.Drawing.Image"/></param>
-            <returns><see cref="T:byte[]?"/> array</returns>
-        </member>
-        <member name="M:EU.CqrXs.Util.Extensions.ToBase64(System.Drawing.Image)">
-            <summary>
-            <see cref="T:System.Drawing.Image"/>.ToBase64() extension method: converts <see cref="T:System.Drawing.Image"/> to base64 string
-            </summary>
-            <param name="img">this <see cref="T:System.Drawing.Image"/></param>
-            <returns>base64 encoded <see cref="T:string?"/></returns>
         </member>
         <member name="M:EU.CqrXs.Util.Extensions.IsValidXml(System.String)">
             <summary>
