@@ -5,12 +5,14 @@ using System.Security.AccessControl;
 namespace EU.CqrXs.Util
 {
 
-
     /// <summary>
     /// static windows registry accessor with synchronous and asynchronous members
     /// </summary>
     public class RegistryAccessor
     {
+
+#pragma warning disable CA1416 // Validate platform compatibility
+
         #region private fields
 
         private static RegistryHive _hive = RegistryHive.ClassesRoot;
@@ -316,6 +318,8 @@ namespace EU.CqrXs.Util
 
             return userEmail;
         }
+
+#pragma warning restore CA1416 // Validate platform compatibility
 
     }
 

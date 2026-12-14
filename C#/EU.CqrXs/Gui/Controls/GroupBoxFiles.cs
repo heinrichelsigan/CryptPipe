@@ -213,8 +213,8 @@ namespace EU.CqrXs.Gui.Controls
                     handler?.Invoke(this, e);
                     return; 
                 }
-                if ((filePath.StartsWith("{") && filePath.EndsWith("}")) ||
-                    (filePath.StartsWith("[") && !filePath.EndsWith("]")))
+                if ((filePath.StartsWith('{') && filePath.EndsWith('}')) ||
+                    (filePath.StartsWith('[') && !filePath.EndsWith(']')))
                 {
                     filePath = filePath.Replace("{", "").Replace("[", "").Replace("}", "").Replace("]", "");
                 }

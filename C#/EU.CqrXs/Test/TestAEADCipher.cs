@@ -46,7 +46,7 @@ namespace EU.CqrXs.Test
             }
             Console.WriteLine($"{DateTime.Now.Area23DateTimeWithSeconds()} \t{className}.{methodBase}() \t[started]");
 
-            DateTime startOp = DateTime.Now, midOp = DateTime.Now, endOp = DateTime.Now;
+            DateTime startOp, midOp, endOp;
             TimeSpan encOpTime, decOpTime, allOpTime = TimeSpan.Zero;
             string fileBytesTest = AppContext.BaseDirectory + Path.DirectorySeparatorChar + "2025-09-23_Stats.gif";
             string fileTextTest = AppContext.BaseDirectory + Path.DirectorySeparatorChar + "README.MD";
@@ -55,7 +55,6 @@ namespace EU.CqrXs.Test
             Assert.IsTrue(File.Exists(fileTextTest));
             CipherEnum[] cipherTypes = { CipherEnum.AesCcm, CipherEnum.AesGcm, CipherEnum.Ascon, CipherEnum.ChachaPoly };
             CipherEnum cipherType = CipherEnum.ChachaPoly;
-            ZipType[] zTypes = new ZipType[] { ZipType.None };
             KeyHash kHash = KeyHash.Hex;
             ZipType zType = ZipType.None;
             EncodingType[] encodingTypes = EncodingTypesExtensions.GetEncodingTypes();
@@ -136,8 +135,6 @@ namespace EU.CqrXs.Test
 
             Assert.IsTrue(File.Exists(fileTextTest));
             CipherEnum[] cipherTypes = { CipherEnum.AesCcm, CipherEnum.AesGcm, CipherEnum.Ascon, CipherEnum.ChachaPoly };
-            CipherEnum cipherType = CipherEnum.ChachaPoly;
-            ZipType[] zTypes = new ZipType[] { ZipType.None };
             KeyHash kHash = KeyHash.Hex;
             ZipType zType = ZipType.None;
             EncodingType[] encodingTypes = EncodingTypesExtensions.GetEncodingTypes();

@@ -785,6 +785,8 @@ namespace EU.CqrXs.Util
 
         #region System.Drawing.Image extensions
 
+#pragma warning disable CA1416 // Validate platform compatibility
+
         /// <summary>
         /// <see cref="System.Drawing.Image"/>.SaveRawToMemoryStream(ImageFormat imageFormat, out Guid? g) extension method: 
         /// saves an Image to <see cref="MemoryStream"/> and return <see cref="Guid"/> of <see cref="ImageFormat"/> as out parameter
@@ -866,6 +868,8 @@ namespace EU.CqrXs.Util
             return bytes;
 
         }
+
+#pragma warning restore CA1416 // Validate platform compatibility
 
         /// <summary>
         /// <see cref="Image"/>.ToBase64() extension method: converts <see cref="Image"/> to base64 string

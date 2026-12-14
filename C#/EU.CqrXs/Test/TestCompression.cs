@@ -34,8 +34,8 @@ namespace EU.CqrXs.Test
                 methodBase = "TestAllCompression";
             }
             Console.WriteLine($"{DateTime.Now.Area23DateTimeWithSeconds()} \t{className}.{methodBase}() \t[started]");
-            
-            DateTime startOp = DateTime.Now, midOp = DateTime.Now, endOp = DateTime.Now;
+
+            DateTime startOp, midOp, endOp;
             TimeSpan encOpTime, decOpTime, allOpTime = TimeSpan.Zero;
             string fileByesTest = AppDomain.CurrentDomain.BaseDirectory + Path.DirectorySeparatorChar + "2025-09-23_Stats.gif";
             string fileTextTest = AppDomain.CurrentDomain.BaseDirectory + Path.DirectorySeparatorChar + "README.MD";
@@ -108,7 +108,7 @@ namespace EU.CqrXs.Test
             }
             Console.WriteLine($"{DateTime.Now.Area23DateTimeWithSeconds()} \t{className}.{methodBase}() \t[started]");
 
-            DateTime startOp = DateTime.Now, midOp = DateTime.Now, endOp = DateTime.Now;
+            DateTime startOp, midOp, endOp;
             TimeSpan encOpTime, decOpTime, allOpTime = TimeSpan.Zero;
             string fileByesTest = AppDomain.CurrentDomain.BaseDirectory + Path.DirectorySeparatorChar + "2025-09-23_Stats.gif";
             string fileTextTest = AppDomain.CurrentDomain.BaseDirectory + Path.DirectorySeparatorChar + "README.MD";
@@ -122,7 +122,6 @@ namespace EU.CqrXs.Test
             string plainText = File.ReadAllText(fileTextTest);
             byte[] plainBytes = File.ReadAllBytes(fileByesTest);
             KeyHash[] khs = KeyHashExtensions.GetHashTypes();
-            int khcnt = 0;
             CipherPipe pipe = new CipherPipe(cipherEnums); //  new CipherPipe(Encoding.UTF8.GetBytes(Constants.AUTHOR_EMAIL), 0);
             foreach (EncodingType encType in encodingTypes)
             {

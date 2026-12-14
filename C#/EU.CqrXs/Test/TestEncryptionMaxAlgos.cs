@@ -16,8 +16,8 @@ namespace EU.CqrXs.Test
     [TestClass]
     public sealed class TestEncryptionMaxAlgos
     {
-        protected bool allCiphers = false;
-        protected CipherMode2 cmode2 = CipherMode2.ECB;
+        private bool allCiphers = false;
+        private CipherMode2 cmode2 = CipherMode2.ECB;
         
         [TestMethod]
         public void TestPartiallyEncryptionMaxAlgorithmsBytes()
@@ -36,7 +36,7 @@ namespace EU.CqrXs.Test
             }
             Console.WriteLine($"{DateTime.Now.Area23DateTimeWithSeconds()} \t{className}.{methodBase}() \t[started]");
 
-            DateTime startOp = DateTime.Now, midOp = DateTime.Now, endOp = DateTime.Now;
+            DateTime startOp, midOp, endOp;
             TimeSpan encOpTime, decOpTime, allOpTime = TimeSpan.Zero;
             string fileByesTest = AppDomain.CurrentDomain.BaseDirectory + Path.DirectorySeparatorChar + "2025-09-23_Stats.gif";
             string fileTextTest = AppDomain.CurrentDomain.BaseDirectory + Path.DirectorySeparatorChar + "README.MD";

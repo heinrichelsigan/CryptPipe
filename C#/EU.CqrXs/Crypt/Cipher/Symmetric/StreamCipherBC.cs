@@ -26,14 +26,14 @@ namespace EU.CqrXs.Crypt.Cipher.Symmetric
         
         #region IStreamCipher interface imlementation
         
-        public new string AlgorithmName =>  CryptoStreamCipher.AlgorithmName;
+        public string AlgorithmName =>  CryptoStreamCipher.AlgorithmName;
 
         public void Reset() => CryptoStreamCipher.Reset();
 
         public void Init(bool forEncryption, ICipherParameters parameters)
         {
             if (!(parameters is KeyParameter) && !(parameters is ParametersWithIV))
-                throw new ArgumentException("only KeyParameter or ParametersWithIV expected.", "parameters");
+                throw new ArgumentException("only KeyParameter or ParametersWithIV expected.", nameof(parameters));
             
             encryption = forEncryption;
             CryptoStreamCipher.Init(forEncryption, StreamCipherParameters);

@@ -28,7 +28,7 @@ namespace EU.CqrXs.Test
             }
             Console.WriteLine($"{DateTime.Now.Area23DateTimeWithSeconds()} \t{className}.{methodBase}() \t[started]");
 
-            DateTime startOp = DateTime.Now, midOp = DateTime.Now, endOp = DateTime.Now;
+            DateTime startOp, midOp, endOp;
             TimeSpan encOpTime, decOpTime, allOpTime = TimeSpan.Zero;
             string fileByesTest = AppDomain.CurrentDomain.BaseDirectory + Path.DirectorySeparatorChar + "2025-09-23_Stats.gif";
             string fileTextTest = AppDomain.CurrentDomain.BaseDirectory + Path.DirectorySeparatorChar + "README.MD";
@@ -46,7 +46,7 @@ namespace EU.CqrXs.Test
             CipherEnum[] cipherEnums = CipherEnumExtensions.GetCipherTypes();
             CipherMode2[] cModes = CipherModeExtensions.GetCipherModes2(true);
 
-            int i = 0, j = 0;
+            int i = 0;
             foreach (string email in Constants.Author_Emails)
             {
                 CipherMode2 cMode = cModes[(++i) % cModes.Length];
@@ -56,8 +56,10 @@ namespace EU.CqrXs.Test
 
                 string saveFile = "";
                 bool copyFile = !Constants.WIN32;
+
                 if (Constants.WIN32)
                 {
+#pragma warning disable CA1416 // Validate platform compatibility
                     System.Drawing.Image bmp = new System.Drawing.Bitmap(spipe.GenerateEncryptPipeImage());
                     saveFile = Path.Combine(consoleDir, $"{spipe.PipeString}.png");
                     try { 
@@ -68,7 +70,9 @@ namespace EU.CqrXs.Test
                         Console.WriteLine($"{pipeText} \tException: {exi.GetType()} for {email} {cMode} \t{exi.Message}\r\n      \t{exi.StackTrace}");
                         copyFile = true;
                     }
+#pragma warning restore CA1416 // Validate platform compatibility
                 }
+
                 if (copyFile)
                 {
                     saveFile = Path.Combine(consoleDir, $"{spipe.PipeString}.png");

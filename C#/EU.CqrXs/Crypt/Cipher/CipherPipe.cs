@@ -986,6 +986,9 @@ namespace EU.CqrXs.Crypt.Cipher
 
         #region graphics bmp creation
 
+
+#pragma warning disable CA1416 // Validate platform compatibility
+
         /// <summary>
         /// GenerateEncryptPipeImage - generates image for symmetric cipher encryption pipeline
         /// </summary>
@@ -1080,6 +1083,7 @@ namespace EU.CqrXs.Crypt.Cipher
                 }
             }
             bitmaps.Add(new Bitmap(mergeimg, Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT));
+
             gifStartImage = new Bitmap(mergeimg, Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT);
 
             if (this.EncodeType != EU.CqrXs.Crypt.EnDeCoding.EncodingType.None)
@@ -1214,6 +1218,8 @@ namespace EU.CqrXs.Crypt.Cipher
 
             return mergeimg;
         }
+
+#pragma warning restore CA1416 // Validate platform compatibility
 
         #endregion graphics bmp creation
 

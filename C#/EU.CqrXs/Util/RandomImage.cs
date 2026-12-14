@@ -3,8 +3,10 @@ using System.Drawing.Imaging;
 
 namespace EU.CqrXs.Util
 {
+
     public class RandomImage
     {
+#pragma warning disable CA1416 // Validate platform compatibility
         public Bitmap RandomBitmap { get; private set; }
         public byte[] RandomBytes { get; private set; }
 
@@ -96,5 +98,8 @@ namespace EU.CqrXs.Util
            return RandomString;
         }
 
+#pragma warning restore CA1416 // Validate platform compatibility
+
     }
+
 }

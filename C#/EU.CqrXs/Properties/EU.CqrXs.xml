@@ -74,15 +74,33 @@
         </member>
         <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher.asconAEADEncrypt(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
             <summary>
-            ascon AEAD Encrypt
+            asconAEADEncrypt encrypts using obsolete <see cref="T:Org.BouncyCastle.Crypto.Engines.AsconEngine"/> 
+            use <see cref="M:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher.asconAEAD128Encrypt(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])"/> instead
             </summary>
             <param name="parameters"></param>
             <param name="plainData">data to encrypt</param>
             <returns><see cref="T:byte[]"/> encrypted data</returns>
         </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher.asconAEAD128Encrypt(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            asconAEAD128Encrypt encrypt using <see cref="T:Org.BouncyCastle.Crypto.Modes.AsconAead128"/>
+            </summary>
+            <param name="parameters"></param>
+            <param name="plainData"></param>
+            <returns><see cref="T:byte[]"/> encrypted data</returns>
+        </member>
         <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher.asconAEADDecrypt(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
             <summary>
-            Ascon AEAD Decrypt
+            asconAEADDecrypt decrypts using obsolete <see cref="T:Org.BouncyCastle.Crypto.Engines.AsconEngine"/> 
+            use <see cref="M:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher.asconAEAD128Decrypt(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])"/> instead
+            </summary>
+            <param name="parameters"></param>
+            <param name="cipherData">encrypted cipher data</param>
+            <returns>decrypted data <see cref="T:byte[]"/> </returns>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher.asconAEAD128Decrypt(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            asconAEAD128Decrypt decrypt using <see cref="T:Org.BouncyCastle.Crypto.Modes.AsconAead128"/>
             </summary>
             <param name="parameters"></param>
             <param name="cipherData">encrypted cipher data</param>

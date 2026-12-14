@@ -33,6 +33,7 @@ namespace EU.CqrXs.Test
             }
         }
 
+#pragma warning disable CA1416 // Validate platform compatibility
         public byte[] GetImageBytes()
         {
             string simg = "";
@@ -66,6 +67,7 @@ namespace EU.CqrXs.Test
             byte[] bytes = File.ReadAllBytes(imgFile);
             return bytes;
         }
+#pragma warning restore CA1416 // Validate platform compatibility
 
         [TestMethod]
         public void TestEncryptionIVAlgorithmsBytes()
