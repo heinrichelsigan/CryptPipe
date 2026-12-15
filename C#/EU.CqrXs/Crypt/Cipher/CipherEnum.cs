@@ -68,6 +68,15 @@ namespace EU.CqrXs.Crypt.Cipher
         AesNet = 0x31,
         ZenMatrix2 = 0x32,
 
+        CamelliaWrap = 0x33,
+        AriaWrapPad = 0x34,
+        DstuWrap = 0x35,
+        RC2Wrap = 0x36,
+
+        AsconAead128 = 0x37,
+        Ff3_1Fpe = 0x38,
+
+        
         Rsa = 0x40
         // Dsa = 0x41,
         // DH = 0x42,

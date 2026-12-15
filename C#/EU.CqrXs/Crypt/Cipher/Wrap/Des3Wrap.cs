@@ -23,15 +23,13 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
             ParamStruct parmS = CryptHelper.GetKeyIvParams(parameters);
 
             int restlen = (8 - (unwrapped.Length % 8));
-            int fullLen = (restlen < 8) ? (unwrapped.Length + restlen) : unwrapped.Length;
-            if (fullLen > unwrapped.Length)
-            {
-                unwrapped = unwrapped.FillWithZeros(fullLen);
-            }
+            int fullLen = unwrapped.Length + restlen;
+            byte[] fullBytes = new byte[fullLen];
+            fullBytes = (restlen > 0) ? unwrapped.FillWithZeros(fullLen) : unwrapped;
 
             DesEdeWrapEngine wrapEngine = new DesEdeWrapEngine();            
             wrapEngine.Init(true, parmS.CipherParameters);
-            byte[] wrapped = wrapEngine.Wrap(unwrapped, 0, unwrapped.Length);
+            byte[] wrapped = wrapEngine.Wrap(fullBytes, 0, fullLen);
 
             return wrapped;
         }

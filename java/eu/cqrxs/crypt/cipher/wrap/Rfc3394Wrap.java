@@ -25,18 +25,18 @@ public class Rfc3394Wrap {
 
         ParamStruct paramS = CryptHelper.getKeyIvParams(parameters);
 
-        int restLen = (8 - (unwrapped.length % 8));
-        if (restLen > 0)
-        {
-            byte[] restBytes = new byte[restLen];
-            unwrapped = CryptHelper.tarBytes(unwrapped, CryptHelper.fillWithZeros(restBytes, restLen));
-        }
+
+        int restlen =  (8 - (unwrapped.length % 8));
+        int fullLen = unwrapped.length + restlen;
+        byte[] fullBytes = new byte[fullLen];
+        fullBytes = (restlen > 0) ? CryptHelper.fillWithZeros(unwrapped, fullLen) : unwrapped;
+
 
         BlockCipher symmetricBlockCipher = new SkipjackEngine();
         RFC3394WrapEngine wrapEngine = new RFC3394WrapEngine(symmetricBlockCipher);
         wrapEngine.init(true, paramS.cipherParameters);
 
-        return wrapEngine.wrap(unwrapped, 0, unwrapped.length);
+        return wrapEngine.wrap(fullBytes, 0, fullBytes.length);
     }
 
     /**

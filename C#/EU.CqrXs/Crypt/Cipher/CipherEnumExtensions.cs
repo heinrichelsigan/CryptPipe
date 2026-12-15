@@ -113,6 +113,14 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.AesNet: return 'E';
                 case CipherEnum.Des3Net: return 'e';
                 
+                case CipherEnum.CamelliaWrap:    return 'K';
+                case CipherEnum.AriaWrapPad:   return 'k';
+                case CipherEnum.DstuWrap:      return 'O';
+                case CipherEnum.RC2Wrap:       return 'o';
+
+                case CipherEnum.AsconAead128:  return 'Y';
+                case CipherEnum.Ff3_1Fpe:      return 'y';
+                
                 case CipherEnum.Rsa: return '%';
                 // case CipherEnum.DH: return '-';
 
@@ -159,8 +167,9 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.AesCcm:
                 case CipherEnum.AesGcm:
                 case CipherEnum.Ascon:
+                case CipherEnum.AsconAead128:
                 case CipherEnum.ChachaPoly:
-                // case CipherEnum.Ff3_1Fpe:
+                case CipherEnum.Ff3_1Fpe:
                     return true;
             }
             return false;
@@ -172,9 +181,13 @@ namespace EU.CqrXs.Crypt.Cipher
             switch (cipher)
             {
                 case CipherEnum.AesWrapPad:
+                case CipherEnum.AriaWrapPad:
+                case CipherEnum.CamelliaWrap:
                 case CipherEnum.Des3Wrap:
-                case CipherEnum.SeedWrap:
+                case CipherEnum.DstuWrap:
+                case CipherEnum.RC2Wrap:
                 case CipherEnum.Rfc3394Wrap:
+                case CipherEnum.SeedWrap:
                     return true;
             }
 

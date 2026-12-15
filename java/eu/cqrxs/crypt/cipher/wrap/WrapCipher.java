@@ -20,16 +20,22 @@ public class WrapCipher {
 
         if (cipher == CipherEnum.AesWrapPad)
             return AesWrapPad.wrap(parameters, plainData);
+        if (cipher == CipherEnum.AriaWrapPad)
+            return AriaWrapPad.wrap(parameters, plainData);
+        if (cipher == CipherEnum.CamelliaWrap)
+            return CamelliaWrap.wrap(parameters, plainData);
         if (cipher == CipherEnum.Des3Wrap)
             return Des3Wrap.wrap(parameters, plainData);
-        if (cipher == CipherEnum.SeedWrap)
-            return SeedWrap.wrap(parameters, plainData);
+        if (cipher == CipherEnum.DstuWrap)
+            return DstuWrap.wrap(parameters, plainData);
+        if (cipher == CipherEnum.RC2Wrap)
+            return RC2Wrap.wrap(parameters, plainData);
         if (cipher == CipherEnum.Rfc3394Wrap)
             return Rfc3394Wrap.wrap(parameters, plainData);
-
+        if (cipher == CipherEnum.SeedWrap)
+            return SeedWrap.wrap(parameters, plainData);
 
         throw new RuntimeException("Unsupported wrap cipher: " + cipher.toString());
-
     }
 
 
@@ -44,12 +50,20 @@ public class WrapCipher {
 
         if (cipher == CipherEnum.AesWrapPad)
             return AesWrapPad.unwrap(parameters, cipherData);
+        if (cipher == CipherEnum.AriaWrapPad)
+            return AriaWrapPad.unwrap(parameters, cipherData);
+        if (cipher == CipherEnum.CamelliaWrap)
+            return CamelliaWrap.unwrap(parameters, cipherData);
         if (cipher == CipherEnum.Des3Wrap)
             return Des3Wrap.unwrap(parameters, cipherData);
-        if (cipher == CipherEnum.SeedWrap)
-            return SeedWrap.unwrap(parameters, cipherData);
+        if (cipher == CipherEnum.DstuWrap)
+            return DstuWrap.unwrap(parameters, cipherData);
+        if (cipher == CipherEnum.RC2Wrap)
+            return RC2Wrap.unwrap(parameters, cipherData);
         if (cipher == CipherEnum.Rfc3394Wrap)
             return Rfc3394Wrap.unwrap(parameters, cipherData);
+        if (cipher == CipherEnum.SeedWrap)
+            return SeedWrap.unwrap(parameters, cipherData);
 
         throw new RuntimeException("Unsupported wrap cipher: " + cipher.toString());
 

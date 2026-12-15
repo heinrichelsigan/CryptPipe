@@ -21,7 +21,6 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
         /// <param name="parameters"></param>
         /// <param name="plainData">data to encrypt</param>
         /// <returns><see cref="T:byte[]"/> encrypted data</returns>
-        [Obsolete("use AsconAeadCipher.asconAEAD128Encrypt(ICipherParameters, byte[]) instead", false)]
         public static byte[] asconAEADEncrypt(ICipherParameters parameters, byte[] plainData)
         {
             ParamStruct paramS = CryptHelper.GetKeyIvParams(parameters);
@@ -84,7 +83,6 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
         /// <param name="parameters"></param>
         /// <param name="cipherData">encrypted cipher data</param>
         /// <returns>decrypted data <see cref="T:byte[]"/> </returns>
-        [Obsolete("use AsconAeadCipher.asconAEAD128Decrypt(ICipherParameters, byte[]) instead", false)]
         public static byte[] asconAEADDecrypt(ICipherParameters parameters, byte[] cipherData)
         {            
             ParamStruct paramS = CryptHelper.GetKeyIvParams(parameters);

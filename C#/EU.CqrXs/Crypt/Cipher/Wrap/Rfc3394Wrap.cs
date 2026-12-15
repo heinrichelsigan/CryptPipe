@@ -23,17 +23,16 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
         public static byte[] Wrap(ICipherParameters cparams, byte[] uwrp)
         {
             ParamStruct parmS = CryptHelper.GetKeyIvParams(cparams);
+            
             int restlen = (8 - (uwrp.Length % 8));
-            int fullLen = (restlen < 8) ? (uwrp.Length + restlen) : uwrp.Length;
-            if (fullLen > uwrp.Length)
-            {
-                uwrp = uwrp.FillWithZeros(fullLen);
-            }
+            int fullLen = uwrp.Length + restlen;
+            byte[] fullBytes = new byte[fullLen];
+            fullBytes = (restlen > 0) ? uwrp.FillWithZeros(fullLen) : uwrp;
 
             IBlockCipher symmBlckC = new SkipjackEngine();
             Rfc3394WrapEngine wrpEng = new Rfc3394WrapEngine(symmBlckC);
             wrpEng.Init(true, parmS.CipherParameters);
-            byte[] wrapped = wrpEng.Wrap(uwrp, 0, uwrp.Length);
+            byte[] wrapped = wrpEng.Wrap(fullBytes, 0, fullBytes.Length);
 
             return wrapped;
         }
@@ -51,13 +50,8 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
             Rfc3394WrapEngine wrpEng = new Rfc3394WrapEngine(symmBlckC);
             wrpEng.Init(false, parmS.CipherParameters);
             byte[] unwrp = wrpEng.Unwrap(wrp, 0, wrp.Length);
-
-            IBlockCipher symmetricBlockCipher = new SkipjackEngine();
-            Rfc3394WrapEngine wrapEngine = new Rfc3394WrapEngine(symmetricBlockCipher);
-            wrapEngine.Init(false, parmS.CipherParameters);
-            byte[] unwrapped = wrapEngine.Unwrap(wrp, 0, wrp.Length);
-
-            return EnDeCodeHelper.GetBytesTrimNulls(unwrapped);
+            
+            return EnDeCodeHelper.GetBytesTrimNulls(unwrp);
         }
     }
 }

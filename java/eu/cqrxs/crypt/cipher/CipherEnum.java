@@ -89,6 +89,14 @@ public enum CipherEnum  {
     ZenMatrix2(0x32),
 
 
+    CamelliaWrap (0x33),
+    AriaWrapPad (0x34),
+    DstuWrap (0x35),
+    RC2Wrap (0x36),
+
+    AsconAead128 (0x37),
+    Ff3_1Fpe (0x38),
+
     Rsa(0x40)
     /* DH(0x22) */
     ;
@@ -121,6 +129,7 @@ public enum CipherEnum  {
     /**
      * getCipherChar gets a character for each Cipher Algorithm, that is used here
      * "$02456789AaBbCcDdEefFGgHhIiJjLlMNnPRrSsTtUVvWwXxZ"
+     * "$02456789AaBbCcDdEefFGgHhIiJjKkLlMNnOoPRrSsTtUVvWwXxYyZz"
      * @return upper letter char
      */
     public char getCipherChar() {
@@ -187,11 +196,19 @@ public enum CipherEnum  {
             case AesWrapPad:    return 'p';
             case Des3Wrap:      return 'w';
             case SeedWrap:      return 'W';
-            case Rfc3394Wrap:   return 'U';
+            case Rfc3394Wrap:   return 'u';
 
             case ZenMatrix3:    return 'U';    // ZenMatrix3
             case JAes:          return 'E';    // JAes
             case ZenMatrix2:    return 'Z';    // ZenMatrix2
+
+            case CamelliaWrap:    return 'K';
+            case AriaWrapPad:   return 'k';
+            case DstuWrap:      return 'O';
+            case RC2Wrap:       return 'o';
+
+            case AsconAead128:  return 'Y';
+            case Ff3_1Fpe:      return 'y';
 
             case Rsa:           return '%';        // RSA asymmetric cipher
 

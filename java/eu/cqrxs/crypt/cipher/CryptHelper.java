@@ -64,28 +64,31 @@ public class CryptHelper {
         return byteBuffer.array();
     }
 
-
-
-    public static byte[] fillWithZeros(byte[] bytes, int length) {
+    public static byte[] setAllZeros(byte[] bytes, int length)  {
         bytes = new byte[length];
         for (int i = 0; i<length; i++)
             bytes[i++] = (byte)0x0;
         return bytes;
     }
 
-    public static byte[] stretchCutToLength(byte[] bytes, int length)  {
+
+    public static byte[] fillWithZeros(byte[] bytes, int length) {
         byte[] outBytes = new byte[length];
         if (bytes == null || bytes.length == 0)
-            return (CryptHelper.fillWithZeros(outBytes, length));
+            return (CryptHelper.setAllZeros(outBytes, length));
         while (bytes.length < length) {
             int deltalen = length - bytes.length;
-			byte[] deltaBytes = new byte[deltalen];
-			deltaBytes = CryptHelper.fillWithZeros(deltaBytes, deltalen);
-			bytes = CryptHelper.tarBytes(bytes, deltaBytes);			
-		}
+            byte[] deltaBytes = new byte[deltalen];
+            deltaBytes = CryptHelper.setAllZeros(deltaBytes, deltalen);
+            bytes = CryptHelper.tarBytes(bytes, deltaBytes);
+        }
         System.arraycopy(bytes, 0, outBytes, 0, length);
 
         return outBytes;
+    }
+
+    public static byte[] stretchCutToLength(byte[] bytes, int length)  {
+        return CryptHelper.fillWithZeros(bytes, length);
     }
 
 

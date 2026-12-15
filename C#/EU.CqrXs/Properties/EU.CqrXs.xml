@@ -910,6 +910,69 @@
             <param name="wrapped"><see cref="T:byte[]"/> wrapped data</param>
             <returns><see cref="T:byte[]"/> unwrapped data</returns>
         </member>
+        <member name="T:EU.CqrXs.Crypt.Cipher.Wrap.AriaWrapPad">
+            <summary>
+            AriaWrapPad using <see cref="T:Org.BouncyCastle.Crypto.Engines.AriaWrapEngine" />
+            </summary>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.AriaWrapPad.Wrap(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            wrapS unwrapped data to wrapped 
+            </summary>
+            <param name="parameters"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters"/></param>
+            <param name="unwrapped"><see cref="T:byte[]" /> unwrapped</param>
+            <returns>wrapped <see cref="T:byte[]" /></returns>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.AriaWrapPad.UnWrap(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            unwraps wrapped data to unwrapped
+            </summary>
+            <param name="parameters"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters"/></param>
+            <param name="wrapped"><see cref="T:byte[]"/> wrapped data</param>
+            <returns><see cref="T:byte[]"/> unwrapped data</returns>
+        </member>
+        <member name="T:EU.CqrXs.Crypt.Cipher.Wrap.CamelliaWrap">
+            <summary>
+            CamelliaWrap uses <see cref="T:Org.BouncyCastle.Crypto.Engines.CamelliaWrapEngine" />
+            </summary>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.CamelliaWrap.Wrap(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            wraps unwrapped data to wrapped
+            </summary>
+            <param name="parameters"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters"/></param>
+            <param name="unwrapped"><see cref="T:byte[]"/> unwrapped</param>
+            <returns><see cref="T:byte[]"/> wrapped</returns>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.CamelliaWrap.UnWrap(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            unwraps wrapped data to unwrapped
+            </summary>
+            <param name="parameters"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters"/></param>
+            <param name="wrapped"><see cref="T:byte[]"/> wrapped</param>
+            <returns><see cref="T:byte[]"/> unwrapped</returns>
+        </member>
+        <member name="T:EU.CqrXs.Crypt.Cipher.Wrap.DstuWrap">
+            <summary>
+            DstuWrap uses <see cref="T:Org.BouncyCastle.Crypto.Engines.Dstu7624WrapEngine" />
+            </summary>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.DstuWrap.Wrap(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            wraps unwrapped data to wrapped
+            </summary>
+            <param name="parameters"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters"/></param>
+            <param name="unwrapped"><see cref="T:byte[]"/> unwrapped</param>
+            <returns><see cref="T:byte[]"/> wrapped</returns>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.DstuWrap.UnWrap(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+            <summary>
+            unwraps wrapped data to unwrapped
+            </summary>
+            <param name="parameters"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters"/></param>
+            <param name="wrapped"><see cref="T:byte[]"/> wrapped</param>
+            <returns><see cref="T:byte[]"/> unwrapped</returns>
+        </member>
         <member name="T:EU.CqrXs.Crypt.Cipher.Wrap.RC2Wrap">
             <summary>
             CryptoWrap uses <see cref="T:Org.BouncyCastle.Crypto.Engines.RC2WrapEngine" />

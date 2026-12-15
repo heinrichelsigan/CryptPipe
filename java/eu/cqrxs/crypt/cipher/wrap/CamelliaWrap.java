@@ -5,12 +5,13 @@ import eu.cqrxs.crypt.cipher.ParamStruct;
 import eu.cqrxs.crypt.encoding.EnDeCodeHelper;
 import org.bouncycastle.crypto.CipherParameters;
 import org.bouncycastle.crypto.InvalidCipherTextException;
-import org.bouncycastle.crypto.engines.*;
+import org.bouncycastle.crypto.engines.CamelliaWrapEngine;
+import org.bouncycastle.crypto.engines.CryptoProWrapEngine;
 
 /**
- * Des3Wrap uses {@link org.bouncycastle.crypto.engines.DESedeWrapEngine}
+ * CryptoWrap uses {@link CamelliaWrapEngine}
  */
-public class Des3Wrap {
+public class CamelliaWrap {
 
     /**
      * wraps unwrapped data to wrapped
@@ -22,16 +23,15 @@ public class Des3Wrap {
 
         ParamStruct paramS = CryptHelper.getKeyIvParams(parameters, 0, 8);
 
-        int restLen = (8 - (unwrapped.length % 8));
-        if (restLen > 0) {
-            byte[] restBytes = new byte[restLen];
-            unwrapped = CryptHelper.tarBytes(unwrapped, CryptHelper.fillWithZeros(restBytes, restLen));
-        }
+        int restlen =  (8 - (unwrapped.length % 8));
+        int fullLen = unwrapped.length + restlen;
+        byte[] fullBytes = new byte[fullLen];
+        fullBytes = (restlen > 0) ? CryptHelper.fillWithZeros(unwrapped, fullLen) : unwrapped;
 
-        DESedeWrapEngine wrapEngine = new DESedeWrapEngine();
+        CamelliaWrapEngine wrapEngine = new CamelliaWrapEngine();
         wrapEngine.init(true, paramS.cipherParameters);
-        byte[] wrapped = wrapEngine.wrap(unwrapped, 0, unwrapped.length);
-		
+
+        byte[] wrapped = wrapEngine.wrap(fullBytes, 0, fullBytes.length);
         return wrapped;
     }
 
@@ -45,7 +45,7 @@ public class Des3Wrap {
 
         ParamStruct paramS = CryptHelper.getKeyIvParams(parameters, 0, 8);
 
-        DESedeWrapEngine wrapEngine = new DESedeWrapEngine();
+        CamelliaWrapEngine wrapEngine = new CamelliaWrapEngine();
         wrapEngine.init(false, paramS.keyParameter);
 
         byte[] unwrapped = new byte[0];
