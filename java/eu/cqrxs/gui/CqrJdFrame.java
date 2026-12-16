@@ -805,7 +805,7 @@ public class CqrJdFrame extends CqrBaseFrame {
 			cqrJdFrame = (CqrJdFrame)(getRootPane().getParent());
 		dropPanel = new DropPanel(cqrJdFrame);
 		dropPanel.setFont(cryptFont);
-		dropPanel.setBounds(8, 136, 960, 96);
+		dropPanel.setBounds(8, 137, 960, 96);
 		dropPanel.setName("DropPanel");
 		// dropPanel.jLabelImgIn.addMouseListener(aSymMouse);
 		// dropPanel.jLabelImgOut.addMouseListener(aSymMouse);

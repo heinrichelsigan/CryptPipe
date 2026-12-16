@@ -298,7 +298,7 @@ public class CipherPipe {
 
         byte[] encryptBytes = inBytes;
         CryptParams cpParams = new CryptParams(cipherAlgo, secretKey, hashedKey, cmode2);
-        DbgWriter.msg(String.format("Now algo is %s \n", cipherAlgo.toString()), false);
+        DbgWriter.msg(String.format("Now algo is %s ", cipherAlgo.toString()), false);
 
         switch (cipherAlgo) {
             case CipherEnum.JAes:
@@ -418,7 +418,7 @@ public class CipherPipe {
 
         byte[] decryptBytes = cipherBytes; 
         CryptParams cpParams = new CryptParams(cipherAlgo, secretKey, hash, cmode2);
-        DbgWriter.msg(String.format("Now algo is %s \n", cipherAlgo.toString()), false);
+        DbgWriter.msg(String.format("Now algo is %s ", cipherAlgo.toString()), false);
 
         switch (cipherAlgo) {
             case CipherEnum.JAes:

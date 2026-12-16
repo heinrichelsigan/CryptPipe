@@ -281,7 +281,7 @@ public class SecureCipherPipe extends CipherPipe {
 
         byte[] decryptBytes = cipherBytes; 
         CryptParams cpParams = new CryptParams(cipherAlgo, hashKey, hashKey, cmode2);
-        DbgWriter.msg(String.format("Now algo is %s \n",
+        DbgWriter.msg(String.format("Now algo is %s ",
                 cipherAlgo.toString()), false);
 
 

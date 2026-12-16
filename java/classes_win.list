@@ -4,7 +4,7 @@ META-INF\NOTICE.txt
 META-INF\versions\26\eu\cqrxs\console\CryptConsole.java
 META-INF\versions\26\eu\cqrxs\console\OptEnum.java
 META-INF\versions\26\eu\cqrxs\crypt\cipher\aead\AeadCipher.java
-META-INF\versions\26\eu\cqrxs\crypt\cipher\aead\AsconCipher.java
+META-INF\versions\26\eu\cqrxs\crypt\cipher\aead\AsconAeadCipher.java
 META-INF\versions\26\eu\cqrxs\crypt\cipher\aead\CcmAeadCipher.java
 META-INF\versions\26\eu\cqrxs\crypt\cipher\aead\ChaChaPoly.java
 META-INF\versions\26\eu\cqrxs\crypt\cipher\aead\FF3_1_FPE.java
@@ -69,7 +69,7 @@ META-INF\versions\26\eu\cqrxs\zip\ZipType.java
 eu\cqrxs\console\CryptConsole.class
 eu\cqrxs\console\OptEnum.class
 eu\cqrxs\crypt\cipher\aead\AeadCipher.class
-eu\cqrxs\crypt\cipher\aead\AsconCipher.class
+eu\cqrxs\crypt\cipher\aead\AsconAeadCipher.class
 eu\cqrxs\crypt\cipher\aead\CcmAeadCipher.class
 eu\cqrxs\crypt\cipher\aead\ChaChaPoly.class
 eu\cqrxs\crypt\cipher\aead\FF3_1_FPE.class

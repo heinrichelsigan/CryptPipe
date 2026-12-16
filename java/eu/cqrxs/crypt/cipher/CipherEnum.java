@@ -202,7 +202,7 @@ public enum CipherEnum  {
             case JAes:          return 'E';    // JAes
             case ZenMatrix2:    return 'Z';    // ZenMatrix2
 
-            case CamelliaWrap:    return 'K';
+            case CamelliaWrap:  return 'K';
             case AriaWrapPad:   return 'k';
             case DstuWrap:      return 'O';
             case RC2Wrap:       return 'o';

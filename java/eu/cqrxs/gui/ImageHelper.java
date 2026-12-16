@@ -114,7 +114,7 @@ public class ImageHelper {
      * @return {@link java.awt.image.BufferedImage}
      */
     public BufferedImage setJarIncludedImages(String[] imagesJar) {        
-		int i = 0, j = 0, idx = -1;
+		int i = 0, j = 0, k = 0, idx = -1;
 		String[] imagesJarWithSPath = new String[imagesJar.length * 2];
 		BufferedImage bufimg = null;
 		
@@ -131,12 +131,20 @@ public class ImageHelper {
 				// a buffer large enough for our image can be byte[] byteBuffer = = new byte[is.available()];
 				byte[] byteBuffer = new byte[262144];  // is.read(byteBuffer);  or something like that...
 				int byteRead = bis.read(byteBuffer, 0, 262144);
+                // bufimg = new BufferedImage(byteBuffer);
 				ByteArrayInputStream bais = new ByteArrayInputStream(byteBuffer);
 				bufimg = ImageIO.read(bais);
-				// bufimg = new BufferedImage(byteBuffer);
+                if (bufimg != null) {
+                    if (bufimg.getWidth() > 0 &&
+                            bufimg.getHeight() > 0) {
+                        return bufimg;
+                    }
+                }
 			} catch(Exception e) {
-				DbgWriter.msg("imagesJarWithSPath[" + j + "] = " + imagesJarWithSPath[j] + " throwed Exception:", false);
-				DbgWriter.msgex(e, false);
+                if (++k > 1) {
+                    DbgWriter.msg("imagesJarWithSPath[" + j + "] = " + imagesJarWithSPath[j] + " throwed Exception:", false);
+                    DbgWriter.msgex(e, false);
+                }
 			}
 			if (bufimg != null) 
 				break;
