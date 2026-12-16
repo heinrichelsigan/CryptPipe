@@ -246,7 +246,7 @@ public class SecureCipherPipe extends CipherPipe {
             case SeedWrap:
             case Rfc3394Wrap:
                 cpParams = new CryptParams(cipherAlgo, hashKey, hashKey, cmode2);
-                encryptBytes = WrapCipher.encrypt(cipherAlgo, cpParams.cipherParameters, inBytes);
+                encryptBytes = (new WrapCipher()).encrypt(cipherAlgo, cpParams.cipherParameters, inBytes);
                 break;
 
             default:
@@ -331,7 +331,7 @@ public class SecureCipherPipe extends CipherPipe {
             case SeedWrap:
             case Rfc3394Wrap:
                 cpParams = new CryptParams(cipherAlgo, hashKey, hashKey, cmode2);
-                decryptBytes = WrapCipher.decrypt(cipherAlgo,  cpParams.cipherParameters, cipherBytes);
+                decryptBytes = (new WrapCipher()).decrypt(cipherAlgo,  cpParams.cipherParameters, cipherBytes);
                 break;
 
             default:

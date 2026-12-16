@@ -96,7 +96,7 @@ echo "javac.exe -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation  eu
 javac.exe -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation eu\cqrxs\crypt\cipher\CryptParams.java  eu\cqrxs\crypt\cipher\CipherPipe.java eu\cqrxs\crypt\cipher\SecureCipherPipe.java
 
 echo "javac.exe -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation  eu\cqrxs\crypt\cipher\symmetric\*.java  eu\cqrxs\crypt\cipher\aead\*.java eu\cqrxs\crypt\cipher\wrap\*.java  eu\cqrxs\crypt\cipher\asymmetric\*.java" 
-javac.exe -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation eu\cqrxs\crypt\cipher\symmetric\*.java  eu\cqrxs\crypt\cipher\aead\*.java eu\cqrxs\crypt\cipher\wrap\*.java  eu\cqrxs\crypt\cipher\asymmetric\*.java
+javac.exe -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation eu\cqrxs\crypt\cipher\symmetric\*.java  eu\cqrxs\crypt\cipher\aead\*.java eu\cqrxs\crypt\cipher\wrap\WrapCipher.java  eu\cqrxs\crypt\cipher\asymmetric\RsaCipher.java
 
 echo "javac.exe  -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation eu\cqrxs\crypt\hash\OpenBSDCrypt.java eu\cqrxs\crypt\hash\BCrypt.java eu\cqrxs\crypt\hash\SCrypt.java eu\cqrxs\crypt\hash\MD5.java eu\cqrxs\crypt\hash\Sha256.java  eu\cqrxs\crypt\hash\Sha512.java eu\cqrxs\crypt\hash\KeyHash.java"
 javac.exe  -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation eu\cqrxs\crypt\hash\OpenBSDCrypt.java eu\cqrxs\crypt\hash\BCrypt.java eu\cqrxs\crypt\hash\SCrypt.java  eu\cqrxs\crypt\hash\MD5.java eu\cqrxs\crypt\hash\Sha256.java eu\cqrxs\crypt\hash\Sha512.java eu\cqrxs\crypt\hash\KeyHash.java 

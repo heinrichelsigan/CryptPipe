@@ -39,7 +39,7 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
         /// <exception cref="Exception"></exception>
         public byte[] Encrypt(CipherEnum cipher, ICipherParameters parameters, byte[] plainData)
         {
-            wrapCipherEnum = cipher;            
+            wrapCipherEnum = cipher;
             ParamStruct paramSt = CryptHelper.GetKeyIvParams(parameters);
             paramS = paramSt;
             int restlen = (8 - (plainData.Length % 8));

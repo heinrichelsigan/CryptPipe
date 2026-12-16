@@ -24,14 +24,6 @@
 ./META-INF/versions/26/eu/cqrxs/crypt/cipher/symmetric/ZenMatrix.java
 ./META-INF/versions/26/eu/cqrxs/crypt/cipher/symmetric/ZenMatrix2.java
 ./META-INF/versions/26/eu/cqrxs/crypt/cipher/symmetric/ZenMatrix3.java
-./META-INF/versions/26/eu/cqrxs/crypt/cipher/wrap/AesWrapPad.java
-./META-INF/versions/26/eu/cqrxs/crypt/cipher/wrap/AriaWrapPad.java
-./META-INF/versions/26/eu/cqrxs/crypt/cipher/wrap/CryptoWrap.java
-./META-INF/versions/26/eu/cqrxs/crypt/cipher/wrap/Des3Wrap.java
-./META-INF/versions/26/eu/cqrxs/crypt/cipher/wrap/DstuWrap.java
-./META-INF/versions/26/eu/cqrxs/crypt/cipher/wrap/RC2Wrap.java
-./META-INF/versions/26/eu/cqrxs/crypt/cipher/wrap/Rfc3394Wrap.java
-./META-INF/versions/26/eu/cqrxs/crypt/cipher/wrap/SeedWrap.java
 ./META-INF/versions/26/eu/cqrxs/crypt/cipher/wrap/WrapCipher.java
 ./META-INF/versions/26/eu/cqrxs/crypt/encoding/Ascii85Coder.java
 ./META-INF/versions/26/eu/cqrxs/crypt/encoding/Base16Coder.java
@@ -114,12 +106,7 @@
 ./eu/cqrxs/crypt/cipher/aead/GcmAeadCipher.class
 ./eu/cqrxs/crypt/cipher/aead/ChaChaPoly.class
 ./eu/cqrxs/crypt/cipher/aead/FF3_1_FPE.class
-./eu/cqrxs/crypt/cipher/wrap/RC2Wrap.class
-./eu/cqrxs/crypt/cipher/wrap/Rfc3394Wrap.class
-./eu/cqrxs/crypt/cipher/wrap/Des3Wrap.class
 ./eu/cqrxs/crypt/cipher/wrap/WrapCipher.class
-./eu/cqrxs/crypt/cipher/wrap/SeedWrap.class
-./eu/cqrxs/crypt/cipher/wrap/AesWrapPad.class
 ./eu/cqrxs/crypt/cipher/symmetric/JAes.class
 ./eu/cqrxs/crypt/cipher/symmetric/ZenMatrix.class
 ./eu/cqrxs/crypt/cipher/symmetric/CryptBounceCastle.class
