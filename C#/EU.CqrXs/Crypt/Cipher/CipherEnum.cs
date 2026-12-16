@@ -74,9 +74,11 @@ namespace EU.CqrXs.Crypt.Cipher
         RC2Wrap = 0x36,
 
         AsconAead128 = 0x37,
-        Ff3_1Fpe = 0x38,
-
+        Rfc3211Wrap = 0x38, 
+        Rfc5649Wrap = 0x39,
         
+        // Ff3_1Fpe = 0x3a, 
+
         Rsa = 0x40
         // Dsa = 0x41,
         // DH = 0x42,

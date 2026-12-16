@@ -1,16 +1,34 @@
-﻿using EU.CqrXs.Util;
+﻿using EU.CqrXs.Crypt.EnDeCoding;
+using EU.CqrXs.Util;
 using Org.BouncyCastle.Crypto;
+using Org.BouncyCastle.Crypto.Engines;
 
 namespace EU.CqrXs.Crypt.Cipher.Wrap
 {
     /// <summary>
     /// Wrap Cipher reroutes static en- / decrypt
     /// </summary>
-    public class WrapCipher
+    public class WrapCipher : IWrapper
     {
-       
-        internal static int RestLen { get; set; }
-        
+
+        internal ParamStruct paramS;
+
+        protected bool forWrap = true;
+
+        internal IWrapper wrapEngine;
+
+        internal CipherEnum wrapCipherEnum;
+
+
+        public string AlgorithmName => wrapEngine.AlgorithmName;
+
+        public void Init(bool forWrapping, ICipherParameters parameters)
+        {
+            forWrap = forWrapping;
+            ParamStruct paramSt = CryptHelper.GetKeyIvParams(parameters);
+            paramS = paramSt;
+        }
+
         /// <summary>
         /// Wraps plainData to wrapped data
         /// </summary>
@@ -19,30 +37,55 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
         /// <param name="plainData">plain bytes data</param>
         /// <returns>wrapped data</returns>
         /// <exception cref="Exception"></exception>
-        public static byte[] Encrypt(CipherEnum cipher, ICipherParameters parameters, byte[] plainData)
+        public byte[] Encrypt(CipherEnum cipher, ICipherParameters parameters, byte[] plainData)
         {
+            wrapCipherEnum = cipher;            
+            ParamStruct paramSt = CryptHelper.GetKeyIvParams(parameters);
+            paramS = paramSt;
+            int restlen = (8 - (plainData.Length % 8));
+            int fullLen = (restlen < 8) ? (plainData.Length + restlen) : plainData.Length;
+            if (fullLen > plainData.Length)
+            {
+                plainData = plainData.FillWithZeros(fullLen);
+            }
+
             switch (cipher)
             {
                 case CipherEnum.AesWrapPad:
-                    return AesWrapPad.Wrap(parameters,  plainData);
+                    wrapEngine = new AesWrapPadEngine(); break;
                 case CipherEnum.AriaWrapPad:
-                    return AriaWrapPad.Wrap(parameters,  plainData);
+                    wrapEngine = new AriaWrapPadEngine(); break;
                 case CipherEnum.CamelliaWrap:
-                    return CamelliaWrap.Wrap(parameters,  plainData);
+                    wrapEngine = new CamelliaWrapEngine(); break;
                 case CipherEnum.Des3Wrap:
-                    return Des3Wrap.Wrap(parameters,  plainData);
+                    wrapEngine = new DesEdeWrapEngine(); break;
                 case CipherEnum.DstuWrap:
-                    return DstuWrap.Wrap(parameters,  plainData);
+                    wrapEngine = new Dstu7624WrapEngine(256); break;
                 case CipherEnum.RC2Wrap:
-                    return RC2Wrap.Wrap(parameters,  plainData);
+                    wrapEngine = new RC2WrapEngine(); break;
                 case CipherEnum.Rfc3394Wrap:
-                    return Rfc3394Wrap.Wrap(parameters, plainData);
+                    IBlockCipher skipJackCipher = new SkipjackEngine();
+                    wrapEngine = new Rfc3394WrapEngine(skipJackCipher);
+                    break;
+                case CipherEnum.Rfc3211Wrap:
+                    IBlockCipher twoFishCipher = new TwofishEngine();
+                    wrapEngine = new Rfc3211WrapEngine(twoFishCipher);
+                    break;
+                case CipherEnum.Rfc5649Wrap:
+                    IBlockCipher aesBlockCipher = new AesEngine();
+                    wrapEngine = new Rfc5649WrapEngine(aesBlockCipher);
+                    break;
                 case CipherEnum.SeedWrap:
-                    return SeedWrap.Wrap(parameters,  plainData);
+                    wrapEngine = new SeedWrapEngine(); break;
                 default:
                     throw new System.Exception("Unsupported wrap cipher");
             }
-            
+
+            wrapEngine.Init(true, paramSt.CipherParameters);
+            byte[] wrapped = wrapEngine.Wrap(plainData, 0, fullLen);
+
+            return wrapped;
+
         }
 
         /// <summary>
@@ -53,30 +96,75 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
         /// <param name="wrappedData"></param>
         /// <returns></returns>
         /// <exception cref="Exception"></exception>
-        public static byte[] Decrypt(CipherEnum cipher, ICipherParameters parameters, byte[] wrappedData)
+        public byte[] Decrypt(CipherEnum cipher, ICipherParameters parameters, byte[] wrappedData)
         {
+            wrapCipherEnum = cipher;
+            ParamStruct paramSt = CryptHelper.GetKeyIvParams(parameters);
+            paramS = paramSt;
             switch (cipher)
             {
                 case CipherEnum.AesWrapPad:
-                    return AesWrapPad.UnWrap(parameters,  wrappedData);
+                    wrapEngine = new AesWrapPadEngine(); break;
                 case CipherEnum.AriaWrapPad:
-                    return AriaWrapPad.UnWrap(parameters,  wrappedData);
+                    wrapEngine = new AriaWrapPadEngine(); break;
                 case CipherEnum.CamelliaWrap:
-                    return CamelliaWrap.UnWrap(parameters,  wrappedData);
+                    wrapEngine = new CamelliaWrapEngine(); break;
                 case CipherEnum.Des3Wrap:
-                    return Des3Wrap.UnWrap(parameters,  wrappedData);
+                    wrapEngine = new DesEdeWrapEngine(); break;
                 case CipherEnum.DstuWrap:
-                    return DstuWrap.UnWrap(parameters,  wrappedData);
+                    wrapEngine = new Dstu7624WrapEngine(256); break;
                 case CipherEnum.RC2Wrap:
-                    return RC2Wrap.UnWrap(parameters,  wrappedData);
+                    wrapEngine = new RC2WrapEngine(); break;
                 case CipherEnum.Rfc3394Wrap:
-                    return Rfc3394Wrap.UnWrap(parameters,  wrappedData);
+                    IBlockCipher skipJackCipher = new SkipjackEngine();
+                    wrapEngine = new Rfc3394WrapEngine(skipJackCipher);
+                    break;
+                case CipherEnum.Rfc3211Wrap:
+                    IBlockCipher twoFishCipher = new TwofishEngine();
+                    wrapEngine = new Rfc3211WrapEngine(twoFishCipher);
+                    break;
+                case CipherEnum.Rfc5649Wrap:
+                    IBlockCipher aesBlockCipher = new AesEngine();
+                    wrapEngine = new Rfc5649WrapEngine(aesBlockCipher);
+                    break;
                 case CipherEnum.SeedWrap:
-                    return SeedWrap.UnWrap(parameters,  wrappedData);
+                    wrapEngine = new SeedWrapEngine(); break;
                 default:
                     throw new System.Exception("Unsupported wrap cipher");
             }
+
+            wrapEngine.Init(false, paramSt.CipherParameters);
+            byte[] unwraooed = wrapEngine.Unwrap(wrappedData, 0, wrappedData.Length);
+
+            return EnDeCodeHelper.GetBytesTrimNulls(unwraooed);
         }
+
+
+
+        public byte[] Wrap(byte[] input, int inOff, int length)
+        {
+            if (forWrap)
+            {
+                return wrapEngine.Wrap(input, inOff, length);
+            }
+            else
+            {
+                return wrapEngine.Unwrap(input, inOff, length);
+            }
+        }
+
+        public byte[] Unwrap(byte[] input, int inOff, int length)
+        {
+            if (!forWrap)
+            {
+                return wrapEngine.Unwrap(input, inOff, length);
+            }
+            else
+            {
+                return wrapEngine.Wrap(input, inOff, length);
+            }
+        }
+
 
     }
 }

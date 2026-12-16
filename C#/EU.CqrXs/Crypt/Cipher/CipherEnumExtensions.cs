@@ -39,7 +39,7 @@ namespace EU.CqrXs.Crypt.Cipher
         /// <summary>
         /// GetCipherChar extensions method for Enum <see cref="CipherEnum"/>
         /// gets a character for each Cipher Algorithm, that is used here
-        /// "$02456789AaBbCcDdEefFGgHhIiJjLlMNnPRrSsTtUVvWwXxZz"
+        /// "$02456789AaBbCcDdEefFGgHhIiJjLlMNnPRrSsTtUVvWwXxXxZz"
         /// </summary>
         /// <param name="cipher">this <see cref="CipherEnum"/> extension</param>
         /// <returns>a <see cref="char"/>, that is a short name for the encryption</returns>
@@ -118,11 +118,12 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.DstuWrap:      return 'O';
                 case CipherEnum.RC2Wrap:       return 'o';
 
+                case CipherEnum.Rfc3211Wrap: return 'x';
+                case CipherEnum.Rfc5649Wrap: return 'X';
                 case CipherEnum.AsconAead128:  return 'Y';
                 // case CipherEnum.Ff3_1Fpe:    return 'y';
-                case CipherEnum.Rfc3211Wrap:    return 'x';
-                case CipherEnum.Rfc5649Wrap:    return 'X';
-                
+
+
                 case CipherEnum.Rsa: return '%';
                 // case CipherEnum.DH: return '-';
 
@@ -171,7 +172,7 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Ascon:
                 case CipherEnum.AsconAead128:
                 case CipherEnum.ChachaPoly:
-                case CipherEnum.Ff3_1Fpe:
+                // case CipherEnum.Ff3_1Fpe:
                     return true;
             }
             return false;
@@ -188,7 +189,9 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Des3Wrap:
                 case CipherEnum.DstuWrap:
                 case CipherEnum.RC2Wrap:
+                case CipherEnum.Rfc3211Wrap:
                 case CipherEnum.Rfc3394Wrap:
+                case CipherEnum.Rfc5649Wrap:
                 case CipherEnum.SeedWrap:
                     return true;
             }

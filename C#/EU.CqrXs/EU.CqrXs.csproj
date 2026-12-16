@@ -52,15 +52,6 @@
     <Compile Include="Crypt\Cipher\Symmetric\BlockCipherBC.cs" />
     <Compile Include="Crypt\Cipher\Symmetric\CryptBounceCastle.cs" />
     <Compile Include="Crypt\Cipher\Symmetric\StreamCipherBC.cs" />
-    <Compile Include="Crypt\Cipher\Wrap\AesWrapPad.cs" />
-    <Compile Include="Crypt\Cipher\Wrap\AriaWrapPad.cs" />
-    <Compile Include="Crypt\Cipher\Wrap\CamelliaWrap.cs" />
-    <Compile Include="Crypt\Cipher\Wrap\DstuWrap.cs" />
-    <Compile Include="Crypt\Cipher\Wrap\RC2Wrap.cs" />
-    <Compile Include="Crypt\Cipher\Wrap\Rfc3394Wrap.cs" />
-    <Compile Include="Crypt\Cipher\Wrap\Des3Wrap.cs" />
-    <Compile Include="Crypt\Cipher\Wrap\Rfc3394WrapAround.cs" />
-    <Compile Include="Crypt\Cipher\Wrap\SeedWrap.cs" />
     <Compile Include="Crypt\Cipher\Wrap\WrapCipher.cs" />
     <Compile Include="Zip\ZipTypeExtensions.cs" />
     <EmbeddedResource Remove="Cipher\**" />

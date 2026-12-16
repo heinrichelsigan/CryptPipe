@@ -395,18 +395,25 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.AesCcm:
                 case CipherEnum.AesGcm:
                 case CipherEnum.Ascon:
+                case CipherEnum.AsconAead128:
                 case CipherEnum.ChachaPoly:
-                // case CipherEnum.Ff3_1Fpe: 
+                    // case CipherEnum.Ff3_1Fpe: 
                     cpParams = new CryptParams(cipherAlgo, secretKey, hash);
                     encryptBytes = AeadCipher.Encrypt(cipherAlgo, cpParams.CipherParameters, inBytes);
                     break;
 
                 case CipherEnum.AesWrapPad:
+                case CipherEnum.AriaWrapPad:
+                case CipherEnum.CamelliaWrap:
                 case CipherEnum.Des3Wrap:
-                case CipherEnum.SeedWrap:
+                case CipherEnum.DstuWrap:
+                case CipherEnum.RC2Wrap:
+                case CipherEnum.Rfc3211Wrap:
                 case CipherEnum.Rfc3394Wrap:
+                case CipherEnum.Rfc5649Wrap:
+                case CipherEnum.SeedWrap:
                     cpParams = new CryptParams(cipherAlgo, secretKey, hash);
-                    encryptBytes = WrapCipher.Encrypt(cipherAlgo, cpParams.CipherParameters, inBytes);
+                    encryptBytes = (new WrapCipher()).Encrypt(cipherAlgo, cpParams.CipherParameters, inBytes);
                     break;
 
 
@@ -468,12 +475,12 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.ZenMatrix2:
                     decryptBytes = (new ZenMatrix2(secretKey, hash, false)).Decrypt(cipherBytes);
                     break;
-                
-                case CipherEnum.ChaCha:                                  
+
+                case CipherEnum.ChaCha:
                 case CipherEnum.ChaCha7539:
                 case CipherEnum.Salsa20:
                 case CipherEnum.XChaCha20:
-                case CipherEnum.XSalsa20:               
+                case CipherEnum.XSalsa20:
                 case CipherEnum.HC128:
                 case CipherEnum.HC256:
                 case CipherEnum.Isaac:
@@ -487,17 +494,25 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.AesCcm:
                 case CipherEnum.AesGcm:
                 case CipherEnum.Ascon:
+                case CipherEnum.AsconAead128:
                 case CipherEnum.ChachaPoly:
+                // case CipherEnum.Ff3_1Fpe: 
                     cpParams = new CryptParams(cipherAlgo, secretKey, hash);
                     decryptBytes = AeadCipher.Decrypt(cipherAlgo, cpParams.CipherParameters, cipherBytes);
                     break;
 
                 case CipherEnum.AesWrapPad:
+                case CipherEnum.AriaWrapPad:
+                case CipherEnum.CamelliaWrap:
                 case CipherEnum.Des3Wrap:
-                case CipherEnum.SeedWrap:
+                case CipherEnum.DstuWrap:
+                case CipherEnum.RC2Wrap:
+                case CipherEnum.Rfc3211Wrap:
                 case CipherEnum.Rfc3394Wrap:
+                case CipherEnum.Rfc5649Wrap:
+                case CipherEnum.SeedWrap:
                     cpParams = new CryptParams(cipherAlgo, secretKey, hash);
-                    decryptBytes = WrapCipher.Decrypt(cipherAlgo, cpParams.CipherParameters, cipherBytes);
+                    decryptBytes = (new WrapCipher()).Decrypt(cipherAlgo, cpParams.CipherParameters, cipherBytes);
                     break;
 
                 default:
