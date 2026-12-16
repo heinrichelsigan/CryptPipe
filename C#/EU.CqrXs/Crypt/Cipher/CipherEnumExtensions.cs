@@ -119,7 +119,9 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.RC2Wrap:       return 'o';
 
                 case CipherEnum.AsconAead128:  return 'Y';
-                case CipherEnum.Ff3_1Fpe:      return 'y';
+                // case CipherEnum.Ff3_1Fpe:    return 'y';
+                case CipherEnum.Rfc3211Wrap:    return 'x';
+                case CipherEnum.Rfc5649Wrap:    return 'X';
                 
                 case CipherEnum.Rsa: return '%';
                 // case CipherEnum.DH: return '-';
