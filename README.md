@@ -1,10 +1,19 @@
-# 8-staged symmetric block cipher pipeline 
+# 8-staged symmetric crypt cipher pipeline 
 
-An eight staged symmetric block cipher crypto pipeline to improve advanced encryption standard based on meta DES, 3DES with P-Box S-Box.
+An eight staged symmetric cipher crypto pipeline to improve advanced encryption standard based on meta DES, 3DES with P-Box S-Box.
 
-The following image shows you an example of a symmetric cipher **8 staged encryption pipe** and the corresponding **decryption** _inverse_ **pipe**.
+The following image shows you an example of a symmetric cipher **8 staged symmetric cipher encryption pipe** and the corresponding **_inverse_ decryption pipe**.
 
-## Cloned from https://github.com/heinrichelsigan/PermAgainCrypt
+<img src="https://raw.githubusercontent.com/heinrichelsigan/CryptPipe/refs/heads/main/docu/Crypt_Cipher_Pipeline.png" />
+
+## Full documentation [docu/README.md](https://github.com/heinrichelsigan/CryptPipe/blob/main/docu/README.md)
+
+### Online [latex created PDF help](https://github.com/heinrichelsigan/CryptPipe/blob/main/docu/CryptPipe_or_making_symmetric_BlockCipher_meta_permutating_again.pdf)
+
+
+### Cloned from https://github.com/heinrichelsigan/PermAgainCrypt
+
+
 
 ## New approach
 
@@ -14,8 +23,6 @@ Allow empty hashes.
 
 Try to ensure compatibility with pure C libtom (linux, windows):
 [libtom.net](https://www.libtom.net/), git [libtom/libtomcrypt](https://github.com/libtom/libtomcrypt) 
-
-<img src="https://raw.githubusercontent.com/heinrichelsigan/CryptPipe/refs/heads/main/docu/Crypt_Cipher_Pipeline.png" />
 
 Before entering the encryption pipe, the file can be zipped to avoid huge amount of symmetric cipher blocks 
 and after exiting the encryption pipe the file can be ascii encoded with base64 mime, uuencode, xxencode or hex16, because symmetric chiphered binary files might lose their block padding.
@@ -37,8 +44,6 @@ including the follwing symmetric cipher algorithms:
 - [AeadCiphers](https://en.wikipedia.org/wiki/Authenticated_encryption) experimental like ChaCha20PolyCipher, CcmBlockCipher, GcmBlockCipher, ...
 - [Wrap Ciphers](https://cryptologie.net/posts/key-wrapping-and-nonce-misuse-resistance/) like [Rfc3394Wrap](https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs/Crypt/Cipher/Wrap/Rfc3394Wrap.cs) with any SymmetricCipher e.g. SkipJack, Aes also AesWrapPad, Des3Wrap, SeedWrap 
 - and my own simplest below average symmetric block cipher alogrithms: ZenMatrix, ZenMatrix2	
-
-### Online [latex help](https://cqrxs.eu/help/Making_symmetric_BlockCipher_meta_permutating_again.pdf)
 
 <img width="640" height="373" alt="2026-06-12_SymmCipherPipe" src="https://github.com/user-attachments/assets/282ca585-efa1-48da-801f-7db1995b9dc4" />
 
