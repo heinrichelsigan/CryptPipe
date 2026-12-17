@@ -1,5 +1,5 @@
 ![Crypt Cipher
-Pipeline](./Crypt_Cipher_Pipeline.png){#CryptCipherPipeline width="80%"}
+Pipeline](./Crypt_Cipher_Pipeline.png)
 
 An eight staged symmetric cipher crypto pipeline to improve advanced
 encryption standard based on meta DES, 3DES with P-Box S-Box.
@@ -168,10 +168,7 @@ There are currently 3 different Forms to use and test CryptPipe:
 
 ## Documentation for all forms
 
-![[]{#fig:SymmetricCipherWebForm
-label="fig:SymmetricCipherWebForm"}Symmetric Cipher
-WebForm](./Symmetric_Cipher_WebForm.jpg){#fig:SymmetricCipherWebForm
-width="80%"}
+![Symmetric Cipher WebForm](./Symmetric_Cipher_WebForm.jpg)
 
 1.  *ImageButton* **Key**: When clicking key your entered key will be
     stored temporary in session.
@@ -253,26 +250,19 @@ width="80%"}
 
 ### WinForm additional info
 
-- latest [x86 windows
-  binary](https://cqrxs.eu/download/PermAgainCrypt_WinForm_NetCore10_x86.7z)
-  *zipped*
+- latest [x86 windows binary](https://cqrxs.eu/download/PermAgainCrypt_WinForm_NetCore10_x86.7z) *zipped*
 
-- latest [x64 windows
-  binary](https://cqrxs.eu/download/PermAgainCrypt_WinForm_NetCore10_x64.7z)
-  *zipped*
+- latest [x64 windows binary](https://cqrxs.eu/download/PermAgainCrypt_WinForm_NetCore10_x64.7z) *zipped*
 
 You can also go directly to
 [github.com/heinrichelsigan/CryptPipe/releases](https://github.com/heinrichelsigan/CryptPipe/releases)
 to download newest Gui Form x86 and x64. ...
 
-![WinForm C#](./2026-04-23_WinForm_CSharp.png){#fig:WinForm_CSharp
-width="75%"}
-
+![WinForm C#](./2026-04-23_WinForm_CSharp.png)
 ### Java jar is JFrame based
 
 ![JFrame java
-linux](./2026-12-15_JFrame_java_linux.png){#fig:JFrameJavaLinux
-width="60%"}
+linux](./2026-12-15_JFrame_java_linux.png)
 
 - [javax.swing.JFrame](https://docs.oracle.com/javase/8/docs/api/javax/swing/JFrame.html)
 
@@ -281,8 +271,7 @@ width="60%"}
 ## Simple mode - SecureCipherPipe
 
 ![Simple
-SecureCipherPipe](./Simple_SecureCipherPipe.png){#fig:Simple_SecureCipherPipe
-width="1\\linewidth3"}
+SecureCipherPipe](./Simple_SecureCipherPipe.png)
 
 In the simple mode SecureCipherPipe is used as CipherPipe. Each stage of
 the pipe will not be encrypted with the same secure key; furthermore,
@@ -296,8 +285,7 @@ or\
 [cqrxs.eu/net/Crypt/AesImprove.aspx](https://cqrxs.eu/net/Crypt/AesImprove.aspx)
 
 ![WebForm AesPipeline
-Simple](./2026-04-23_WebForm_AesPipeline_Simple.png){#fig:WebForm_AesPipeline_Simple
-width="60%"}
+Simple](./2026-04-23_WebForm_AesPipeline_Simple.png)
 
 ## En-/Decryption between C# Java in Simple mode
 
@@ -306,8 +294,7 @@ Here you see a text encrypted in simple mode in java and decrypted in
 C#.
 
 ![En-/Decryption in simple mode between C# and
-Java](./2026-02-25_SimpleModes_CsJava.png){#fig:Java2Csharp_SimpleMode
-width="100%"}
+Java](./2026-02-25_SimpleModes_CsJava.png)
 
 ...
 
@@ -320,7 +307,7 @@ Download the lastest Windows Console from
 
 ### Usage: EU.CqrXs.Console.exe
 
-::: small
+```
     Usage:  EU.CqrXs.Console.exe
         -i  | --inFile= | --inText={string|EnviromentVariable} | --inStd
         -k  | --key=passKey encrypt
@@ -345,16 +332,13 @@ Download the lastest Windows Console from
         -S  | -simpleMode
         -V  | --verbose
         -?  | --gethelp
-:::
+```
 
-![[]{#fig:EU.CqrXs.Console.exe label="fig:EU.CqrXs.Console.exe"}Windows
-EU.CqrXs.Console.exe](./20260217_ConsoleText.png){#fig:EU.CqrXs.Console.exe
-width="100%"}
+![[Windows EU.CqrXs.Console.exe](./20260217_ConsoleText.png)
 
 ### Examples: EU.CqrXs.Console.exe
 
-::: small
-
+```
     EU.CqrXs.Console.exe -i=.\README.MD -e=base16 -o=.\READMD.base16
     EU.CqrXs.Console.exe -D  -i=.\READMD.base16 -e=base16 -o=.\READ_MD.txt
 
@@ -379,7 +363,7 @@ width="100%"}
         -e=xx -o=.\README.MD.BCrypt.zip.xx
     EU.CqrXs.Console.exe -D -i=.\README.MD.BCrypt.zip.xx -S -e=xx -k=Iuno 
         -H=BCrypt -z=zip -o=.\README_SYM_BCRYPT_UNZIP.txt
-:::
+```
 
 # Compiling the code
 
@@ -413,7 +397,7 @@ this probably works easy on almost every system (apple not tested).
 Change into java directory of repository and then run in ternminal /
 shell:
 
-::: small
+```
     echo "java create jar on windows"
     jar --create --file CryptPipe.jar --main-class eu.cqrxs.gui.CqrJdFrame --manifest=META-INF\MANIFEST.MF  @classes_win.list
 
@@ -425,14 +409,14 @@ shell:
 
     echo "java launch jar in full debug output to cpnsole window"
     java -jar CryptPipe.jar --debug
-:::
+```
 
 ### Java on Windows: Compile, build, launch
 
 Change following lines in winmake.bat depdendent on your JDK
 installation and bouncy-castle version:
 
-::: small
+```
     echo Setting Path to javac compiler and java exe
     goto %yourjdk%
 
@@ -469,38 +453,36 @@ installation and bouncy-castle version:
     set EXTJAR=bcprov-jdk18on-1.86.jar;bcpkix-jdk18on-1.86.jar;commons-compress-1.28.0.jar;commons-io-2.22.0.jar
     set MYCLASSPATH=%CLASSPATH%;.\;.\%EXTJAR%;.\eu\cqrxs\;.\eu\cqrxs\gui\;.\eu\cqrxs\net\;eu\cqrxs\net\addr\;.\eu\cqrxs\util\;.\eu\cqrxs\crypt\;.\eu\cqrxs\crypt\encoding\;.\eu\cqrxs\crypt\cipher\;.\eu\cqrxs\crypt\cipher\aead\;.\eu\cqrxs\crypt\cipher\symmetric\;.\eu\cqrxs\crypt\cipher\asymmetric\;.\eu\cqrxs\crypt\cipher\wrap\;.\eu\cqrxs\crypt\hash\;  
     SET CLASSPATH=%CLASSPATH%;%MYCLASSPATH%
-:::
+```
 
 run: winmake.bat, which calls finally
 
-::: small
-    java.exe -classpath %MYCLASSPATH% eu\cqrxs\gui\CqrJdFrame.java
-:::
+`java.exe -classpath %MYCLASSPATH% eu\cqrxs\gui\CqrJdFrame.java`
 
 ### Java on Linux (similiar on any other Unix or unix based MacOs on Apple)
 
 Change Makefile dependent on your JDK installation and bouncy-castle
 version, then run make
 
-::: small
+```
     make clean; make all; make launch
-:::
+```
 
 Optional change these lines in jmake.sh depdendent on your JDK
 installation and bouncy-castle version: remember: classpath seperator
 under unix is : and NOT semicolon ;
 
-::: small
+```
     BCJAR=bcprov-lts8on-2.73.10.jar
     MYCLASSPATH="$CLASSPATH:./:./$BCJAR:./eu/cqrxs/:./eu/cqrxs/gui/:./eu/cqrxs/fw/net/:./eu/cqrxs/fw/util/:./eu/cqrxs/fw/crypt/:./eu/cqrxs/fw/crypt/encoding/:./eu/cqrxs/fw/crypt/cipher/:./eu/cqrxs/fw/crypt/hash/:"
-:::
+```
 
 run: sh jmake.sh, which calls finally:
 
-::: small
+```
     JAVAFLAGS=--enable-native-access=ALL-UNNAMED
     java $(JAVAFLAGS) -cp $(MYCLASSPATH) eu/cqrxs/gui/CqrJdFrame.java
-:::
+```
 
 ### java JetBrains IntelliJ IDEA
 
@@ -519,7 +501,6 @@ Studio](https://developer.android.com/studio) and build the
 
 ## C#
 
-\
 Open Solution file
 [EU.CqrXs.sln](https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs.sln)
 with [Microsoft Visual
@@ -533,7 +514,7 @@ Then compile the code.
 
 ## C# Code Example
 
-::: small
+```
     string s = "This is another text to test CipherPipe en-/decryption.";
     string hash = KeyHash.Hex.Hash(key), key = "myKey", 
             hashIv = KeyHash.Hex.Hash(key);
@@ -564,12 +545,11 @@ Then compile the code.
     // 6. calling CipherPipe decypt bytes
     byte[] outBytes = cPipe.DecodeDecrpytBytes(cbytes, key, hashIv, 
         EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB);
-                                
-:::
+```
 
 ## Java Example
 
-::: small
+```
     boolean reverseDirection = false; // vars we need later for cipher pipe
     ZipType zipType = ZipType.None;
     EncodeEnum encodingType = EncodeEnum.None;
@@ -614,11 +594,11 @@ Then compile the code.
             exi.printStackTrace();
         }
     }
-:::
+```
 
 ### C# Code Rfc3394Wrap
 
-::: small
+```
     using EU.CqrXs.Util;
     using Org.BouncyCastle.Crypto;
     using Org.BouncyCastle.Crypto.Engines;
@@ -677,11 +657,11 @@ Then compile the code.
                 EnDeCodeHelper.GetBytesTrimNulls(unwrp);
         }
     }
-:::
+```
 
 ### Java Code Rfc3394Wrap
 
-::: small
+```
     package eu.cqrxs.crypt.cipher.wrap;
 
     import eu.cqrxs.crypt.cipher.CryptHelper;
@@ -741,7 +721,7 @@ Then compile the code.
             return EnDeCodeHelper.getBytesTrimNulls(unwrapped);
         }
     }
-:::
+```
 
 # Theory
 
@@ -789,12 +769,9 @@ also always as Matrix from R256 $\longmapsto$ R256\
 or hexadecimal from Rx100 $\longmapsto$ Rx100.\
 you can see mappings from UTF-8 $\longrightarrow$
 [UTF-8](https://en.wikipedia.org/wiki/UTF-8#:~:text=UTF%2D8%20is%20a%20character,than%20any%20alternative%20text%20encoding.)\
-:::
 
-![[]{#fig:SymmetricBlockCipherStructure
-label="fig:SymmetricBlockCipherStructure"}Symmetric BlockCipher
-Structure](./SymmetricBlockCipher_Structure0.png){#fig:SymmetricBlockCipherStructure
-width="100%"}
+
+![Symmetric BlockCipher Structure](./SymmetricBlockCipher_Structure0.png)
 
 ## Symmetric block Cipher
 
@@ -843,10 +820,7 @@ Since symmetric block cipher ciphers each block in the same encrypting
 way parallel processing can be implemented quiet easy with average
 performance bust on huge multiprocessor machines.
 
-![[]{#fig:SymmetricBlockCipherParallelism
-label="fig:SymmetricBlockCipherParallelism"}Symmetric BlockCipher
-Parallelism](./SymmetricBlockCipher_Structure1.png){#fig:SymmetricBlockCipherParallelism
-width="100%"}
+![Symmetric BlockCipher Parallelism](./SymmetricBlockCipher_Structure1.png)
 
 ### Disadvantages
 
@@ -873,9 +847,9 @@ inside block and value offset.
 <https://area23.at/net/Crypt/ZenMatrixVisualize.aspx>\
 
 ![[]{#fig:ZenMatrixVisualize label="fig:ZenMatrixVisualize"}ZenMatrix
-Visualize](./2026-01-25_ZenMatrixVisualize.png){#fig:ZenMatrixVisualize
-width="70%"}
+Visualize](./2026-01-25_ZenMatrixVisualize.png)
 
+```
    x    x0   x1   x2   x3   x4   x5   x6   x7   x8   x9   xA   xB   xC   xD   xE   xF  
   ---- ---- ---- ---- ---- ---- ---- ---- ---- ---- ---- ---- ---- ---- ---- ---- ---- --
    x0   1    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0   
@@ -894,10 +868,12 @@ width="70%"}
    xD   0    0    0    0    0    0    0    0    0    0    0    0    0    1    0    0   
    xE   0    0    0    0    0    0    0    0    0    0    0    0    0    0    1    0   
    xF   0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    1   
+```
 
 When entering he@cqrxs.eu with hash empty and not fully symmetric
 checked, the matrix will look like this:\
 
+```
    x    x0   x1   x2   x3   x4   x5   x6   x7   x8   x9   xA   xB   xC   xD   xE   xF   Mx
   ---- ---- ---- ---- ---- ---- ---- ---- ---- ---- ---- ---- ---- ---- ---- ---- ---- ----
    x0   0    0    0    0    0    0    0    0    1    0    0    0    0    0    0    0    8
@@ -916,9 +892,9 @@ checked, the matrix will look like this:\
    xD   0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    1    f
    xE   0    0    0    0    0    0    0    0    0    0    1    0    0    0    0    0    a
    xF   1    0    0    0    0    0    0    0    0    0    0    0    1    0    0    0    c
+```
 
-![[]{#fig:ZenMatrix_WinForm label="fig:ZenMatrix_WinForm"}ZenMatrix
-WinForm](./2026-11-01_ZenMatrix.png){#fig:ZenMatrix_WinForm width="80%"}
+![ZenMatrix WinForm](./2026-11-01_ZenMatrix.png)
 
 ## StreamCiphers
 
@@ -1000,9 +976,7 @@ Most older implementation of blockciphe algorithms broke, when you fill
 a \> 2x BLOCKSIZE (byte)0 inside a text or some other file. You can
 generate such a NULL block with linux dd:
 
-::: small
-    sudo nice -n -17 dd if=/dev/zero of=/mnt/h/zeros.txt bs=4k  count=64
-:::
+`sudo nice -n -17 dd if=/dev/zero of=/mnt/h/zeros.txt bs=4k  count=64`
 
 That is why we have added a gzip, bzip2, zip before to compress illegal
 character blocks inside the file to encrypt.
