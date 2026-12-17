@@ -36,16 +36,16 @@
     \label{CryptCipherPipeline}
 \end{figure}
 
-An eight staged symmetric block cipher crypto pipeline to improve advanced encryption standard based on meta DES, 3DES with P-Box S-Box.
+An eight staged symmetric cipher crypto pipeline to improve advanced encryption standard based on meta DES, 3DES with P-Box S-Box.
 
 \tableofcontents
 
 \pagebreak
 
-\section{8-staged symmetric cipher pipeline}
+\section{8-staged crypt cipher pipeline}
 
 
-Before entering the encryption pipe, the file can be zipped to avoid huge amount of symmetric cipher blocks and after exiting the encryption pipe the file can be ascii encoded with base64 mime, uuencode, xxencode or hex16, because symmetric chiphered binary files might lose their block padding.
+Before entering the encryption pipe, the file can be zipped to avoid huge amount of symmetric cipher blocks, a lot of character wise stream cipher operations, aead- and wrap ciphers and after exiting the encryption pipe the file can be ascii encoded with base64 mime, uuencode, xxencode or ascii85, because symmetric chiphered binary files might lose their block padding.
 
 
 
@@ -71,24 +71,25 @@ The implementation is based on my blog article: \href{https://area23-at.blogspot
     \item \href{https://en.wikipedia.org/wiki/Stream_cipher}{Stream Ciphers} 
     like 
     \begin{itemize}
-        \item ChaCha20
-        \item Salsa20
-        \item RC4
-        \item ISAAC
+        \item ChaCha20, ChaCha7539, XChaCha20
+        \item \href{https://en.wikipedia.org/wiki/Salsa20#ChaCha_variant}{Salsa20}, XSalsa20
         \item HC128, HC256
+        \item ISAAC
+        \item RC4
+        \item Vmpc, VmpcKsa3
     \end{itemize}
     \item \href{https://en.wikipedia.org/wiki/Authenticated_encryption}{AEAD Ciphers}
     \begin{itemize}
         \item AesCcm
-        \item AesGc
-        \item Ascon
+        \item \href{https://en.wikipedia.org/wiki/Galois/Counter_Mode}{AesGcm}
+        \item Ascon, \href{https://ascon.isec.tugraz.at/specification.htm}{AsconAEAD128}
         \item \href{https://en.wikipedia.org/wiki/ChaCha20-Poly1305}{ChaCha20-Poly1305} 
     \end{itemize}
     \item \href{https://cryptologie.net/posts/key-wrapping-and-nonce-misuse-resistance/}{Wrap Ciphers} 
     \begin{itemize}
         \item AesWrapPad
         \item Des3Wrap
-        \item \href{https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs/Crypt/Cipher/Wrap/Rfc3394Wrap.cs}{Rfc3394Wrap} with SkipJack,
+        \item \href{https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs/Crypt/Cipher/Wrap/Rfc3394Wrap.cs}{Rfc3394Wrap} with SkipJack (you can try every other sym. block cifre)        
         \item SeedWrap
     \end{itemize}
 \end{enumerate}    
@@ -129,22 +130,34 @@ but most users prefer download from a separate download site \url{https://cqrxs.
 \url{https://github.com/heinrichelsigan/CryptPipe/}
 
 \subsection{Download}
-Go to \url{https://cqrxs.eu/} or \url{https://io.cqrxs.eu/} and choose latest version.
-You can directly go to the download area \url{https://cqrxs.eu/download/} or \url{https://io.cqrxs.eu/download/}.
-Attention, version before March 2025 have a 3-fish over Aes-Engine encryption bug, because 3-fish
-uses AES default block size and key length and Bouncy Castle Aes-Engine parameters. It works, but
-settings AES default engine for 3-fish, isn’t so serious and please download version after March 30.
+Go to \url{https://cqrxs.eu/} and choose latest version. \newline
+\newline
+You can directly go to the download area \newline \url{https://cqrxs.eu/download/} or \newline \url{https://github.com/heinrichelsigan/CryptPipe/releases/}.
+
 
 \pagebreak
 
 \section{Different Forms}
 
-\subsection{Documentation online en-/decrypt form}
+There are currently 3 different Forms to use and test CryptPipe:
+\begin{enumerate}
+    \item \textbf{[\textit{WebForm}]} 
+    \begin{itemize}
+        \item \href{https://cqrxs.eu/net/Crypt/}{cqrxs.eu/net/Crypt}
+        \item \href{https://area23.at/net/Crypt/}{area23.at/net/Crypt}
+    \end{itemize}
+    \item \textbf{[\textit{WinForm}]}  \newline 
+    x86/x64 win >= v7.0 standonle static linked binary exe \newline
+    \href{https://cqrxs.eu/download/}{cqrxs.eu/download}  \newline
+    \textit{Windows version number must be at least 7.0} \newline
+    Vista, XP, Win98, Win95 or Win 3.11 are not anymore supported
+    \item \textbf{[\textit{JFrame}]}  \newline 
+    java JFrame published as jar for Windows, Linux, Mac \newline 
+    \texttt{java -jar CryptPipe.jar}
+\end{enumerate}
 
-\begin{itemize}
-    \item \href{https://cqrxs.eu/net/Crypt/}{cqrxs.eu/net/Crypt}
-    \item \href{https://area23.at/net/Crypt/}{area23.at/net/Crypt}
-\end{itemize}
+\subsection{Documentation for all forms}
+
 
 \begin{figure}
 \includegraphics[width=0.8\textwidth]{Symmetric_Cipher_WebForm.jpg}
@@ -174,10 +187,12 @@ selected symmetric cipher algorithm to CipherPipe.
     \item \textit{DropDown} \textbf{EncodingTypes}: Choose the final binary to ascii encoder, default is Base64.
 Beware of using uuencode in Web, because <> will be interpreted as possible html
 injection.
-    \item \textit{Selector} \textbf{Choose File} to upload a plain or an encrypted file to be processed
+    \item \textit{Selector} \textbf{Choose file} to upload \textbf{[\textit{WebForm}]} \newline
+    or in case of \textbf{[\textit{WinForm}]} or \textbf{[\textit{JFrame}]} \newline
+    \textit{DragNDrop}  \textbf{Drop file} here via DragNDrop.
     \item \textit{Label} \textbf{Filename} displays uploaded filename or "No file choosen."
     \item \textit{Button} \textbf{Encrypt file} encrypts a plain file with cipherpipe to an encrypted file
-    \item \textit{Chechbox} \textbf{encode file} if checked, performs bin2ascii encoding at the end stage of pipeline, if not checked binary data after last stage of cipherpipeline will be written.
+    \item \textit{Chechbox} \textbf{encode file} \textbf{[\textit{WebForm}] only} \newline if checked, performs bin2ascii encoding at the end stage of pipeline, if not checked binary data after last stage of cipherpipeline will be written.
     \item \textit{Button} \textbf{Decrypt file} decrypts an encrypted uploaded file. You must care, that the settings match to the file, when it was encrypted
     \item \textit{TextArea} \textbf{Source}: paste or enter Text here.
     \item \textit{TextArea} \textbf{Destination}: (readonly) After clicking Encrypt or Decrypt processed text will
@@ -189,116 +204,45 @@ appear in the text area.
 TextArea Destination.
 \end{enumerate}
 
-\subsection{Documentation of WinForm}
+\subsubsection{WinForm additional info}
+
+ \begin{itemize}
+        \item latest \href{https://cqrxs.eu/download/PermAgainCrypt_WinForm_NetCore10_x86.7z}{x86 windows binary} \textit{zipped}
+        \item latest \href{https://cqrxs.eu/download/PermAgainCrypt_WinForm_NetCore10_x64.7z}{x64 windows binary} \textit{zipped}
+\end{itemize}
 
 You can also go directly to \href{https://github.com/heinrichelsigan/CryptPipe/releases}{github.com/heinrichelsigan/CryptPipe/releases} to download newest Gui Form x86 and x64.
 \dots 
 \begin{figure}
     \centering
-    \includegraphics[width=0.8\linewidth]{2026-04-23_WinForm_CSharp.png}
+    \includegraphics[width=0.75\linewidth]{2026-04-23_WinForm_CSharp.png}
     \caption{WinForm C\#}
     \label{fig:WinForm_CSharp}
 \end{figure}
 
 \pagebreak 
 
-\begin{figure}
-\includegraphics[width=1\textwidth,natwidth=1010,natheight=761]{2026-01-25_WinForm_CSharp.png}
-\caption{\label{fig:WinForm_Csharp}WinForm C\#}
-\end{figure}
-
-\subsection{Java}
-
-\subsubsection{Java PreRequesites JDK release date > 2018 installed}
-\begin{enumerate}
-    \item openjdk-21 to openjdk-26
-    \item Oracle OpenJDK 26
-    \item IBM Semeru 26 (AdoptOpenJDK OpenJ9)
-    \item Amazon Coretto 26
-    \item BellSoft Liberica JDK 26
-    \item Eclipse Temurin (AdoptOpenJDK HotSpot)
-    \item Alibaba Dragonwell 21.0.10
-    \item GraalVM Community Edition 25.0.2
-    \item JetBrains Runtime 25.0.2
-    \item Microsoft OpenJDK 25.0.2	
-\end{enumerate}
+\subsubsection{Java jar is JFrame based}
 
 \begin{figure}
     \centering
-    \includegraphics[width=0.5\textwidth,natwidth=1024]{javax_swing_JFrame_java.jpg}
-    \caption{\label{fig:javax.swing.JFrame.java}javax.swing.JFrame.java}
+    \includegraphics[width=0.6\linewidth]{2026-12-15_JFrame_java_linux.png}
+    \caption{JFrame java linux}
+    \label{fig:JFrameJavaLinux}
 \end{figure}
 
-\pagebreak
 
-\subsubsection{Java using JAR without recompiling}
-
-this probably works easy on almost every system (apple not tested).
-Change into java directory of repository and then run in ternminal / shell:
-\begin{small}
-\begin{verbatim}
-java -jar eu.cqrxs.gui.jar --main-class eu.cqrxs.gui.CqrJdFrame
-echo "or shorter´java -jar eu.cqrxs.gui.jar"
-java -jar eu.cqrxs.gui.jar 
-\end{verbatim}
-\end{small}
-
-
-\subsubsection{Java on Windows: Compile, build, launch}
-
-Change following lines in winmake.bat depdendent on your JDK installation and bouncy-castle version:
-
-\begin{small}
-\begin{verbatim}
-SET BCJAR=bcprov-lts8on-2.73.10.jar
-SET Path=%Path%;%USERPROFILE%\.jdks\openjdk-25\bin
-SET CLASSPATH=%CLASSPATH%;%USERPROFILE%\.jdks\openjdk-25\lib
-SET MYCLASSPATH=%CLASSPATH%;.\;.\%BCJAR%;.\eu\cqrxs\;.\eu\cqrxs\gui\;.\eu\cqrxs\fw\net\;.\eu\cqrxs\fw\util\;.\eu\cqrxs\fw\crypt\;.\eu\cqrxs\fw\crypt\encoding\;.\eu\cqrxs\fw\crypt\cipher\;.\eu\cqrxs\fw\crypt\hash\;
-\end{verbatim}
-\end{small}
-run: winmake.bat, which calls finally 
-\begin{small}
-\begin{verbatim}
-java.exe -classpath %MYCLASSPATH% eu\cqrxs\gui\CqrJdFrame.java
-\end{verbatim}
-\end{small}
-
-
-\subsubsection{Java on Linux (similiar on any other Unix or unix based MacOs on Apple)}
-
-Change Makefile dependent on your JDK installation and bouncy-castle version, then run make
-\begin{small}
-\begin{verbatim}
-make clean; make all; make launch
-\end{verbatim}
-\end{small}
-
-Optional change these lines in jmake.sh depdendent on your JDK installation and bouncy-castle version: remember: classpath seperator under unix is : and NOT semicolon ;
-\begin{small}
-\begin{verbatim}
-BCJAR=bcprov-lts8on-2.73.10.jar
-MYCLASSPATH="$CLASSPATH:./:./$BCJAR:./eu/cqrxs/:./eu/cqrxs/gui/:./eu/cqrxs/fw/net/:./eu/cqrxs/fw/util/:./eu/cqrxs/fw/crypt/:./eu/cqrxs/fw/crypt/encoding/:./eu/cqrxs/fw/crypt/cipher/:./eu/cqrxs/fw/crypt/hash/:"
-\end{verbatim}
-\end{small}
-run: sh jmake.sh, which calls finally:
-\begin{small}
-\begin{verbatim}
-JAVAFLAGS=--enable-native-access=ALL-UNNAMED
-java $(JAVAFLAGS) -cp $(MYCLASSPATH) eu/cqrxs/gui/CqrJdFrame.java
-\end{verbatim}
-\end{small}
-
-\subsubsection{Java is JFrame based}
 \begin{itemize}
-\item \url{https://docs.oracle.com/javase/8/docs/api/javax/swing/JFrame.html}
-\item \url{https://github.com/openjdk-mirror/jdk7u-jdk/blob/master/src/share/classes/javax/swing/JFrame.java}
+    \item \href{https://docs.oracle.com/javase/8/docs/api/javax/swing/JFrame.html}{javax.swing.JFrame} 
+    \item \href{https://github.com/openjdk-mirror/jdk7u-jdk/blob/master/src/share/classes/javax/swing/JFrame.java}{javax/swing/JFrame} 
 \end{itemize}
 
-\pagebreak
+
+\pagebreak 
 
 \subsection{Simple mode - SecureCipherPipe}
 
-In the simple mode SecureCipherPipe is used as CipherPipe. Each stage of the pipe will not be encrypted with the same secure key; furthermore, each pipe stage will be encrypted with a secure hashed key with a different hash.
+
 
 \begin{figure}
     \centering
@@ -307,8 +251,11 @@ In the simple mode SecureCipherPipe is used as CipherPipe. Each stage of the pip
     \label{fig:Simple_SecureCipherPipe}
 \end{figure}
 
-The WebForm for simple mode is \url{https://area23.at/net/Crypt/AesImprove.aspx} 
-or  \url{https://cqrxs.eu/net/Crypt/AesImprove.aspx}
+
+In the simple mode SecureCipherPipe is used as CipherPipe. Each stage of the pipe will not be encrypted with the same secure key; furthermore, each pipe stage will be encrypted with a secure hashed key with a different hash. \newline \dots
+
+The WebForm for simple mode is \newline \href{https://area23.at/net/Crypt/AesImprove.aspx}{area23.at/net/Crypt/AesImprove.aspx} or \newline
+\href{https://cqrxs.eu/net/Crypt/AesImprove.aspx}{cqrxs.eu/net/Crypt/AesImprove.aspx}  
 
 \begin{figure}
     \centering
@@ -317,7 +264,6 @@ or  \url{https://cqrxs.eu/net/Crypt/AesImprove.aspx}
     \label{fig:WebForm_AesPipeline_Simple}
 \end{figure}
 
-\dots
 
 \pagebreak
 
@@ -376,7 +322,7 @@ Usage:  EU.CqrXs.Console.exe
 
 
 \begin{figure}
-\includegraphics[width=1\textwidt,natwidth=1511,natheight=870]{20260217_ConsoleText.png}
+\includegraphics[width=1\textwidth]{20260217_ConsoleText.png}
 \caption{\label{fig:EU.CqrXs.Console.exe}Windows EU.CqrXs.Console.exe}
 \end{figure}
 
@@ -416,274 +362,141 @@ EU.CqrXs.Console.exe -D -i=.\README.MD.BCrypt.zip.xx -S -e=xx -k=Iuno
 
 \pagebreak 
 
-\section{Theory} 
 
-\subsection{8-staged symmetric block cipher pipeline}
+\section{Compiling the code}
 
-An eight staged symmetric block cipher crypto pipeline to improve advanced encryption standard based on meta DES, 3DES with P-Box S-Box.
+\subsection{java}
 
-
-The following image shows you an example of a symmetric cipher 8 staged encryption pipe and the corresponding decryption inverse pipe.
-
-Before entering the encryption pipe, the file can be zipped to avoid huge amount of symmetric cipher blocks and after exiting the encryption pipe the file can be ascii encoded with base64 mime, uuencode, xxencode or hex16, because symmetric chiphered binary files might lose their block padding.
-
-Implementation is based on my blog article: \href{https://area23-at.blogspot.com/2024/04/making-symetric-chiffer-encryption.html}{Making symmetric cipher meta permutating again}\cite{c1}, including the follwing kind of cipher algorithms:
-
-
+\subsubsection{Java PreRequesites JDK release date > 2018 installed}
 \begin{enumerate}
-    \item Symmetric Block Ciphers    
-    \item \href{https://en.wikipedia.org/wiki/Stream_cipher}{Stream Ciphers}     
-    \item \href{https://en.wikipedia.org/wiki/Authenticated_encryption}{AEAD Ciphers}    
-    \item \href{https://cryptologie.net/posts/key-wrapping-and-nonce-misuse-resistance/}{Wrap Ciphers}     
-\end{enumerate}    
+    \item openjdk-21 to openjdk-26
+    \item Oracle OpenJDK 26
+    \item IBM Semeru 26 (AdoptOpenJDK OpenJ9)
+    \item Amazon Coretto 26
+    \item BellSoft Liberica JDK 26
+    \item Eclipse Temurin (AdoptOpenJDK HotSpot)
+    \item Alibaba Dragonwell 21.0.10
+    \item GraalVM Community Edition 25.0.2
+    \item JetBrains Runtime 25.0.2
+    \item Microsoft OpenJDK 25.0.2	
+\end{enumerate}
 
+\subsubsection{Java using JAR without recompiling}
 
-\subsection{Mathematical theory}
-
-\begin{large}    
-Consider that there are full bijective desterministic inversible functions, \newline
-where the inverse function of  
-\begin{math}
-y_x = F(x,...) 
-\end{math}
-is 
-\begin{math}
-x_y = f(y,..)
-\end{math}
-\newline then inverse function 
-\newline
-to 
-\begin{math}
-y_x = F( G( H( I( J( K( L( M( N(x, ...)))))))))
-\end{math}
-\newline is 
-\begin{math}
-x_y = n( m( l( k( j( i( h( g( f(y,...)))))))))
-\end{math}
-.
-\newline
-
-You can see a mappings from ascii-8  
-$\longmapsto$ 
-ascii-8,
-\newline
-also always as Matrix from R256 
-$\longmapsto$ R256 
-\newline
-or hexadecimal from  Rx100  
-$\longmapsto$ Rx100.
-\newline
-you can see mappings from UTF-8 
-$\longrightarrow$
-\href{https://en.wikipedia.org/wiki/UTF-8#:~:text=UTF%2D8%20is%20a%20character,than%20any%20alternative%20text%20encoding.}{UTF-8}
-\newline
-\end{large}
-
-\pagebreak
-
-
-
-
-\begin{figure}
-\includegraphics[width=1\textwidth]{SymmetricBlockCipher_Structure0.png}
-\caption{\label{fig:SymmetricBlockCipherStructure}Symmetric BlockCipher Structure}
-\end{figure}
-
-\subsection{Symmetric block Cipher}
-\begin{itemize}
-    \item \href{https://en.wikipedia.org/wiki/Advanced_Encryption_Standard}{Aes}, AesLight, AesNet, \href{hhttps://en.wikipedia.org/wiki/Advanced_Encryption_Standard}{Rijndael}    
-    \item \href{https://www.schneier.com/}{Bruce Schneier}'s BlowFish, 2-Fish, 3-Fish, 3-Fish-256    
-    \item \href{https://en.wikipedia.org/wiki/Camellia_(cipher)}{Camellia}, CamelliaLight    
-    \item \href{https://en.wikipedia.org/wiki/CAST-128}{Cast5}, Cast6    
-    \item \href{https://nsa.gov/}{National security agency}'s Des, 3-Des, Triple-Des.Net, \href{https://en.wikipedia.org/wiki/Skipjack_(cipher)}{SkipJack}    
-    \item \href{https://en.wikipedia.org/wiki/Kupyna}{Dstu7624}
-    \item \href{https://en.wikipedia.org/wiki/GOST_(block_cipher)}{Gost28147}, \href{https://en.wikipedia.org/wiki/International_Data_Encryption_Algorithm}{Idea}, \href{https://en.wikipedia.org/wiki/NOEKEON}{Noekeon}
-    \item \href{https://de.wikipedia.org/wiki/RC2_(Blockchiffre)}{RC2}, 
-    \href{https://en.wikipedia.org/wiki/RC5}{RC5}32, RC564, \href{https://en.wikipedia.org/wiki/RC6}{RC6}
-    \item \href{https://en.wikipedia.org/wiki/SEED}{Seed}, \href{https://en.wikipedia.org/wiki/SM4_(cipher)}{SM4}
-    \item \href{https://en.wikipedia.org/wiki/Serpent_(cipher)}{Serpent}, Tnepres
-    \item \href{https://de.wikipedia.org/wiki/Tiny_Encryption_Algorithm}{Tea}, \href{https://en.wikipedia.org/wiki/XTEA}{XTea}    
-    \item and my own simplest below average symmetric block cipher alogrithms: ZenMatrix, ZenMatrix2
-\end{itemize}
-
-What are advantages and disadvantages of Symmetric Block Cipher?
-
-\subsubsection{Advantages}
-Since symmetric block cipher ciphers each block in the same encrypting way
-parallel processing can be implemented quiet easy with average performance bust on huge multiprocessor machines.
-
-\begin{figure}
-\includegraphics[width=1\textwidth,natwidth=1059,natheight=672]{SymmetricBlockCipher_Structure1.png}
-\caption{\label{fig:SymmetricBlockCipherParallelism}Symmetric BlockCipher Parallelism}
-\end{figure}
-
-\subsubsection{Disadvantages}
-
-Since we often know concrete structure of a file header, 
-because of more static tableized structure inside file header and the specific binary format signature (MIT magic cookie)
-
-REPLAY algorithms could be used by trying encode only the 1st symmetric cipher block with some heuristic headers and
-possible keys.
-
-\begin{figure}
-\includegraphics[width=1\textwidth,natwidth=1050.natheight=709]{SymmetricBlockCipher_Header_1st_Block.png}
-\caption{\label{fig:SymmetricBlockCipherHeader1stBlock}Symmetric BlockCipher Header 1st Block}
-\end{figure}
-
-
-\subsubsection{Most blockcipher algorithms break on a lot of 0 byte inside}
-Most blockcipher algorithms break, when you fill a > 2x BLOCKSIZE (byte)0 inside a text or some other file. You can generate such a NULL block with linux dd:
+this probably works easy on almost every system (apple not tested).
+Change into java directory of repository and then run in ternminal / shell:
 \begin{small}
 \begin{verbatim}
-sudo nice -n -17 dd if=/dev/zero of=/mnt/h/zeros.txt bs=4k  count=64
+echo "java create jar on windows"
+jar --create --file CryptPipe.jar --main-class eu.cqrxs.gui.CqrJdFrame --manifest=META-INF\MANIFEST.MF  @classes_win.list
+
+echo "java create jar on linux"
+jar --create --file CryptPipe.jar --main-class eu.cqrxs.gui.CqrJdFrame --manifest=META-INF/MANIFEST.MF @classes.list
+
+echo "java launch jar"
+java -jar CryptPipe.jar
+
+echo "java launch jar in full debug output to cpnsole window"
+java -jar CryptPipe.jar --debug
 \end{verbatim}
 \end{small}
 
-That is why we have added a gzip, bzip2, zip before to compress illegal character blocks inside the file to encrypt.
 
-\subsubsection{ZenMatrix a simplest possible algortihm to basically understand symmetric blockcipher}
+\subsubsection{Java on Windows: Compile, build, launch}
 
-Starting from a no permutating 1-matrix, where projection is same as base,
-ZenMatrix generates a permutating mapping with blocksize 16
-a matrix with only one 1 per row and column (rest is 0)
-to change position inside block and value offset.
+Change following lines in winmake.bat depdendent on your JDK installation and bouncy-castle version:
 
-\url{https://area23.at/net/Crypt/ZenMatrixVisualize.aspx}
+\begin{small}
+\begin{verbatim}
+echo Setting Path to javac compiler and java exe
+goto %yourjdk%
+
+:coretto
+set Path=%Path%;%USERPROFILE%\.jdks\corretto-24.0.2\bin
+set CLASSPATH=%CLASSPATH%;%USERPROFILE%\.jdks\corretto-24.0.2\lib
+goto bouncycastle
+
+:msjdk
+echo "Microsoft JDK added to Path and CLASSPATH"
+set Path=%Path%;%USERPROFILE%\.jdks\ms-25.0.2\bin
+set CLASSPATH=%CLASSPATH%;%USERPROFILE%\.jdks\ms-25.0.2\lib
+goto bouncycastle
+
+:semeru
+echo "IBM Semeru JDK added to Path and CLASSPATH"
+set Path=%Path%;%USERPROFILE%\.jdks\semeru-26\bin
+set CLASSPATH=%CLASSPATH%;%USERPROFILE%\.jdks\semeru-26\lib
+goto bouncycastle
+
+:jetbrains
+echo "JetBrains JBR JDK added to Path and CLASSPATH"
+set Path=%Path%;%USERPROFILE%\.jdks\jbr-25.0.2\bin
+set CLASSPATH=%CLASSPATH%;%USERPROFILE%\.jdks\jbr-25.0.2\lib
+goto bouncycastle
+
+:openjdk
+echo "Orcacle OpenJDK added to Path and CLASSPATH"
+set Path=%Path%;%USERPROFILE%\.jdks\openjdk-26\bin
+set CLASSPATH=%CLASSPATH%;%USERPROFILE%\.jdks\openjdk-26\lib
+
+bouncycastle:
+echo Setting bouncy-castle jar and MYCLASSPATH
+set EXTJAR=bcprov-jdk18on-1.86.jar;bcpkix-jdk18on-1.86.jar;commons-compress-1.28.0.jar;commons-io-2.22.0.jar
+set MYCLASSPATH=%CLASSPATH%;.\;.\%EXTJAR%;.\eu\cqrxs\;.\eu\cqrxs\gui\;.\eu\cqrxs\net\;eu\cqrxs\net\addr\;.\eu\cqrxs\util\;.\eu\cqrxs\crypt\;.\eu\cqrxs\crypt\encoding\;.\eu\cqrxs\crypt\cipher\;.\eu\cqrxs\crypt\cipher\aead\;.\eu\cqrxs\crypt\cipher\symmetric\;.\eu\cqrxs\crypt\cipher\asymmetric\;.\eu\cqrxs\crypt\cipher\wrap\;.\eu\cqrxs\crypt\hash\;  
+SET CLASSPATH=%CLASSPATH%;%MYCLASSPATH%
+\end{verbatim}
+\end{small}
+run: winmake.bat, which calls finally 
+\begin{small}
+\begin{verbatim}
+java.exe -classpath %MYCLASSPATH% eu\cqrxs\gui\CqrJdFrame.java
+\end{verbatim}
+\end{small}
+
+
+\subsubsection{Java on Linux (similiar on any other Unix or unix based MacOs on Apple)}
+
+Change Makefile dependent on your JDK installation and bouncy-castle version, then run make
+\begin{small}
+\begin{verbatim}
+make clean; make all; make launch
+\end{verbatim}
+\end{small}
+
+Optional change these lines in jmake.sh depdendent on your JDK installation and bouncy-castle version: remember: classpath seperator under unix is : and NOT semicolon ;
+\begin{small}
+\begin{verbatim}
+BCJAR=bcprov-lts8on-2.73.10.jar
+MYCLASSPATH="$CLASSPATH:./:./$BCJAR:./eu/cqrxs/:./eu/cqrxs/gui/:./eu/cqrxs/fw/net/:./eu/cqrxs/fw/util/:./eu/cqrxs/fw/crypt/:./eu/cqrxs/fw/crypt/encoding/:./eu/cqrxs/fw/crypt/cipher/:./eu/cqrxs/fw/crypt/hash/:"
+\end{verbatim}
+\end{small}
+run: sh jmake.sh, which calls finally:
+\begin{small}
+\begin{verbatim}
+JAVAFLAGS=--enable-native-access=ALL-UNNAMED
+java $(JAVAFLAGS) -cp $(MYCLASSPATH) eu/cqrxs/gui/CqrJdFrame.java
+\end{verbatim}
+\end{small}
+
+\subsubsection{java JetBrains IntelliJ IDEA}
+
+Open the InelliJ IDEA file \href{https://github.com/heinrichelsigan/CryptPipe/blob/main/java/CryptPipe.iml}{java/CryptPipe.iml} with \href{https://www.jetbrains.com/idea/}{JetBrains IntelliJ IDEA} and compile the code.
+
+
+\subsubsection{java android}
+
+Open the \href{https://github.com/heinrichelsigan/CryptPipe/tree/main/android/CipherPipe}{android/CipherPipe} folder with \href{https://developer.android.com/studio}{Google Android Studio} and build the \href{https://github.com/heinrichelsigan/CryptPipe/blob/main/android/app-debug.apk}{apk}.
+
+\subsection{C\#}
+
 \newline
-\begin{figure}
-\includegraphics[width=0.7\textwidth,natwidth=1288,natheight=974]{2026-01-25_ZenMatrixVisualize.png}
-\caption{\label{fig:ZenMatrixVisualize}ZenMatrix Visualize}
-\end{figure}
+Open Solution file \href{https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs.sln}{EU.CqrXs.sln} with \href{https://visualstudio.microsoft.com/downloads/}{Microsoft Visual Studio} (you can use the community edition) or \href{https://www.jetbrains.com/rider/}{JetBrains Rider}.
 
-
-\begin{tabular}{|c||c c c c c c c c c c c c c c c c c|}
- \hline
-  x & x0 & x1 & x2 & x3 & x4 & x5 & x6 & x7 & x8 & x9 & xA & xB & xC & xD & xE & xF & \\ [0.5ex]
-\hline
- x0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
- x1 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
- x2 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
- x3 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
- x4 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
- x5 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
- x6 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
- x7 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
- x8 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
- x9 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & \\
- xA & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & \\
- xB & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & \\
- xC & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & \\
- xD & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & \\
- xE & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & \\
- xF & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & \\
- \hline
-\end{tabular}
-
-\pagebreak
-When entering he@cqrxs.eu with hash empty and not fully symmetric checked, 
-the matrix will look like this:
-\newline
-
-\begin{tabular}{||c|c c c c c c c c c c c c c c c c|c||}
- \hline
-  x & x0 & x1 & x2 & x3 & x4 & x5 & x6 & x7 & x8 & x9 & xA & xB & xC & xD & xE & xF & Mx \\ [0.5ex]
- \hline
- x0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 8 \\
- x1 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 5 \\
- x2 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
- x3 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & b \\
- x4 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 \\
- x5 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 2 \\
- x6 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 9 \\
- x7 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 3 \\
- x8 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & e \\
- x9 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & d \\
- xA & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 6 \\
- xB & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 7 \\
- xC & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 4 \\
- xD & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & f \\
- xE & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & a \\
- xF & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & c \\
- \hline
-\end{tabular}
-
-\begin{figure}
-\includegraphics[width=0.8\textwidth,natwidth=709,natheight=617]{2026-11-01_ZenMatrix.png}
-\caption{\label{fig:ZenMatrix_WinForm}ZenMatrix WinForm}
-\end{figure}
-
-
-\subsection{StreamCiphers}
-
-A stream cipher is a symmetric key cipher where plaintext digits are combined with a pseudorandom cipher digit stream (keystream). In a stream cipher, each plaintext digit is encrypted one at a time with the corresponding digit of the keystream, to give a digit of the ciphertext stream. 
-
-\subsubsection{StreamCiphers provided by CryptPipe}
-
-\begin{itemize}
-    \item ChaCha20
-    \item ChaCha7539    
-    \item ISAAC
-    \item HC128 
-    \item HC256
-    \item RC4
-    \item Salsa20
-    \item Vmpc
-    \item VmpcKsa3
-    \item XChaCha20
-    \item XSalsa20    
-\end{itemize}
-
-\begin{figure}
-    \centering
-    \includegraphics[width=0.6\linewidth]{StreamCipherx.png}
-    \caption{StreamCipherAbstraction}
-    \label{fig:placeholder}
-\end{figure}
+Then compile the code.
 
 \pagebreak
 
-\subsection{AEAD Ciphers}
 
-\href{https://en.wikipedia.org/wiki/Authenticated_encryption}{AEAD Authenticated encryption}
-
-\begin{figure}
-    \centering
-    \includegraphics[width=0.75\linewidth]{2026-12-12_AEAD_CIpher_Variants.png}
-    \caption{AEAD Cipher Variants}
-    \label{fig:placeholder}
-\end{figure}
-
-\subsubsection{AEADCiphers provided by CryptPipe}
-\begin{itemize}
-    \item AesCcm
-    \item AesGc
-    \item Ascon
-    \item \href{https://en.wikipedia.org/wiki/ChaCha20-Poly1305}{ChaCha20-Poly1305} 
-\end{itemize}
-
-
-\subsubsection{ChaCha20-Poly1305}
-
-\begin{figure}
-    \centering
-    \includegraphics[width=0.6\linewidth]{ChaCha20-Poly1305.png}
-    \caption{Enter Caption}
-    \label{fig:placeholder}
-\end{figure}
-
-
-\subsection{Wrap Ciphers}
-
-\subsubsection{Wrap Ciphers provided by CryptPipe}
-\begin{itemize}
-        \item AesWrapPad
-        \item Des3Wrap
-        \item \href{https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs/Crypt/Cipher/Wrap/Rfc3394Wrap.cs}{Rfc3394Wrap} with SkipJack,
-        \item SeedWrap
-    \end{itemize}
-
-
-\pagebreak
 \section{Code Examples}
 
 \subsection{C\# Code Example}
@@ -908,11 +721,282 @@ public class Rfc3394Wrap {
 
 \pagebreak
 
+
+\section{Theory} 
+
+\subsection{8-staged symmetric cipher pipeline}
+
+An eight staged symmetric block cipher crypto pipeline to improve advanced encryption standard based on meta DES, 3DES with P-Box S-Box.
+
+
+The following image shows you an example of a symmetric cipher 8 staged encryption pipe and the corresponding decryption inverse pipe.
+
+Before entering the encryption pipe, the file can be zipped to avoid huge amount of symmetric cipher blocks and after exiting the encryption pipe the file can be ascii encoded with base64 mime, uuencode, xxencode or hex16, because symmetric chiphered binary files might lose their block padding.
+
+Implementation is based on my blog article: \href{https://area23-at.blogspot.com/2024/04/making-symetric-chiffer-encryption.html}{Making symmetric cipher meta permutating again}\cite{c1}, including the follwing kind of cipher algorithms:
+
+
+\begin{enumerate}
+    \item Symmetric Block Ciphers    
+    \item \href{https://en.wikipedia.org/wiki/Stream_cipher}{Stream Ciphers}     
+    \item \href{https://en.wikipedia.org/wiki/Authenticated_encryption}{AEAD Ciphers}    
+    \item \href{https://cryptologie.net/posts/key-wrapping-and-nonce-misuse-resistance/}{Wrap Ciphers}     
+\end{enumerate}    
+
+
+\subsection{Mathematical theory}
+
+\begin{large}    
+Consider that there are full bijective desterministic inversible functions, \newline
+where the inverse function of  
+\begin{math}
+y_x = F(x,...) 
+\end{math}
+is 
+\begin{math}
+x_y = f(y,..)
+\end{math}
+\newline then inverse function 
+\newline
+to 
+\begin{math}
+y_x = F( G( H( I( J( K( L( M( N(x, ...)))))))))
+\end{math}
+\newline is 
+\begin{math}
+x_y = n( m( l( k( j( i( h( g( f(y,...)))))))))
+\end{math}
+.
+\newline
+
+You can see a mappings from ascii-8  
+$\longmapsto$ 
+ascii-8,
+\newline
+also always as Matrix from R256 
+$\longmapsto$ R256 
+\newline
+or hexadecimal from  Rx100  
+$\longmapsto$ Rx100.
+\newline
+you can see mappings from UTF-8 
+$\longrightarrow$
+\href{https://en.wikipedia.org/wiki/UTF-8#:~:text=UTF%2D8%20is%20a%20character,than%20any%20alternative%20text%20encoding.}{UTF-8}
+\newline
+\end{large}
+
+\pagebreak
+
+
+
+
+\begin{figure}
+\includegraphics[width=1\textwidth]{SymmetricBlockCipher_Structure0.png}
+\caption{\label{fig:SymmetricBlockCipherStructure}Symmetric BlockCipher Structure}
+\end{figure}
+
+\subsection{Symmetric block Cipher}
+\begin{itemize}
+    \item \href{https://en.wikipedia.org/wiki/Advanced_Encryption_Standard}{Aes}, AesLight, AesNet, \href{hhttps://en.wikipedia.org/wiki/Advanced_Encryption_Standard}{Rijndael}    
+    \item \href{https://www.schneier.com/}{Bruce Schneier}'s BlowFish, 2-Fish, 3-Fish, 3-Fish-256    
+    \item \href{https://en.wikipedia.org/wiki/Camellia_(cipher)}{Camellia}, CamelliaLight    
+    \item \href{https://en.wikipedia.org/wiki/CAST-128}{Cast5}, Cast6    
+    \item \href{https://nsa.gov/}{National security agency}'s Des, 3-Des, Triple-Des.Net, \href{https://en.wikipedia.org/wiki/Skipjack_(cipher)}{SkipJack}    
+    \item \href{https://en.wikipedia.org/wiki/Kupyna}{Dstu7624}
+    \item \href{https://en.wikipedia.org/wiki/GOST_(block_cipher)}{Gost28147}, \href{https://en.wikipedia.org/wiki/International_Data_Encryption_Algorithm}{Idea}, \href{https://en.wikipedia.org/wiki/NOEKEON}{Noekeon}
+    \item \href{https://de.wikipedia.org/wiki/RC2_(Blockchiffre)}{RC2}, 
+    \href{https://en.wikipedia.org/wiki/RC5}{RC5}32, RC564, \href{https://en.wikipedia.org/wiki/RC6}{RC6}
+    \item \href{https://en.wikipedia.org/wiki/SEED}{Seed}, \href{https://en.wikipedia.org/wiki/SM4_(cipher)}{SM4}
+    \item \href{https://en.wikipedia.org/wiki/Serpent_(cipher)}{Serpent}, Tnepres
+    \item \href{https://de.wikipedia.org/wiki/Tiny_Encryption_Algorithm}{Tea}, \href{https://en.wikipedia.org/wiki/XTEA}{XTea}    
+    \item and my own simplest below average symmetric block cipher alogrithms: ZenMatrix, ZenMatrix2
+\end{itemize}
+
+What are advantages and disadvantages of Symmetric Block Cipher?
+
+\subsubsection{Advantages}
+Since symmetric block cipher ciphers each block in the same encrypting way
+parallel processing can be implemented quiet easy with average performance bust on huge multiprocessor machines.
+
+\begin{figure}
+\includegraphics[width=1\textwidth]{SymmetricBlockCipher_Structure1.png}
+\caption{\label{fig:SymmetricBlockCipherParallelism}Symmetric BlockCipher Parallelism}
+\end{figure}
+
+\subsubsection{Disadvantages}
+
+Since we often know concrete structure of a file header, 
+because of more static tableized structure inside file header and the specific binary format signature (MIT magic cookie)
+
+REPLAY algorithms could be used by trying encode only the 1st symmetric cipher block with some heuristic headers and
+possible keys.
+
+\begin{figure}
+\includegraphics[width=1\textwidth,natwidth=1050.natheight=709]{SymmetricBlockCipher_Header_1st_Block.png}
+\caption{\label{fig:SymmetricBlockCipherHeader1stBlock}Symmetric BlockCipher Header 1st Block}
+\end{figure}
+
+
+\subsubsection{ZenMatrix a simplest possible algortihm to basically understand symmetric blockcipher}
+
+Starting from a no permutating 1-matrix, where projection is same as base,
+ZenMatrix generates a permutating mapping with blocksize 16
+a matrix with only one 1 per row and column (rest is 0)
+to change position inside block and value offset.
+
+\url{https://area23.at/net/Crypt/ZenMatrixVisualize.aspx}
+\newline
+\begin{figure}
+\includegraphics[width=0.7\textwidth]{2026-01-25_ZenMatrixVisualize.png}
+\caption{\label{fig:ZenMatrixVisualize}ZenMatrix Visualize}
+\end{figure}
+
+
+\begin{tabular}{|c||c c c c c c c c c c c c c c c c c|}
+ \hline
+  x & x0 & x1 & x2 & x3 & x4 & x5 & x6 & x7 & x8 & x9 & xA & xB & xC & xD & xE & xF & \\ [0.5ex]
+\hline
+ x0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
+ x1 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
+ x2 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
+ x3 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
+ x4 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
+ x5 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
+ x6 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
+ x7 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
+ x8 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & \\
+ x9 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & \\
+ xA & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & \\
+ xB & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & \\
+ xC & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & \\
+ xD & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & \\
+ xE & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & \\
+ xF & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & \\
+ \hline
+\end{tabular}
+
+\pagebreak
+When entering he@cqrxs.eu with hash empty and not fully symmetric checked, 
+the matrix will look like this:
+\newline
+
+\begin{tabular}{||c|c c c c c c c c c c c c c c c c|c||}
+ \hline
+  x & x0 & x1 & x2 & x3 & x4 & x5 & x6 & x7 & x8 & x9 & xA & xB & xC & xD & xE & xF & Mx \\ [0.5ex]
+ \hline
+ x0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 8 \\
+ x1 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 5 \\
+ x2 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+ x3 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & b \\
+ x4 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 \\
+ x5 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 2 \\
+ x6 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 9 \\
+ x7 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 3 \\
+ x8 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & e \\
+ x9 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & d \\
+ xA & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 6 \\
+ xB & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 7 \\
+ xC & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 4 \\
+ xD & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & f \\
+ xE & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & a \\
+ xF & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & c \\
+ \hline
+\end{tabular}
+
+\begin{figure}
+\includegraphics[width=0.8\textwidth,natwidth=709,natheight=617]{2026-11-01_ZenMatrix.png}
+\caption{\label{fig:ZenMatrix_WinForm}ZenMatrix WinForm}
+\end{figure}
+
+\pagebreak
+
+\subsection{StreamCiphers}
+
+A stream cipher is a symmetric key cipher where plaintext digits are combined with a pseudorandom cipher digit stream (keystream). In a stream cipher, each plaintext digit is encrypted one at a time with the corresponding digit of the keystream, to give a digit of the ciphertext stream. 
+
+\subsubsection{StreamCiphers provided by CryptPipe}
+
+\begin{itemize}
+    \item ChaCha20, ChaCha7539, XChaCha20
+    \item ISAAC
+    \item HC128, HC256
+    \item RC4
+    \item \href{https://en.wikipedia.org/wiki/Salsa20#ChaCha_variant}{Salsa20}, XSalsa20
+    \item Vmpc, VmpcKsa3
+\end{itemize}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.6\linewidth]{StreamCipherx.png}
+    \caption{StreamCipherAbstraction}
+    \label{fig:placeholder}
+\end{figure}
+
+\pagebreak
+
+\subsection{AEAD Ciphers}
+
+\href{https://en.wikipedia.org/wiki/Authenticated_encryption}{AEAD Authenticated encryption}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{2026-12-12_AEAD_CIpher_Variants.png}
+    \caption{AEAD Cipher Variants}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsubsection{AEADCiphers provided by CryptPipe}
+\begin{itemize}
+    \item AesCcm
+    \item \href{https://en.wikipedia.org/wiki/Galois/Counter_Mode}{AesGcm}
+    \item Ascon
+    \item \href{https://ascon.isec.tugraz.at/specification.htm}{AsconAEAD128}
+    \item \href{https://en.wikipedia.org/wiki/ChaCha20-Poly1305}{ChaCha20-Poly1305} 
+\end{itemize}
+
+
+\subsubsection{ChaCha20-Poly1305}
+
+ChaCha20-Poly1305 is an \href{https://en.wikipedia.org/wiki/Authenticated_encryption}{authenticated encryption with associated data (AEAD)} algorithm, that combines the \href{https://en.wikipedia.org/wiki/Salsa20#ChaCha_variant}{ChaCha20} stream cipher with the \hreg{https://en.wikipedia.org/wiki/Poly1305}{Poly1305} message authentication code.[1] It has fast software performance, and, without hardware acceleration, is usually faster than \href{https://en.wikipedia.org/wiki/Galois/Counter_Mode}{AES-GCM}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.6\linewidth]{ChaCha20-Poly1305.png}
+    \caption{Enter Caption}
+    \label{fig:placeholder}
+\end{figure}
+
+
+\subsection{Wrap Ciphers}
+
+\subsubsection{Wrap Ciphers provided by CryptPipe}
+\begin{itemize}
+        \item AesWrapPad
+        \item Des3Wrap
+        \item \href{https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs/Crypt/Cipher/Wrap/Rfc3394Wrap.cs}{Rfc3394Wrap} with SkipJack (you can try every other sym. block cifre),        
+        \item SeedWrap
+    \end{itemize}
+
+\section{About}
+
+\subsection{Most older implementation of blockcipher algorithms broke on a lot of 0 byte inside}
+Most older implementation of blockciphe algorithms broke, when you fill a > 2x BLOCKSIZE (byte)0 inside a text or some other file. You can generate such a NULL block with linux dd:
+\begin{small}
+\begin{verbatim}
+sudo nice -n -17 dd if=/dev/zero of=/mnt/h/zeros.txt bs=4k  count=64
+\end{verbatim}
+\end{small}
+
+That is why we have added a gzip, bzip2, zip before to compress illegal character blocks inside the file to encrypt.
+
+
+
 \subsection{Good luck!}
 
 We hope you find PermAgainCrypt useful, and good luck.
 To contact me, use the contacts at \url{https://heinrichelsigan.area23.at}.
 
+\pagebreak
 
 \begin{abstract}
 
@@ -932,6 +1016,6 @@ currently working as freelancer (one person company) and planning a secure endpo
 
 
 \bibliographystyle{alpha}
-\bibliography{sample}
+\bibliography{Heinrich Elsigan}
 
 \end{document}

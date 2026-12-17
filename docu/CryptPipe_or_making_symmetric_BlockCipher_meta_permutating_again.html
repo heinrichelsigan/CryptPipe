@@ -188,24 +188,41 @@
 again</h1>
 <p class="author">Heinrich Elsigan</p>
 <div class="abstract">
-<div class="abstract-title"><a href="CryptPipe_or_making_symmetric_BlockCipher_meta_permutating_again.pdf" 
-	target="_blank">Download PDF</a></div>
+<div class="abstract-title">Abstract</div>
+<p>Hi, I’m <a href="https://heinrichelsigan.area23.at/">Heinrich
+Elsigan</a> I am interested in C#, Java, MSSQL, .Net Core, Android and
+politics, society and the future; currently working as freelancer (one
+person company) and planning a secure endpoint 2 endpoint chat and
+looking to collaborate on reviews for other repositories and projects.
+Article written in LaTeX.</p>
+<ol>
+<li><p>personal tech and political blog <a
+href="https://area23-at.blogspot.com/">blog.area23.at</a></p></li>
+<li><p>GitHub repositories <a
+href="https://github.com/heinrichelsigan">github.com/heinrichelsigan/</a></p></li>
+<li><p>StackOverflow <a
+href="https://stackoverflow.com/users/12213151/heinrich-elsigan?tab=profile">stackoverflow.com/users/12213151/heinrich-elsigan</a></p></li>
+<li><p>Curriculum vitae <a
+href="https://heinrichelsigan.area23.at/cv">heinrichelsigan.area23.at/cv</a></p></li>
+<li><p>live demo .Net <a
+href="https://area23.at/net/">area23.at/net</a></p></li>
+</ol>
 </div>
 </header>
 <figure id="CryptCipherPipeline">
 <img src="./Crypt_Cipher_Pipeline.png" style="width:80.0%" />
 <figcaption>Crypt Cipher Pipeline</figcaption>
 </figure>
-<p>An eight staged symmetric block cipher crypto pipeline to improve
-advanced encryption standard based on meta DES, 3DES with P-Box
-S-Box.</p>
-<h1 id="staged-symmetric-cipher-pipeline">8-staged symmetric cipher
+<p>An eight staged symmetric cipher crypto pipeline to improve advanced
+encryption standard based on meta DES, 3DES with P-Box S-Box.</p>
+<h1 id="staged-crypt-cipher-pipeline">8-staged crypt cipher
 pipeline</h1>
 <p>Before entering the encryption pipe, the file can be zipped to avoid
-huge amount of symmetric cipher blocks and after exiting the encryption
-pipe the file can be ascii encoded with base64 mime, uuencode, xxencode
-or hex16, because symmetric chiphered binary files might lose their
-block padding.</p>
+huge amount of symmetric cipher blocks, a lot of character wise stream
+cipher operations, aead- and wrap ciphers and after exiting the
+encryption pipe the file can be ascii encoded with base64 mime,
+uuencode, xxencode or ascii85, because symmetric chiphered binary files
+might lose their block padding.</p>
 <p>The implementation is based on my blog article: <a
 href="https://area23-at.blogspot.com/2024/04/making-symetric-chiffer-encryption.html">Making
 symmetric cipher encryption meta permutating again</a>, including the
@@ -252,19 +269,24 @@ alogrithms: ZenMatrix, ZenMatrix2</p></li>
 <li><p><a href="https://en.wikipedia.org/wiki/Stream_cipher">Stream
 Ciphers</a> like</p>
 <ul>
-<li><p>ChaCha20</p></li>
-<li><p>Salsa20</p></li>
-<li><p>RC4</p></li>
-<li><p>ISAAC</p></li>
+<li><p>ChaCha20, ChaCha7539, XChaCha20</p></li>
+<li><p><a
+href="https://en.wikipedia.org/wiki/Salsa20#ChaCha_variant">Salsa20</a>,
+XSalsa20</p></li>
 <li><p>HC128, HC256</p></li>
+<li><p>ISAAC</p></li>
+<li><p>RC4</p></li>
+<li><p>Vmpc, VmpcKsa3</p></li>
 </ul></li>
 <li><p><a
 href="https://en.wikipedia.org/wiki/Authenticated_encryption">AEAD
 Ciphers</a></p>
 <ul>
 <li><p>AesCcm</p></li>
-<li><p>AesGc</p></li>
-<li><p>Ascon</p></li>
+<li><p><a
+href="https://en.wikipedia.org/wiki/Galois/Counter_Mode">AesGcm</a></p></li>
+<li><p>Ascon, <a
+href="https://ascon.isec.tugraz.at/specification.htm">AsconAEAD128</a></p></li>
 <li><p><a
 href="https://en.wikipedia.org/wiki/ChaCha20-Poly1305">ChaCha20-Poly1305</a></p></li>
 </ul></li>
@@ -276,7 +298,7 @@ Ciphers</a></p>
 <li><p>Des3Wrap</p></li>
 <li><p><a
 href="https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs/Crypt/Cipher/Wrap/Rfc3394Wrap.cs">Rfc3394Wrap</a>
-with SkipJack,</p></li>
+with SkipJack (you can try every other sym. block cifre)</p></li>
 <li><p>SeedWrap</p></li>
 </ul></li>
 </ol>
@@ -320,25 +342,33 @@ repository</h2>
 class="uri">https://github.com/heinrichelsigan/CryptPipe/</a></p>
 <h2 id="download">Download</h2>
 <p>Go to <a href="https://cqrxs.eu/" class="uri">https://cqrxs.eu/</a>
-or <a href="https://io.cqrxs.eu/" class="uri">https://io.cqrxs.eu/</a>
-and choose latest version. You can directly go to the download area <a
-href="https://cqrxs.eu/download/"
-class="uri">https://cqrxs.eu/download/</a> or <a
-href="https://io.cqrxs.eu/download/"
-class="uri">https://io.cqrxs.eu/download/</a>. Attention, version before
-March 2025 have a 3-fish over Aes-Engine encryption bug, because 3-fish
-uses AES default block size and key length and Bouncy Castle Aes-Engine
-parameters. It works, but settings AES default engine for 3-fish, isn’t
-so serious and please download version after March 30.</p>
+and choose latest version.<br />
+<br />
+You can directly go to the download area<br />
+<a href="https://cqrxs.eu/download/"
+class="uri">https://cqrxs.eu/download/</a> or<br />
+<a href="https://github.com/heinrichelsigan/CryptPipe/releases/"
+class="uri">https://github.com/heinrichelsigan/CryptPipe/releases/</a>.</p>
 <h1 id="different-forms">Different Forms</h1>
-<h2 id="documentation-online-en-decrypt-form">Documentation online
-en-/decrypt form</h2>
+<p>There are currently 3 different Forms to use and test CryptPipe:</p>
+<ol>
+<li><p><strong>[<em>WebForm</em>]</strong></p>
 <ul>
 <li><p><a
 href="https://cqrxs.eu/net/Crypt/">cqrxs.eu/net/Crypt</a></p></li>
 <li><p><a
 href="https://area23.at/net/Crypt/">area23.at/net/Crypt</a></p></li>
-</ul>
+</ul></li>
+<li><p><strong>[<em>WinForm</em>]</strong><br />
+x86/x64 win &gt;= v7.0 standonle static linked binary exe<br />
+<a href="https://cqrxs.eu/download/">cqrxs.eu/download</a><br />
+<em>Windows version number must be at least 7.0</em><br />
+Vista, XP, Win98, Win95 or Win 3.11 are not anymore supported</p></li>
+<li><p><strong>[<em>JFrame</em>]</strong><br />
+java JFrame published as jar for Windows, Linux, Mac<br />
+<code>java -jar CryptPipe.jar</code></p></li>
+</ol>
+<h2 id="documentation-for-all-forms">Documentation for all forms</h2>
 <figure id="fig:SymmetricCipherWebForm">
 <img src="./Symmetric_Cipher_WebForm.jpg" style="width:80.0%" />
 <figcaption><span id="fig:SymmetricCipherWebForm"
@@ -382,15 +412,21 @@ will clear only the entire Cipher Pipe</p></li>
 final binary to ascii encoder, default is Base64. Beware of using
 uuencode in Web, because &lt;&gt; will be interpreted as possible html
 injection.</p></li>
-<li><p><em>Selector</em> <strong>Choose File</strong> to upload a plain
-or an encrypted file to be processed</p></li>
+<li><p><em>Selector</em> <strong>Choose file</strong> to upload
+<strong>[<em>WebForm</em>]</strong><br />
+or in case of <strong>[<em>WinForm</em>]</strong> or
+<strong>[<em>JFrame</em>]</strong><br />
+<em>DragNDrop</em> <strong>Drop file</strong> here via
+DragNDrop.</p></li>
 <li><p><em>Label</em> <strong>Filename</strong> displays uploaded
 filename or "No file choosen."</p></li>
 <li><p><em>Button</em> <strong>Encrypt file</strong> encrypts a plain
 file with cipherpipe to an encrypted file</p></li>
-<li><p><em>Chechbox</em> <strong>encode file</strong> if checked,
-performs bin2ascii encoding at the end stage of pipeline, if not checked
-binary data after last stage of cipherpipeline will be written.</p></li>
+<li><p><em>Chechbox</em> <strong>encode file</strong>
+<strong>[<em>WebForm</em>] only</strong><br />
+if checked, performs bin2ascii encoding at the end stage of pipeline, if
+not checked binary data after last stage of cipherpipeline will be
+written.</p></li>
 <li><p><em>Button</em> <strong>Decrypt file</strong> decrypts an
 encrypted uploaded file. You must care, that the settings match to the
 file, when it was encrypted</p></li>
@@ -408,113 +444,55 @@ fortune to <em>TextArea</em> <strong>Source</strong>.</p></li>
 TextArea Source and display decrypted text in TextArea
 Destination.</p></li>
 </ol>
-<h2 id="documentation-of-winform">Documentation of WinForm</h2>
+<h3 id="winform-additional-info">WinForm additional info</h3>
+<ul>
+<li><p>latest <a
+href="https://cqrxs.eu/download/PermAgainCrypt_WinForm_NetCore10_x86.7z">x86
+windows binary</a> <em>zipped</em></p></li>
+<li><p>latest <a
+href="https://cqrxs.eu/download/PermAgainCrypt_WinForm_NetCore10_x64.7z">x64
+windows binary</a> <em>zipped</em></p></li>
+</ul>
 <p>You can also go directly to <a
 href="https://github.com/heinrichelsigan/CryptPipe/releases">github.com/heinrichelsigan/CryptPipe/releases</a>
 to download newest Gui Form x86 and x64. …</p>
 <figure id="fig:WinForm_CSharp">
-<img src="./2026-04-23_WinForm_CSharp.png" style="width:80.0%" />
+<img src="./2026-04-23_WinForm_CSharp.png" style="width:75.0%" />
 <figcaption>WinForm C#</figcaption>
 </figure>
-<figure id="fig:WinForm_Csharp">
-<img src="./2026-01-25_WinForm_CSharp.png" style="width:100.0%" />
-<figcaption><span id="fig:WinForm_Csharp"
-data-label="fig:WinForm_Csharp"></span>WinForm C#</figcaption>
+<h3 id="java-jar-is-jframe-based">Java jar is JFrame based</h3>
+<figure id="fig:JFrameJavaLinux">
+<img src="./2026-12-15_JFrame_java_linux.png" style="width:60.0%" />
+<figcaption>JFrame java linux</figcaption>
 </figure>
-<h2 id="java">Java</h2>
-<h3 id="java-prerequesites-jdk-release-date-2018-installed">Java
-PreRequesites JDK release date &gt; 2018 installed</h3>
-<ol>
-<li><p>openjdk-21 to openjdk-26</p></li>
-<li><p>Oracle OpenJDK 26</p></li>
-<li><p>IBM Semeru 26 (AdoptOpenJDK OpenJ9)</p></li>
-<li><p>Amazon Coretto 26</p></li>
-<li><p>BellSoft Liberica JDK 26</p></li>
-<li><p>Eclipse Temurin (AdoptOpenJDK HotSpot)</p></li>
-<li><p>Alibaba Dragonwell 21.0.10</p></li>
-<li><p>GraalVM Community Edition 25.0.2</p></li>
-<li><p>JetBrains Runtime 25.0.2</p></li>
-<li><p>Microsoft OpenJDK 25.0.2</p></li>
-</ol>
-<figure id="fig:javax.swing.JFrame.java">
-<img src="./javax_swing_JFrame_java.jpg" style="width:50.0%" />
-<figcaption><span id="fig:javax.swing.JFrame.java"
-data-label="fig:javax.swing.JFrame.java"></span>javax.swing.JFrame.java</figcaption>
-</figure>
-<h3 id="java-using-jar-without-recompiling">Java using JAR without
-recompiling</h3>
-<p>this probably works easy on almost every system (apple not tested).
-Change into java directory of repository and then run in ternminal /
-shell:</p>
-<div class="small">
-<pre><code>java -jar eu.cqrxs.gui.jar --main-class eu.cqrxs.gui.CqrJdFrame
-echo &quot;or shorter´java -jar eu.cqrxs.gui.jar&quot;
-java -jar eu.cqrxs.gui.jar </code></pre>
-</div>
-<h3 id="java-on-windows-compile-build-launch">Java on Windows: Compile,
-build, launch</h3>
-<p>Change following lines in winmake.bat depdendent on your JDK
-installation and bouncy-castle version:</p>
-<div class="small">
-<pre><code>SET BCJAR=bcprov-lts8on-2.73.10.jar
-SET Path=%Path%;%USERPROFILE%\.jdks\openjdk-25\bin
-SET CLASSPATH=%CLASSPATH%;%USERPROFILE%\.jdks\openjdk-25\lib
-SET MYCLASSPATH=%CLASSPATH%;.\;.\%BCJAR%;.\eu\cqrxs\;.\eu\cqrxs\gui\;.\eu\cqrxs\fw\net\;.\eu\cqrxs\fw\util\;.\eu\cqrxs\fw\crypt\;.\eu\cqrxs\fw\crypt\encoding\;.\eu\cqrxs\fw\crypt\cipher\;.\eu\cqrxs\fw\crypt\hash\;</code></pre>
-</div>
-<p>run: winmake.bat, which calls finally</p>
-<div class="small">
-<pre><code>java.exe -classpath %MYCLASSPATH% eu\cqrxs\gui\CqrJdFrame.java</code></pre>
-</div>
-<h3
-id="java-on-linux-similiar-on-any-other-unix-or-unix-based-macos-on-apple">Java
-on Linux (similiar on any other Unix or unix based MacOs on Apple)</h3>
-<p>Change Makefile dependent on your JDK installation and bouncy-castle
-version, then run make</p>
-<div class="small">
-<pre><code>make clean; make all; make launch</code></pre>
-</div>
-<p>Optional change these lines in jmake.sh depdendent on your JDK
-installation and bouncy-castle version: remember: classpath seperator
-under unix is : and NOT semicolon ;</p>
-<div class="small">
-<pre><code>BCJAR=bcprov-lts8on-2.73.10.jar
-MYCLASSPATH=&quot;$CLASSPATH:./:./$BCJAR:./eu/cqrxs/:./eu/cqrxs/gui/:./eu/cqrxs/fw/net/:./eu/cqrxs/fw/util/:./eu/cqrxs/fw/crypt/:./eu/cqrxs/fw/crypt/encoding/:./eu/cqrxs/fw/crypt/cipher/:./eu/cqrxs/fw/crypt/hash/:&quot;</code></pre>
-</div>
-<p>run: sh jmake.sh, which calls finally:</p>
-<div class="small">
-<pre><code>JAVAFLAGS=--enable-native-access=ALL-UNNAMED
-java $(JAVAFLAGS) -cp $(MYCLASSPATH) eu/cqrxs/gui/CqrJdFrame.java</code></pre>
-</div>
-<h3 id="java-is-jframe-based">Java is JFrame based</h3>
 <ul>
 <li><p><a
-href="https://docs.oracle.com/javase/8/docs/api/javax/swing/JFrame.html"
-class="uri">https://docs.oracle.com/javase/8/docs/api/javax/swing/JFrame.html</a></p></li>
+href="https://docs.oracle.com/javase/8/docs/api/javax/swing/JFrame.html">javax.swing.JFrame</a></p></li>
 <li><p><a
-href="https://github.com/openjdk-mirror/jdk7u-jdk/blob/master/src/share/classes/javax/swing/JFrame.java"
-class="uri">https://github.com/openjdk-mirror/jdk7u-jdk/blob/master/src/share/classes/javax/swing/JFrame.java</a></p></li>
+href="https://github.com/openjdk-mirror/jdk7u-jdk/blob/master/src/share/classes/javax/swing/JFrame.java">javax/swing/JFrame</a></p></li>
 </ul>
 <h2 id="simple-mode---securecipherpipe">Simple mode -
 SecureCipherPipe</h2>
-<p>In the simple mode SecureCipherPipe is used as CipherPipe. Each stage
-of the pipe will not be encrypted with the same secure key; furthermore,
-each pipe stage will be encrypted with a secure hashed key with a
-different hash.</p>
 <figure id="fig:Simple_SecureCipherPipe">
 <img src="./Simple_SecureCipherPipe.png" />
 <figcaption>Simple SecureCipherPipe</figcaption>
 </figure>
-<p>The WebForm for simple mode is <a
-href="https://area23.at/net/Crypt/AesImprove.aspx"
-class="uri">https://area23.at/net/Crypt/AesImprove.aspx</a> or <a
-href="https://cqrxs.eu/net/Crypt/AesImprove.aspx"
-class="uri">https://cqrxs.eu/net/Crypt/AesImprove.aspx</a></p>
+<p>In the simple mode SecureCipherPipe is used as CipherPipe. Each stage
+of the pipe will not be encrypted with the same secure key; furthermore,
+each pipe stage will be encrypted with a secure hashed key with a
+different hash.<br />
+…</p>
+<p>The WebForm for simple mode is<br />
+<a
+href="https://area23.at/net/Crypt/AesImprove.aspx">area23.at/net/Crypt/AesImprove.aspx</a>
+or<br />
+<a
+href="https://cqrxs.eu/net/Crypt/AesImprove.aspx">cqrxs.eu/net/Crypt/AesImprove.aspx</a></p>
 <figure id="fig:WebForm_AesPipeline_Simple">
 <img src="./2026-04-23_WebForm_AesPipeline_Simple.png"
 style="width:60.0%" />
 <figcaption>WebForm AesPipeline Simple</figcaption>
 </figure>
-<p>…</p>
 <h2 id="en-decryption-between-c-java-in-simple-mode">En-/Decryption
 between C# Java in Simple mode</h2>
 <p>We can see, that simple mode is intercompatible between java and C#.
@@ -558,7 +536,7 @@ href="https://io.cqrxs.eu/download/EU.CqrXs.Console/">io.cqrxs.eu/download/EU.Cq
     -?  | --gethelp</code></pre>
 </div>
 <figure id="fig:EU.CqrXs.Console.exe">
-<img src="./20260217_ConsoleText.png" />
+<img src="./20260217_ConsoleText.png" style="width:100.0%" />
 <figcaption><span id="fig:EU.CqrXs.Console.exe"
 data-label="fig:EU.CqrXs.Console.exe"></span>Windows
 EU.CqrXs.Console.exe</figcaption>
@@ -592,9 +570,334 @@ EU.CqrXs.Console.exe -i=.\README.MD -S -z=zip -k=Iuno -H=BCrypt
 EU.CqrXs.Console.exe -D -i=.\README.MD.BCrypt.zip.xx -S -e=xx -k=Iuno 
     -H=BCrypt -z=zip -o=.\README_SYM_BCRYPT_UNZIP.txt</code></pre>
 </div>
+<h1 id="compiling-the-code">Compiling the code</h1>
+<h2 id="java">java</h2>
+<h3 id="java-prerequesites-jdk-release-date-2018-installed">Java
+PreRequesites JDK release date &gt; 2018 installed</h3>
+<ol>
+<li><p>openjdk-21 to openjdk-26</p></li>
+<li><p>Oracle OpenJDK 26</p></li>
+<li><p>IBM Semeru 26 (AdoptOpenJDK OpenJ9)</p></li>
+<li><p>Amazon Coretto 26</p></li>
+<li><p>BellSoft Liberica JDK 26</p></li>
+<li><p>Eclipse Temurin (AdoptOpenJDK HotSpot)</p></li>
+<li><p>Alibaba Dragonwell 21.0.10</p></li>
+<li><p>GraalVM Community Edition 25.0.2</p></li>
+<li><p>JetBrains Runtime 25.0.2</p></li>
+<li><p>Microsoft OpenJDK 25.0.2</p></li>
+</ol>
+<h3 id="java-using-jar-without-recompiling">Java using JAR without
+recompiling</h3>
+<p>this probably works easy on almost every system (apple not tested).
+Change into java directory of repository and then run in ternminal /
+shell:</p>
+<div class="small">
+<pre><code>echo &quot;java create jar on windows&quot;
+jar --create --file CryptPipe.jar --main-class eu.cqrxs.gui.CqrJdFrame --manifest=META-INF\MANIFEST.MF  @classes_win.list
+
+echo &quot;java create jar on linux&quot;
+jar --create --file CryptPipe.jar --main-class eu.cqrxs.gui.CqrJdFrame --manifest=META-INF/MANIFEST.MF @classes.list
+
+echo &quot;java launch jar&quot;
+java -jar CryptPipe.jar
+
+echo &quot;java launch jar in full debug output to cpnsole window&quot;
+java -jar CryptPipe.jar --debug</code></pre>
+</div>
+<h3 id="java-on-windows-compile-build-launch">Java on Windows: Compile,
+build, launch</h3>
+<p>Change following lines in winmake.bat depdendent on your JDK
+installation and bouncy-castle version:</p>
+<div class="small">
+<pre><code>echo Setting Path to javac compiler and java exe
+goto %yourjdk%
+
+:coretto
+set Path=%Path%;%USERPROFILE%\.jdks\corretto-24.0.2\bin
+set CLASSPATH=%CLASSPATH%;%USERPROFILE%\.jdks\corretto-24.0.2\lib
+goto bouncycastle
+
+:msjdk
+echo &quot;Microsoft JDK added to Path and CLASSPATH&quot;
+set Path=%Path%;%USERPROFILE%\.jdks\ms-25.0.2\bin
+set CLASSPATH=%CLASSPATH%;%USERPROFILE%\.jdks\ms-25.0.2\lib
+goto bouncycastle
+
+:semeru
+echo &quot;IBM Semeru JDK added to Path and CLASSPATH&quot;
+set Path=%Path%;%USERPROFILE%\.jdks\semeru-26\bin
+set CLASSPATH=%CLASSPATH%;%USERPROFILE%\.jdks\semeru-26\lib
+goto bouncycastle
+
+:jetbrains
+echo &quot;JetBrains JBR JDK added to Path and CLASSPATH&quot;
+set Path=%Path%;%USERPROFILE%\.jdks\jbr-25.0.2\bin
+set CLASSPATH=%CLASSPATH%;%USERPROFILE%\.jdks\jbr-25.0.2\lib
+goto bouncycastle
+
+:openjdk
+echo &quot;Orcacle OpenJDK added to Path and CLASSPATH&quot;
+set Path=%Path%;%USERPROFILE%\.jdks\openjdk-26\bin
+set CLASSPATH=%CLASSPATH%;%USERPROFILE%\.jdks\openjdk-26\lib
+
+bouncycastle:
+echo Setting bouncy-castle jar and MYCLASSPATH
+set EXTJAR=bcprov-jdk18on-1.86.jar;bcpkix-jdk18on-1.86.jar;commons-compress-1.28.0.jar;commons-io-2.22.0.jar
+set MYCLASSPATH=%CLASSPATH%;.\;.\%EXTJAR%;.\eu\cqrxs\;.\eu\cqrxs\gui\;.\eu\cqrxs\net\;eu\cqrxs\net\addr\;.\eu\cqrxs\util\;.\eu\cqrxs\crypt\;.\eu\cqrxs\crypt\encoding\;.\eu\cqrxs\crypt\cipher\;.\eu\cqrxs\crypt\cipher\aead\;.\eu\cqrxs\crypt\cipher\symmetric\;.\eu\cqrxs\crypt\cipher\asymmetric\;.\eu\cqrxs\crypt\cipher\wrap\;.\eu\cqrxs\crypt\hash\;  
+SET CLASSPATH=%CLASSPATH%;%MYCLASSPATH%</code></pre>
+</div>
+<p>run: winmake.bat, which calls finally</p>
+<div class="small">
+<pre><code>java.exe -classpath %MYCLASSPATH% eu\cqrxs\gui\CqrJdFrame.java</code></pre>
+</div>
+<h3
+id="java-on-linux-similiar-on-any-other-unix-or-unix-based-macos-on-apple">Java
+on Linux (similiar on any other Unix or unix based MacOs on Apple)</h3>
+<p>Change Makefile dependent on your JDK installation and bouncy-castle
+version, then run make</p>
+<div class="small">
+<pre><code>make clean; make all; make launch</code></pre>
+</div>
+<p>Optional change these lines in jmake.sh depdendent on your JDK
+installation and bouncy-castle version: remember: classpath seperator
+under unix is : and NOT semicolon ;</p>
+<div class="small">
+<pre><code>BCJAR=bcprov-lts8on-2.73.10.jar
+MYCLASSPATH=&quot;$CLASSPATH:./:./$BCJAR:./eu/cqrxs/:./eu/cqrxs/gui/:./eu/cqrxs/fw/net/:./eu/cqrxs/fw/util/:./eu/cqrxs/fw/crypt/:./eu/cqrxs/fw/crypt/encoding/:./eu/cqrxs/fw/crypt/cipher/:./eu/cqrxs/fw/crypt/hash/:&quot;</code></pre>
+</div>
+<p>run: sh jmake.sh, which calls finally:</p>
+<div class="small">
+<pre><code>JAVAFLAGS=--enable-native-access=ALL-UNNAMED
+java $(JAVAFLAGS) -cp $(MYCLASSPATH) eu/cqrxs/gui/CqrJdFrame.java</code></pre>
+</div>
+<h3 id="java-jetbrains-intellij-idea">java JetBrains IntelliJ IDEA</h3>
+<p>Open the InelliJ IDEA file <a
+href="https://github.com/heinrichelsigan/CryptPipe/blob/main/java/CryptPipe.iml">java/CryptPipe.iml</a>
+with <a href="https://www.jetbrains.com/idea/">JetBrains IntelliJ
+IDEA</a> and compile the code.</p>
+<h3 id="java-android">java android</h3>
+<p>Open the <a
+href="https://github.com/heinrichelsigan/CryptPipe/tree/main/android/CipherPipe">android/CipherPipe</a>
+folder with <a href="https://developer.android.com/studio">Google
+Android Studio</a> and build the <a
+href="https://github.com/heinrichelsigan/CryptPipe/blob/main/android/app-debug.apk">apk</a>.</p>
+<h2 id="c">C#</h2>
+<p><br />
+Open Solution file <a
+href="https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs.sln">EU.CqrXs.sln</a>
+with <a href="https://visualstudio.microsoft.com/downloads/">Microsoft
+Visual Studio</a> (you can use the community edition) or <a
+href="https://www.jetbrains.com/rider/">JetBrains Rider</a>.</p>
+<p>Then compile the code.</p>
+<h1 id="code-examples">Code Examples</h1>
+<h2 id="c-code-example">C# Code Example</h2>
+<div class="small">
+<pre><code>string s = &quot;This is another text to test CipherPipe en-/decryption.&quot;;
+string hash = KeyHash.Hex.Hash(key), key = &quot;myKey&quot;, 
+        hashIv = KeyHash.Hex.Hash(key);
+    
+// 1. C\# constructing a CipherPipe with parameter key and hash
+CipherPipe cPipe = new CipherPipe(key, hash, EncodingType.Base64,
+    ZipType.None, KeyHash.Hex, CipherMode2.CFB);
+        
+// 2. constructing with an array of ciphers, e.g. BlowFish;TwoFish;ThreeFish
+string algos = &quot;BlowFish;TwoFish;ThreeFish&quot;;
+CipherEnum[] pipeAlgos = CipherEnumExtensions.ParsePipeText(algos);
+cPipe = new CipherPipe(pipeAlgos, 8, EncodingType.Base64,
+    ZipType.None, KeyHash.Hex, CipherMode2.CFB);    
+                
+// 3. calling CipherPipe encrypt text
+string encryptext = cPipe.EncrpytTextGoRounds(s, key, hashIv, 
+    EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB);
+                            
+// 4. calling CipherPipe encrypt bytes
+byte[] cbytes = cPipe.EncryptEncodeBytes(
+    System.Text.Encoding.Utf8.GetBytes(s), key, hashIv,
+    EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB); 
+                        
+// 5. calling CipherPipe decrypt text
+string dcrypt = cPipe.DecryptTextRoundsGo(encryptext, key, hashIv, 
+    EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB);
+                          
+// 6. calling CipherPipe decypt bytes
+byte[] outBytes = cPipe.DecodeDecrpytBytes(cbytes, key, hashIv, 
+    EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB);
+                            </code></pre>
+</div>
+<h2 id="java-example">Java Example</h2>
+<div class="small">
+<pre><code>boolean reverseDirection = false; // vars we need later for cipher pipe
+ZipType zipType = ZipType.None;
+EncodeEnum encodingType = EncodeEnum.None;
+KeyHash keyHash = KeyHash.Hex;
+String inString = &quot;Hallo, byte[] inside String will converted soonly!&quot;, 
+    outString = &quot;&quot;, passKey = &quot;MySecureKey&quot;;
+String optCryptAlgos = &quot;Aes,Des,Des3,Blowfish,Fish2,Fish3&quot;;
+String[] algos = optCryptAlgos.split(&quot;,;:&quot;);   
+byte[] outBytes = null, inBytes = inString.getBytes(StandardCharsets.UTF_8);
+    
+CipherPipe pipe;  // Create cipher pipe 4 en-/decrypting
+if (passKey == null || passKey.isEmpty() || algos.length &gt; 0) {
+    pipe =  new CipherPipe(algos, Constants.MAX_PIPE_LEN,
+        encodingType, zipType, keyHash, CipherMode2.CFB); // ECB default 
+    verbout(&quot;Created pipe without passkey: &quot; + pipe.getPipeString());
+} else {
+    pipe = new CipherPipe(passKey, keyHash.hash(passKey),
+        encodingType, zipType, keyHash, CipherMode2.CFB); // ECB default
+    verbout(&quot;Created pipe with passkey=&quot; + passKey + &quot; pipe=&quot; +     
+        pipe.getPipeString());
+}
+if (!reverseDirection) { // encrypt
+    PrintPipe(pipe, reverseDirection);        
+    try { // CipherPipe encrypt encode
+        passKey = (passKey.length() == 0) ? &quot; &quot; : passKey;
+        outBytes = pipe.encryptEncodeBytes(inBytes, passKey,
+                keyHash.hash(passKey), encodingType, zipType, 
+                keyHash, CipherMode2.CFB);
+    } catch (Exception exi) {
+        exi.printStackTrace();
+    }
+    outString = new String(outBytes);
+} else { // decrypt
+    String inString = new String(inBytes);
+    PrintPipe(pipe, reverseDirection);        
+    try { // CipherPipe decode decrypt
+        passKey = (passKey == null || passKey.isEmpty()) ? &quot;&quot; : passKey;
+        outBytes = pipe.decodeDecrpytBytes(inBytes, passKey,
+            (passKey.isEmpty() ? &quot;&quot; : keyHash.hash(passKey)),
+            encodingType, zipType, keyHash, CipherMode2.CFB); 
+    } catch (Exception exi) {
+        exi.printStackTrace();
+    }
+}</code></pre>
+</div>
+<h3 id="c-code-rfc3394wrap">C# Code Rfc3394Wrap</h3>
+<div class="small">
+<pre><code>using EU.CqrXs.Util;
+using Org.BouncyCastle.Crypto;
+using Org.BouncyCastle.Crypto.Engines;
+
+/// &lt;summary&gt;
+/// Rfc3394Wrap uses &lt;see cref=&quot;SkipjackEngine&quot; /&gt; inside &lt;see cref=&quot;Rfc3394WrapEngine&quot;/&gt;
+/// &lt;see href=&quot;https://www.hjp.at/doc/rfc/rfc3394.html&quot;/&gt;
+/// &lt;see href=&quot;https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38F.pdf&quot; /&gt;
+/// &lt;/summary&gt;
+public class Rfc3394Wrap
+{
+
+    /// &lt;summary&gt;
+    /// wraps unwrapped data to wrapped
+    /// &lt;/summary&gt;
+    /// &lt;param name=&quot;cparams&quot;&gt;&lt;see cref=&quot;ICipherParameters&quot;/&gt;&lt;/param&gt;
+    /// &lt;param name=&quot;unwrp&quot;&gt;&lt;see cref=&quot;T:byte[]&quot;/&gt; unwrapped&lt;/param&gt;
+    /// &lt;returns&gt;&lt;see cref=&quot;T:byte[]&quot;/&gt; wrapped&lt;/returns&gt;
+    public static byte[] Wrap(ICipherParameters cparams, byte[] unwrp)
+    {
+        ParamStruct parmS = CryptHelper.GetKeyIvParams(cparams);
+        if ((WrapCipher.RestLen = (8 - (unwrp.Length % 8))) &gt; 0)
+        {
+            byte[] restBytes = new byte[WrapCipher.RestLen];
+            unwrp = unwrp.TarBytes(
+              restBytes.FillWithZeros(WrapCipher.RestLen));
+        }
+        
+        IBlockCipher symmBlckC = new SkipjackEngine();
+        
+        Rfc3394WrapEngine wrpEng = new Rfc3394WrapEngine(symmBlckC);
+        wrpEng.Init(true, parmS.CipherParameters);
+        
+        byte[] wrapped = wrpEng.Wrap(unwrp, 0, unwrp.Length);
+
+        return wrapped;
+    }
+
+    /// &lt;summary&gt;
+    /// unwraps wrapped data to unwrapped
+    /// &lt;/summary&gt;
+    /// &lt;param name=&quot;cparams&quot;&gt;&lt;see cref=&quot;ICipherParameters&quot;/&gt;&lt;/param&gt;
+    /// &lt;param name=&quot;wrp&quot;&gt;&lt;see cref=&quot;T:byte[]&quot;/&gt; wrapped&lt;/param&gt;
+    /// &lt;returns&gt;&lt;see cref=&quot;T:byte[]&quot;/&gt; unwrapped&lt;/returns&gt;
+    public static byte[] UnWrap(ICipherParameters cparams, byte[] wrp)
+    {
+        ParamStruct parmS = CryptHelper.GetKeyIvParams(cparams);
+        
+        IBlockCipher symmBlckC = new SkipjackEngine();
+        
+        Rfc3394WrapEngine wrpEng = new Rfc3394WrapEngine(symmBlckC);
+        wrpEng.Init(false, parmS.CipherParameters);        
+        byte[] unwrp = wrpEng.Unwrap(wrp, 0, wrp.Length);
+
+        return EU.CqrXs.Crypt.EnDeCoding.
+            EnDeCodeHelper.GetBytesTrimNulls(unwrp);
+    }
+}
+</code></pre>
+</div>
+<h3 id="java-code-rfc3394wrap">Java Code Rfc3394Wrap</h3>
+<div class="small">
+<pre><code>package eu.cqrxs.crypt.cipher.wrap;
+
+import eu.cqrxs.crypt.cipher.CryptHelper;
+import eu.cqrxs.crypt.cipher.ParamStruct;
+import eu.cqrxs.crypt.encoding.EnDeCodeHelper;
+import org.bouncycastle.crypto.BlockCipher;
+import org.bouncycastle.crypto.CipherParameters;
+import org.bouncycastle.crypto.InvalidCipherTextException;
+import org.bouncycastle.crypto.engines.AESEngine;
+import org.bouncycastle.crypto.engines.AESWrapPadEngine;
+import org.bouncycastle.crypto.engines.RFC3394WrapEngine;
+import org.bouncycastle.crypto.engines.SkipjackEngine;
+import org.bouncycastle.crypto.params.KeyParameter;
+import org.bouncycastle.crypto.params.ParametersWithIV;
+
+/**
+ * Rfc3394Wrap uses {@link RFC3394WrapEngine}
+ */
+public class Rfc3394Wrap {
+    /**
+     * wraps unwrapped data to wrapped
+     * @param parameters {@link CipherParameters}
+     * @param unwrapped {@link byte[]}
+     * @return {@link byte[]} wrapped data
+     */
+    public static byte[] wrap(CipherParameters parameters, byte[] unwrapped) {
+        ParamStruct paramS = CryptHelper.getKeyIvParams(parameters);
+        int restLen = (8 - (unwrapped.length % 8));
+        if (restLen &gt; 0) {
+            byte[] restBytes = new byte[restLen];
+            unwrapped = CryptHelper.tarBytes(unwrapped, CryptHelper.fillWithZeros(restBytes, restLen));
+        }        
+        BlockCipher symmetricBlockCipher = new SkipjackEngine();
+        RFC3394WrapEngine wrapEngine = new RFC3394WrapEngine(symmetricBlockCipher);
+        wrapEngine.init(true, paramS.cipherParameters);
+
+        return wrapEngine.wrap(unwrapped, 0, unwrapped.length);
+    }
+
+    /**
+     * unwraps wrapped data to unwrapped
+     * @param parameters {@link CipherParameters}
+     * @param wrapped {@link byte[]}
+     * @return {@link byte[]} unwrapped data
+     */
+    public static byte[] unwrap(CipherParameters parameters, byte[] wrapped) {
+        ParamStruct paramS = CryptHelper.getKeyIvParams(parameters);
+        BlockCipher symmetricBlockCipher = new SkipjackEngine();
+        RFC3394WrapEngine wrapEngine = new RFC3394WrapEngine(symmetricBlockCipher);
+        wrapEngine.init(false, paramS.cipherParameters);
+        byte[] unwrapped = new byte[0];
+        try {
+            unwrapped = wrapEngine.unwrap(wrapped, 0, wrapped.length);
+        } catch (InvalidCipherTextException e) {
+            throw new RuntimeException(e);
+        }
+        return EnDeCodeHelper.getBytesTrimNulls(unwrapped);
+    }
+}</code></pre>
+</div>
 <h1 id="theory">Theory</h1>
-<h2 id="staged-symmetric-block-cipher-pipeline">8-staged symmetric block
-cipher pipeline</h2>
+<h2 id="staged-symmetric-cipher-pipeline">8-staged symmetric cipher
+pipeline</h2>
 <p>An eight staged symmetric block cipher crypto pipeline to improve
 advanced encryption standard based on meta DES, 3DES with P-Box
 S-Box.</p>
@@ -721,17 +1024,6 @@ style="width:100.0%" />
 data-label="fig:SymmetricBlockCipherHeader1stBlock"></span>Symmetric
 BlockCipher Header 1st Block</figcaption>
 </figure>
-<h3
-id="most-blockcipher-algorithms-break-on-a-lot-of-0-byte-inside">Most
-blockcipher algorithms break on a lot of 0 byte inside</h3>
-<p>Most blockcipher algorithms break, when you fill a &gt; 2x BLOCKSIZE
-(byte)0 inside a text or some other file. You can generate such a NULL
-block with linux dd:</p>
-<div class="small">
-<pre><code>sudo nice -n -17 dd if=/dev/zero of=/mnt/h/zeros.txt bs=4k  count=64</code></pre>
-</div>
-<p>That is why we have added a gzip, bzip2, zip before to compress
-illegal character blocks inside the file to encrypt.</p>
 <h3
 id="zenmatrix-a-simplest-possible-algortihm-to-basically-understand-symmetric-blockcipher">ZenMatrix
 a simplest possible algortihm to basically understand symmetric
@@ -1458,17 +1750,14 @@ stream.</p>
 <h3 id="streamciphers-provided-by-cryptpipe">StreamCiphers provided by
 CryptPipe</h3>
 <ul>
-<li><p>ChaCha20</p></li>
-<li><p>ChaCha7539</p></li>
+<li><p>ChaCha20, ChaCha7539, XChaCha20</p></li>
 <li><p>ISAAC</p></li>
-<li><p>HC128</p></li>
-<li><p>HC256</p></li>
+<li><p>HC128, HC256</p></li>
 <li><p>RC4</p></li>
-<li><p>Salsa20</p></li>
-<li><p>Vmpc</p></li>
-<li><p>VmpcKsa3</p></li>
-<li><p>XChaCha20</p></li>
-<li><p>XSalsa20</p></li>
+<li><p><a
+href="https://en.wikipedia.org/wiki/Salsa20#ChaCha_variant">Salsa20</a>,
+XSalsa20</p></li>
+<li><p>Vmpc, VmpcKsa3</p></li>
 </ul>
 <figure id="fig:placeholder">
 <img src="./StreamCipherx.png" style="width:60.0%" />
@@ -1485,12 +1774,24 @@ Authenticated encryption</a></p>
 CryptPipe</h3>
 <ul>
 <li><p>AesCcm</p></li>
-<li><p>AesGc</p></li>
+<li><p><a
+href="https://en.wikipedia.org/wiki/Galois/Counter_Mode">AesGcm</a></p></li>
 <li><p>Ascon</p></li>
+<li><p><a
+href="https://ascon.isec.tugraz.at/specification.htm">AsconAEAD128</a></p></li>
 <li><p><a
 href="https://en.wikipedia.org/wiki/ChaCha20-Poly1305">ChaCha20-Poly1305</a></p></li>
 </ul>
 <h3 id="chacha20-poly1305">ChaCha20-Poly1305</h3>
+<p>ChaCha20-Poly1305 is an <a
+href="https://en.wikipedia.org/wiki/Authenticated_encryption">authenticated
+encryption with associated data (AEAD)</a> algorithm, that combines the
+<a
+href="https://en.wikipedia.org/wiki/Salsa20#ChaCha_variant">ChaCha20</a>
+stream cipher with the message authentication code.[1] It has fast
+software performance, and, without hardware acceleration, is usually
+faster than <a
+href="https://en.wikipedia.org/wiki/Galois/Counter_Mode">AES-GCM</a>.</p>
 <figure id="fig:placeholder">
 <img src="./ChaCha20-Poly1305.png" style="width:60.0%" />
 <figcaption>Enter Caption</figcaption>
@@ -1503,240 +1804,25 @@ CryptPipe</h3>
 <li><p>Des3Wrap</p></li>
 <li><p><a
 href="https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs/Crypt/Cipher/Wrap/Rfc3394Wrap.cs">Rfc3394Wrap</a>
-with SkipJack,</p></li>
+with SkipJack (you can try every other sym. block cifre),</p></li>
 <li><p>SeedWrap</p></li>
 </ul>
-<h1 id="code-examples">Code Examples</h1>
-<h2 id="c-code-example">C# Code Example</h2>
+<h1 id="about">About</h1>
+<h2
+id="most-older-implementation-of-blockcipher-algorithms-broke-on-a-lot-of-0-byte-inside">Most
+older implementation of blockcipher algorithms broke on a lot of 0 byte
+inside</h2>
+<p>Most older implementation of blockciphe algorithms broke, when you
+fill a &gt; 2x BLOCKSIZE (byte)0 inside a text or some other file. You
+can generate such a NULL block with linux dd:</p>
 <div class="small">
-<pre><code>string s = &quot;This is another text to test CipherPipe en-/decryption.&quot;;
-string hash = KeyHash.Hex.Hash(key), key = &quot;myKey&quot;, 
-        hashIv = KeyHash.Hex.Hash(key);
-    
-// 1. C\# constructing a CipherPipe with parameter key and hash
-CipherPipe cPipe = new CipherPipe(key, hash, EncodingType.Base64,
-    ZipType.None, KeyHash.Hex, CipherMode2.CFB);
-        
-// 2. constructing with an array of ciphers, e.g. BlowFish;TwoFish;ThreeFish
-string algos = &quot;BlowFish;TwoFish;ThreeFish&quot;;
-CipherEnum[] pipeAlgos = CipherEnumExtensions.ParsePipeText(algos);
-cPipe = new CipherPipe(pipeAlgos, 8, EncodingType.Base64,
-    ZipType.None, KeyHash.Hex, CipherMode2.CFB);    
-                
-// 3. calling CipherPipe encrypt text
-string encryptext = cPipe.EncrpytTextGoRounds(s, key, hashIv, 
-    EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB);
-                            
-// 4. calling CipherPipe encrypt bytes
-byte[] cbytes = cPipe.EncryptEncodeBytes(
-    System.Text.Encoding.Utf8.GetBytes(s), key, hashIv,
-    EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB); 
-                        
-// 5. calling CipherPipe decrypt text
-string dcrypt = cPipe.DecryptTextRoundsGo(encryptext, key, hashIv, 
-    EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB);
-                          
-// 6. calling CipherPipe decypt bytes
-byte[] outBytes = cPipe.DecodeDecrpytBytes(cbytes, key, hashIv, 
-    EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB);
-                            </code></pre>
+<pre><code>sudo nice -n -17 dd if=/dev/zero of=/mnt/h/zeros.txt bs=4k  count=64</code></pre>
 </div>
-<h2 id="java-example">Java Example</h2>
-<div class="small">
-<pre><code>boolean reverseDirection = false; // vars we need later for cipher pipe
-ZipType zipType = ZipType.None;
-EncodeEnum encodingType = EncodeEnum.None;
-KeyHash keyHash = KeyHash.Hex;
-String inString = &quot;Hallo, byte[] inside String will converted soonly!&quot;, 
-    outString = &quot;&quot;, passKey = &quot;MySecureKey&quot;;
-String optCryptAlgos = &quot;Aes,Des,Des3,Blowfish,Fish2,Fish3&quot;;
-String[] algos = optCryptAlgos.split(&quot;,;:&quot;);   
-byte[] outBytes = null, inBytes = inString.getBytes(StandardCharsets.UTF_8);
-    
-CipherPipe pipe;  // Create cipher pipe 4 en-/decrypting
-if (passKey == null || passKey.isEmpty() || algos.length &gt; 0) {
-    pipe =  new CipherPipe(algos, Constants.MAX_PIPE_LEN,
-        encodingType, zipType, keyHash, CipherMode2.CFB); // ECB default 
-    verbout(&quot;Created pipe without passkey: &quot; + pipe.getPipeString());
-} else {
-    pipe = new CipherPipe(passKey, keyHash.hash(passKey),
-        encodingType, zipType, keyHash, CipherMode2.CFB); // ECB default
-    verbout(&quot;Created pipe with passkey=&quot; + passKey + &quot; pipe=&quot; +     
-        pipe.getPipeString());
-}
-if (!reverseDirection) { // encrypt
-    PrintPipe(pipe, reverseDirection);        
-    try { // CipherPipe encrypt encode
-        passKey = (passKey.length() == 0) ? &quot; &quot; : passKey;
-        outBytes = pipe.encryptEncodeBytes(inBytes, passKey,
-                keyHash.hash(passKey), encodingType, zipType, 
-                keyHash, CipherMode2.CFB);
-    } catch (Exception exi) {
-        exi.printStackTrace();
-    }
-    outString = new String(outBytes);
-} else { // decrypt
-    String inString = new String(inBytes);
-    PrintPipe(pipe, reverseDirection);        
-    try { // CipherPipe decode decrypt
-        passKey = (passKey == null || passKey.isEmpty()) ? &quot;&quot; : passKey;
-        outBytes = pipe.decodeDecrpytBytes(inBytes, passKey,
-            (passKey.isEmpty() ? &quot;&quot; : keyHash.hash(passKey)),
-            encodingType, zipType, keyHash, CipherMode2.CFB); 
-    } catch (Exception exi) {
-        exi.printStackTrace();
-    }
-}</code></pre>
-</div>
-<h3 id="c-code-rfc3394wrap">C# Code Rfc3394Wrap</h3>
-<div class="small">
-<pre><code>using EU.CqrXs.Util;
-using Org.BouncyCastle.Crypto;
-using Org.BouncyCastle.Crypto.Engines;
-
-/// &lt;summary&gt;
-/// Rfc3394Wrap uses &lt;see cref=&quot;SkipjackEngine&quot; /&gt; inside &lt;see cref=&quot;Rfc3394WrapEngine&quot;/&gt;
-/// &lt;see href=&quot;https://www.hjp.at/doc/rfc/rfc3394.html&quot;/&gt;
-/// &lt;see href=&quot;https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-38F.pdf&quot; /&gt;
-/// &lt;/summary&gt;
-public class Rfc3394Wrap
-{
-
-    /// &lt;summary&gt;
-    /// wraps unwrapped data to wrapped
-    /// &lt;/summary&gt;
-    /// &lt;param name=&quot;cparams&quot;&gt;&lt;see cref=&quot;ICipherParameters&quot;/&gt;&lt;/param&gt;
-    /// &lt;param name=&quot;unwrp&quot;&gt;&lt;see cref=&quot;T:byte[]&quot;/&gt; unwrapped&lt;/param&gt;
-    /// &lt;returns&gt;&lt;see cref=&quot;T:byte[]&quot;/&gt; wrapped&lt;/returns&gt;
-    public static byte[] Wrap(ICipherParameters cparams, byte[] unwrp)
-    {
-        ParamStruct parmS = CryptHelper.GetKeyIvParams(cparams);
-        if ((WrapCipher.RestLen = (8 - (unwrp.Length % 8))) &gt; 0)
-        {
-            byte[] restBytes = new byte[WrapCipher.RestLen];
-            unwrp = unwrp.TarBytes(
-              restBytes.FillWithZeros(WrapCipher.RestLen));
-        }
-        
-        IBlockCipher symmBlckC = new SkipjackEngine();
-        
-        Rfc3394WrapEngine wrpEng = new Rfc3394WrapEngine(symmBlckC);
-        wrpEng.Init(true, parmS.CipherParameters);
-        
-        byte[] wrapped = wrpEng.Wrap(unwrp, 0, unwrp.Length);
-
-        return wrapped;
-    }
-
-    /// &lt;summary&gt;
-    /// unwraps wrapped data to unwrapped
-    /// &lt;/summary&gt;
-    /// &lt;param name=&quot;cparams&quot;&gt;&lt;see cref=&quot;ICipherParameters&quot;/&gt;&lt;/param&gt;
-    /// &lt;param name=&quot;wrp&quot;&gt;&lt;see cref=&quot;T:byte[]&quot;/&gt; wrapped&lt;/param&gt;
-    /// &lt;returns&gt;&lt;see cref=&quot;T:byte[]&quot;/&gt; unwrapped&lt;/returns&gt;
-    public static byte[] UnWrap(ICipherParameters cparams, byte[] wrp)
-    {
-        ParamStruct parmS = CryptHelper.GetKeyIvParams(cparams);
-        
-        IBlockCipher symmBlckC = new SkipjackEngine();
-        
-        Rfc3394WrapEngine wrpEng = new Rfc3394WrapEngine(symmBlckC);
-        wrpEng.Init(false, parmS.CipherParameters);        
-        byte[] unwrp = wrpEng.Unwrap(wrp, 0, wrp.Length);
-
-        return EU.CqrXs.Crypt.EnDeCoding.
-            EnDeCodeHelper.GetBytesTrimNulls(unwrp);
-    }
-}
-</code></pre>
-</div>
-<h3 id="java-code-rfc3394wrap">Java Code Rfc3394Wrap</h3>
-<div class="small">
-<pre><code>package eu.cqrxs.crypt.cipher.wrap;
-
-import eu.cqrxs.crypt.cipher.CryptHelper;
-import eu.cqrxs.crypt.cipher.ParamStruct;
-import eu.cqrxs.crypt.encoding.EnDeCodeHelper;
-import org.bouncycastle.crypto.BlockCipher;
-import org.bouncycastle.crypto.CipherParameters;
-import org.bouncycastle.crypto.InvalidCipherTextException;
-import org.bouncycastle.crypto.engines.AESEngine;
-import org.bouncycastle.crypto.engines.AESWrapPadEngine;
-import org.bouncycastle.crypto.engines.RFC3394WrapEngine;
-import org.bouncycastle.crypto.engines.SkipjackEngine;
-import org.bouncycastle.crypto.params.KeyParameter;
-import org.bouncycastle.crypto.params.ParametersWithIV;
-
-/**
- * Rfc3394Wrap uses {@link RFC3394WrapEngine}
- */
-public class Rfc3394Wrap {
-    /**
-     * wraps unwrapped data to wrapped
-     * @param parameters {@link CipherParameters}
-     * @param unwrapped {@link byte[]}
-     * @return {@link byte[]} wrapped data
-     */
-    public static byte[] wrap(CipherParameters parameters, byte[] unwrapped) {
-        ParamStruct paramS = CryptHelper.getKeyIvParams(parameters);
-        int restLen = (8 - (unwrapped.length % 8));
-        if (restLen &gt; 0) {
-            byte[] restBytes = new byte[restLen];
-            unwrapped = CryptHelper.tarBytes(unwrapped, CryptHelper.fillWithZeros(restBytes, restLen));
-        }        
-        BlockCipher symmetricBlockCipher = new SkipjackEngine();
-        RFC3394WrapEngine wrapEngine = new RFC3394WrapEngine(symmetricBlockCipher);
-        wrapEngine.init(true, paramS.cipherParameters);
-
-        return wrapEngine.wrap(unwrapped, 0, unwrapped.length);
-    }
-
-    /**
-     * unwraps wrapped data to unwrapped
-     * @param parameters {@link CipherParameters}
-     * @param wrapped {@link byte[]}
-     * @return {@link byte[]} unwrapped data
-     */
-    public static byte[] unwrap(CipherParameters parameters, byte[] wrapped) {
-        ParamStruct paramS = CryptHelper.getKeyIvParams(parameters);
-        BlockCipher symmetricBlockCipher = new SkipjackEngine();
-        RFC3394WrapEngine wrapEngine = new RFC3394WrapEngine(symmetricBlockCipher);
-        wrapEngine.init(false, paramS.cipherParameters);
-        byte[] unwrapped = new byte[0];
-        try {
-            unwrapped = wrapEngine.unwrap(wrapped, 0, wrapped.length);
-        } catch (InvalidCipherTextException e) {
-            throw new RuntimeException(e);
-        }
-        return EnDeCodeHelper.getBytesTrimNulls(unwrapped);
-    }
-}</code></pre>
-</div>
+<p>That is why we have added a gzip, bzip2, zip before to compress
+illegal character blocks inside the file to encrypt.</p>
 <h2 id="good-luck">Good luck!</h2>
 <p>We hope you find PermAgainCrypt useful, and good luck. To contact me,
 use the contacts at <a href="https://heinrichelsigan.area23.at"
 class="uri">https://heinrichelsigan.area23.at</a>.</p>
-<h2 id="about">About me:</h2>
-<div>
-<p>Hi, I’m <a href="https://heinrichelsigan.area23.at/">Heinrich
-Elsigan</a> I am interested in C#, Java, MSSQL, .Net Core, Android and
-politics, society and the future; currently working as freelancer (one
-person company) and planning a secure endpoint 2 endpoint chat and
-looking to collaborate on reviews for other repositories and projects.
-Article written in LaTeX.</p>
-<ol>
-<li><p>personal tech and political blog <a
-href="https://area23-at.blogspot.com/">blog.area23.at</a></p></li>
-<li><p>GitHub repositories <a
-href="https://github.com/heinrichelsigan">github.com/heinrichelsigan/</a></p></li>
-<li><p>StackOverflow <a
-href="https://stackoverflow.com/users/12213151/heinrich-elsigan?tab=profile">stackoverflow.com/users/12213151/heinrich-elsigan</a></p></li>
-<li><p>Curriculum vitae <a
-href="https://heinrichelsigan.area23.at/cv">heinrichelsigan.area23.at/cv</a></p></li>
-<li><p>live demo .Net <a
-href="https://area23.at/net/">area23.at/net</a></p></li>
-</ol>
-</div>
-
 </body>
 </html>
