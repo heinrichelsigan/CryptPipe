@@ -29,7 +29,8 @@ public class Constants {
 
 	public final static boolean CQR_ENCRYPT = true;
 	public final static boolean ZEN_MATRIX_SYMMETRIC = false;
-
+	public final static byte[] GCM_MAC_BYTES = { (byte)0x1c, (byte)0x79, (byte)0x2d, (byte)0x3e, (byte)0x62 };
+	public final static String GCM_MAC = "1c:79:2d:3e:38:62";
 
 	public final static int BACKLOG = 8;
 	public final static int CHAT_PORT = 7777;

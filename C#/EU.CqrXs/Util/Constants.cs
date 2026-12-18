@@ -54,6 +54,10 @@ namespace EU.CqrXs.Util
 
         public const bool PIPE_BUILD_MULTI_SAME_CIPHERS = false;
 
+        
+        public static readonly byte[] GCM_MAC_BYTES =  { (byte)0x1c, (byte)0x79, (byte)0x2d, (byte)0x3e, (byte)0x38, (byte)0x62 };
+        public static readonly string GCM_MAC = "1c:79:2d:3e:38:62";
+        
         public const bool CQR_ENCRYPT = true;
         public const bool ZEN_MATRIX_SYMMETRIC = false;
 

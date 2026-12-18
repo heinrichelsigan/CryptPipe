@@ -5,10 +5,8 @@ META-INF\versions\26\eu\cqrxs\console\CryptConsole.java
 META-INF\versions\26\eu\cqrxs\console\OptEnum.java
 META-INF\versions\26\eu\cqrxs\crypt\cipher\aead\AeadCipher.java
 META-INF\versions\26\eu\cqrxs\crypt\cipher\aead\AsconAeadCipher.java
-META-INF\versions\26\eu\cqrxs\crypt\cipher\aead\CcmAeadCipher.java
+META-INF\versions\26\eu\cqrxs\crypt\cipher\aead\CcmGcmAeadCipher.java
 META-INF\versions\26\eu\cqrxs\crypt\cipher\aead\ChaChaPoly.java
-META-INF\versions\26\eu\cqrxs\crypt\cipher\aead\FF3_1_FPE.java
-META-INF\versions\26\eu\cqrxs\crypt\cipher\aead\GcmAeadCipher.java
 META-INF\versions\26\eu\cqrxs\crypt\cipher\asymmetric\RsaCipher.java
 META-INF\versions\26\eu\cqrxs\crypt\cipher\CipherEnum.java
 META-INF\versions\26\eu\cqrxs\crypt\cipher\CipherMode2.java
@@ -62,10 +60,8 @@ eu\cqrxs\console\CryptConsole.class
 eu\cqrxs\console\OptEnum.class
 eu\cqrxs\crypt\cipher\aead\AeadCipher.class
 eu\cqrxs\crypt\cipher\aead\AsconAeadCipher.class
-eu\cqrxs\crypt\cipher\aead\CcmAeadCipher.class
+eu\cqrxs\crypt\cipher\aead\CcmGcmAeadCipher.class
 eu\cqrxs\crypt\cipher\aead\ChaChaPoly.class
-eu\cqrxs\crypt\cipher\aead\FF3_1_FPE.class
-eu\cqrxs\crypt\cipher\aead\GcmAeadCipher.class
 eu\cqrxs\crypt\cipher\asymmetric\RsaCipher.class
 eu\cqrxs\crypt\cipher\CipherEnum.class
 eu\cqrxs\crypt\cipher\CipherMode2.class
@@ -192,7 +188,9 @@ eu\cqrxs\gui\img\hc256.png
 eu\cqrxs\gui\img\ff3_1fpe.png
 eu\cqrxs\gui\img\vmpc.png
 eu\cqrxs\gui\img\aeswrappad.png
+eu\cqrxs\gui\img\rfc3211wrap.png
 eu\cqrxs\gui\img\rfc3394wrap.png
+eu\cqrxs\gui\img\rfc5649wrap.png
 eu\cqrxs\gui\img\des3wrap.png
 eu\cqrxs\gui\img\seedwrap.png
 eu\cqrxs\gui\img\vmpcksa3.png

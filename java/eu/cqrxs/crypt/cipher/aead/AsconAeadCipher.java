@@ -96,7 +96,7 @@ public class AsconAeadCipher {
 
 
     /**
-     * asconAEADDecrypt uses {@link AsconCipher} to decrypt
+     * asconAEADDecrypt uses {@link AsconEngine} to decrypt
      *
      * @param parameters {@link CipherParameters}
      * @param cipherData {@link byte[]} encrypted cipher data

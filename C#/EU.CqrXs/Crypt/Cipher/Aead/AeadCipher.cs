@@ -29,9 +29,9 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             switch (cipher)
             {
                 case CipherEnum.AesCcm:
-                    return CcmAeadCipher.ccmAEADNoPaddingEncrypt(parameters, plainTextData);
+                    return CcmGcmAeadCipher.ccmAEADNoPaddingEncrypt(parameters, plainTextData);
                 case CipherEnum.AesGcm:
-                    return GcmAeadCipher.gcmAEADEncrypt(parameters, plainTextData);
+                    return CcmGcmAeadCipher.gcmAEADEncrypt(parameters, plainTextData);
                 case CipherEnum.Ascon:
                     return AsconAeadCipher.asconAEADEncrypt(parameters, plainTextData);
                 case CipherEnum.AsconAead128:
@@ -61,13 +61,13 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             switch (cipher)
             {
                 case CipherEnum.AesCcm:
-                    return CcmAeadCipher.ccmAEADNoPaddingDecrypt(parameters, cipherTextData);
+                    return CcmGcmAeadCipher.ccmAEADNoPaddingDecrypt(parameters, cipherTextData);
                 case CipherEnum.AesGcm:
-                    return GcmAeadCipher.gcmAEADDecrypt(parameters, cipherTextData);
+                    return CcmGcmAeadCipher.gcmAEADDecrypt(parameters, cipherTextData);
                 case CipherEnum.Ascon:
                     return AsconAeadCipher.asconAEADDecrypt(parameters, cipherTextData);
                 case CipherEnum.AsconAead128:
-                    return AsconAeadCipher.asconAEADDecrypt(parameters, cipherTextData);
+                    return AsconAeadCipher.asconAEAD128Decrypt(parameters, cipherTextData);
                 case CipherEnum.ChachaPoly:
                     return ChaChaPoly.chacha20poly1305AEADDecrypt(parameters, cipherTextData);
                 // case CipherEnum.Ff3_1Fpe:

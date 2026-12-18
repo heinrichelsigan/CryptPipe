@@ -44,8 +44,7 @@
     <Compile Include="Crypt\Cipher\CipherModeExtensions.cs" />
     <Compile Include="Crypt\Cipher\Aead\ChaCha20Poly.cs" />
     <Compile Include="Crypt\Cipher\Aead\AsconAeadCipher.cs" />
-    <Compile Include="Crypt\Cipher\Aead\GcmAeadCipher.cs" />
-    <Compile Include="Crypt\Cipher\Aead\CcmAeadCipher.cs" />
+    <Compile Include="Crypt\Cipher\Aead\CcmGcmAeadCipher.cs" />
     <Compile Include="Crypt\Cipher\Aead\AeadCipher.cs" />
     <Compile Include="Crypt\Cipher\Aead\FF3_1_FPE.cs" />
     <Compile Include="Crypt\Cipher\ParamStruct.cs" />

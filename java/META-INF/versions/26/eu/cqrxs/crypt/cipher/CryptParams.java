@@ -360,17 +360,28 @@ public class CryptParams {
                 setKeyIvLen(32, 12);
                 break;
 
-            case CipherEnum.AesWrapPad:
+			case CipherEnum.AesWrapPad:
+			case CipherEnum.AriaWrapPad:
                 blockCipher = new AESEngine();
                 setKeyIvLen(16, 4);
                 break;
 
-            case CipherEnum.Des3Wrap:
-            case CipherEnum.SeedWrap:
-            case CipherEnum.Rfc3394Wrap:
+			case CipherEnum.CamelliaWrap:
+			case CipherEnum.Des3Wrap:
+			case CipherEnum.RC2Wrap:
+			case CipherEnum.Rfc3211Wrap:
+			case CipherEnum.Rfc3394Wrap:
+			case CipherEnum.Rfc5649Wrap:               
+			case CipherEnum.SeedWrap:
                 blockCipher = new AESEngine();
                 setKeyIvLen(16, 8);
                 break;
+				
+
+			case CipherEnum.DstuWrap:
+				blockCipher = new AESEngine();
+				setKeyIvLen(32, 16);
+				break;				
 
             default:
                 blockCipher = new AESEngine();

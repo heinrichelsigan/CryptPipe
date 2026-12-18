@@ -19,9 +19,9 @@ public class AeadCipher {
     public static byte[] encrypt(CipherEnum cipher, CipherParameters parameters, byte[] plainData)  {
 
         if (cipher == CipherEnum.AesCcm)
-            return CcmAeadCipher.ccmAEADNoPaddingEncrypt(parameters, plainData);
+            return CcmGcmAeadCipher.ccmAEADNoPaddingEncrypt(parameters, plainData);
         if (cipher == CipherEnum.AesGcm)
-            return GcmAeadCipher.gcmAEADDecrypt(parameters, plainData);
+            return CcmGcmAeadCipher.gcmAEADEncrypt(parameters, plainData);
         else if (cipher == CipherEnum.Ascon)
             return AsconAeadCipher.asconAEADEncrypt(parameters, plainData);
         else if (cipher == CipherEnum.AsconAead128)
@@ -47,9 +47,9 @@ public class AeadCipher {
     public static byte[] decrypt(CipherEnum cipher, CipherParameters parameters, byte[] cipherData) {
 
         if (cipher == CipherEnum.AesCcm)
-            return CcmAeadCipher.ccmAEADNoPaddingDecrypt(parameters, cipherData);
+            return CcmGcmAeadCipher.ccmAEADNoPaddingDecrypt(parameters, cipherData);
         if (cipher == CipherEnum.AesGcm)
-            return GcmAeadCipher.gcmAEADDecrypt(parameters, cipherData);
+            return CcmGcmAeadCipher.gcmAEADDecrypt(parameters, cipherData);
         else if (cipher == CipherEnum.Ascon)
             return AsconAeadCipher.asconAEADDecrypt(parameters, cipherData);
         else if (cipher == CipherEnum.AsconAead128)

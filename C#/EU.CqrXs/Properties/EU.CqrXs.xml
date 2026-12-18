@@ -106,9 +106,9 @@
             <param name="cipherData">encrypted cipher data</param>
             <returns>decrypted data <see cref="T:byte[]"/> </returns>
         </member>
-        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.CcmAeadCipher">
+        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.CcmGcmAeadCipher">
             <summary>
-            Aes Ccm AEAD Cipher
+            CcmAeadCipher and GcmAeadCipher 
             </summary>
         </member>
         <member name="T:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher">
