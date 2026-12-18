@@ -60,6 +60,7 @@ public enum CipherEnum  {
     AesLight(0x1b),
     ZenMatrix(0x1c),
 
+	// StreamCipher
     Salsa20(0x1d),
     ChaCha( 0x1e),
     ChaCha7539(0x1f),
@@ -72,33 +73,47 @@ public enum CipherEnum  {
     XChaCha20 ( 0x26),
     XSalsa20 ( 0x27),
 
+	// AEADCipher
     AesCcm (0x28),
     AesGcm (0x29),
     Ascon (0x2a),
     ChachaPoly (0x2b),
-    // Ff3_1Fpe (0x2c),
-
+	
+	// WrapCipher
     AesWrapPad (0x2c),
     Des3Wrap (0x2d),
     SeedWrap (0x2e),
     Rfc3394Wrap (0x2f),
-    // RC2Wrap  (0x2f),
 
+	// non bc classical implemented algorithms
     ZenMatrix3(0x30),
     JAes(0x31),
     ZenMatrix2(0x32),
 
-
+	// several other wrap and few aead ciphers
     CamelliaWrap (0x33),
     AriaWrapPad (0x34),
     DstuWrap (0x35),
     RC2Wrap (0x36),
 
     AsconAead128 (0x37),
-    Ff3_1Fpe (0x38),
+	Rfc3211Wrap (0x38),
+	Rfc5649Wrap (0x39),
+    /* Ff3_1Fpe (0x3a), */
 
+	// asymmetric rsa cipher
     Rsa(0x40)
-    /* DH(0x22) */
+	/*
+	// different asymmetric and key exchange algorithms
+	Dsa (0x41),
+	DH (0x42),
+	Ecdsa (0x43),
+	Ed25519 (0x44),
+	Ed448 (0x45),
+	X25519 (0x46),
+	X448 (0x47),
+	GPG (0x48)
+    */
     ;
 
     /**
@@ -192,7 +207,7 @@ public enum CipherEnum  {
             case AesGcm:        return 'G';
             case Ascon:         return 'n';
             case ChachaPoly:    return 'P';
-           // case Ff3_1Fpe:      return 'p';
+
             case AesWrapPad:    return 'p';
             case Des3Wrap:      return 'w';
             case SeedWrap:      return 'W';
@@ -207,8 +222,10 @@ public enum CipherEnum  {
             case DstuWrap:      return 'O';
             case RC2Wrap:       return 'o';
 
+			case Rfc3211Wrap: 	return 'x';
+			case Rfc5649Wrap: 	return 'X';
             case AsconAead128:  return 'Y';
-            case Ff3_1Fpe:      return 'y';
+            //  Ff3_1Fpe:      return 'y';
 
             case Rsa:           return '%';        // RSA asymmetric cipher
 

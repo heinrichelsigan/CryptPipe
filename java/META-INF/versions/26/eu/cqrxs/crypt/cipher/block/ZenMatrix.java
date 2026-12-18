@@ -7,7 +7,7 @@
  * <a href="https://heinrichelsigan.area23.at">heinrichelsigan.area23.at</a>
  */
 
-package eu.cqrxs.crypt.cipher.symmetric;
+package eu.cqrxs.crypt.cipher.block;
 
 import eu.cqrxs.crypt.cipher.CryptHelper;
 import eu.cqrxs.crypt.hash.KeyHash;
@@ -25,16 +25,17 @@ import org.bouncycastle.crypto.params.KeyParameter;
 import org.bouncycastle.crypto.params.ParametersWithIV;
 
 /**
- * ZenMatrix2  wrapper class
+ * CryptBouncyCastle generic crypt wrapper class
  * great thanks to the legion of bouncycastle.com
  */
-public class ZenMatrix2 extends ZenMatrix implements BlockCipher  {
+public class ZenMatrix implements BlockCipher  {
 
-    private final static String SYMMCIPHERALGONAME = "ZenMatrix2";
-    public final static int ZEN_SIZE = 0x100;
-    static int BLOCK_SIZE = 256;
-   
-   
+    private final static String SYMMCIPHERALGONAME = "ZenMatrix";
+    public final static int ZEN_SIZE = 0x10;
+    static int BLOCK_SIZE = 16;
+    final static int[] BLOCK_SIZES = { 16, 64, 128, 256, 1024, 4096, 16384, 65536 };
+    boolean initialised = false, symmetric = false, forEncryption;
+
     final static byte[] matrixPermutationBase = {
             0x0, 0x1, 0x2, 0x3, 
 			0x4, 0x5, 0x6, 0x7,
@@ -47,7 +48,7 @@ public class ZenMatrix2 extends ZenMatrix implements BlockCipher  {
             0x4,    0xd,    0xa,    0x7,
             0xb,    0x2,    0x0,    0x6
     };
-    protected byte[] privateBytes2 = new byte[0x10];
+    protected byte[] privateBytes = new byte[0x10];
 
     public byte[] matrixPermutationKey;
     protected byte[] _inverseMatrix = new byte[0];
@@ -78,10 +79,9 @@ public class ZenMatrix2 extends ZenMatrix implements BlockCipher  {
     @Override
     public void reset() {
 		byte sbcnt = 0x0;
-		super.reset();
         matrixPermutationKey = new byte[0x10];
         for (byte s : matrixPermutationBase)  {
-            privateBytes2[sbcnt % 0x10] = (byte)0x0;
+            privateBytes[sbcnt % 0x10] = (byte)0x0;
             matrixPermutationKey[sbcnt++] = s;
         }
         _inverseMatrix = buildInverseMatrix(matrixPermutationKey, 0x10);
@@ -95,12 +95,11 @@ public class ZenMatrix2 extends ZenMatrix implements BlockCipher  {
             throw new IllegalArgumentException("parameters: only KeyParameter or ParametersWithIV expected.");
 
 		reset();
-		super.init(forEncryption, parameters);
 		this.forEncryption = forEncryption;
 		DbgWriter.msg(("ZenMatrix init(boolean forEncryption = " + String.valueOf(forEncryption) + ", ...) ..."), false);
 				
         try  {
-            this.privateBytes2 = ((KeyParameter)parameters).getKey();
+            this.privateBytes = ((KeyParameter)parameters).getKey();
         }  catch (Exception ex) {
             DbgWriter.msgex(ex, true);
         }
@@ -115,11 +114,11 @@ public class ZenMatrix2 extends ZenMatrix implements BlockCipher  {
             if (bKey.length == 0 && bIv.length == 0)
                 throw new IllegalArgumentException("parameters: KeyParameter and/or ParametersWithIV contain a null or empty key or iv.");
 
-            this.privateBytes2 = CryptHelper.tarBytes(bKey, bIv);
-			DbgWriter.msg(("\tprivateBytes2.lenght = " + privateBytes2.length +  " bKey.length = " + bKey.length +  " bIv.length = " + bIv.length), false);
+            this.privateBytes = CryptHelper.getKeyHashBytes(bKey, bIv, 0x10);
+			DbgWriter.msg(("\tprivateBytes.lenght = " + privateBytes.length +  " bKey.length = " + bKey.length +  " bIv.length = " + bIv.length), false);
         }
 										        
-		genBuildWithBytes(privateBytes2, false);
+		genBuildWithBytes(privateBytes, false);
         initialised = true;
     }
 
@@ -135,7 +134,7 @@ public class ZenMatrix2 extends ZenMatrix implements BlockCipher  {
     @Override
     public int processBlock(byte[] inBuf, int inOff, byte[] outBuf, int outOff)
             throws DataLengthException, IllegalStateException {
-        if (privateBytes2 == null)
+        if (privateBytes == null)
             throw new RuntimeException(SYMMCIPHERALGONAME + " engine not initialised");
 
         // int len = BLOCK_SIZE;
@@ -163,7 +162,7 @@ public class ZenMatrix2 extends ZenMatrix implements BlockCipher  {
             for (aCnt = 0, bCnt = 0; aCnt < BLOCK_SIZE; aCnt++)  {
                 byte b = inOffBuf[aCnt];
                 byte mappedByte;
-                mappedByte = mapByteValue2(b, forEncryption)[0];
+                mappedByte = mapByteValue(b, forEncryption)[0];
                 byte sm = forEncryption ? matrixPermutationKey[aCnt % 0x10] : _inverseMatrix[aCnt % 0x10];
                 int pos = bCnt + ((int)sm) % 0x10;
                 processed[pos] = mappedByte;
@@ -187,11 +186,16 @@ public class ZenMatrix2 extends ZenMatrix implements BlockCipher  {
     /* #endregion IBlockCipher interface */
     /* #region ctor_init_gen_reverse */
 
+    public ZenMatrix() {
+        this(16);
+    }
+
+
     /**
      * public constructor
      * @param bs
      */
-    public ZenMatrix2(int bs)  {
+    public ZenMatrix(int bs)  {
         for (int i = 0; i < BLOCK_SIZES.length; i++)  {
             if (bs == BLOCK_SIZES[i])
                 BLOCK_SIZE = BLOCK_SIZES[i];
@@ -201,12 +205,12 @@ public class ZenMatrix2 extends ZenMatrix implements BlockCipher  {
 
 
     /**
-     * initializes a {@link ZenMatrix2} with secret user key string and hash iv
+     * initializes a {@link ZenMatrix} with secret user key string and hash iv
      * @param secretKey user's secret key
      * @param hashIV private key hash iv string
      * @param fullSymmetric fullSymmetric means that zen matrix is it's inverse element and decrypts back to plain text, when encrypting twice or ²
      */
-    public ZenMatrix2(String secretKey, String hashIV, boolean fullSymmetric) {
+    public ZenMatrix(String secretKey, String hashIV, boolean fullSymmetric) {
         this(16);
         if (secretKey.isEmpty())
             throw new IllegalArgumentException("secretKey is null or empty");
@@ -220,30 +224,32 @@ public class ZenMatrix2 extends ZenMatrix implements BlockCipher  {
 
 
     /**
-     * initializes a {@link ZenMatrix2} with secret user key string and hash iv
+     * initializes a {@link ZenMatrix} with secret user key string and hash iv
      * @param secretKey user's secret key
      * @param hashIV private key hash iv string
      * @param fullSymmetric fullSymmetric means that zen matrix is it's inverse element and decrypts back to plain text, when encrypting twice or ²
      * @param keyHash {@link KeyHash} is used, when hash iv is null or empty to get new hash iv from user key
      */
-    public ZenMatrix2(String secretKey, String hashIV, boolean fullSymmetric, KeyHash keyHash) {
+    public ZenMatrix(String secretKey, String hashIV, boolean fullSymmetric, KeyHash keyHash) {
         this(secretKey, String.valueOf(hashIV.isEmpty() ? keyHash.hash(secretKey) : hashIV), fullSymmetric);
     }
 
 
     /***
-     * initializes a {@link ZenMatrix2} with an array of key bytes
+     * initializes a {@link ZenMatrix} with an array of key bytes
      * @param keyBytes user key bytes to init algorithm instance
      * @param fullSymmetric if true inverse matrix is same as encrypt matrix V * M * M = V * M * MInverse = V
      */
-    public ZenMatrix2(byte[] keyBytes, boolean fullSymmetric) {
+    public ZenMatrix(byte[] keyBytes, boolean fullSymmetric) {
         this(16);
         genBuildWithBytes(keyBytes, fullSymmetric);
     }
 
 
+    
+
     /**
-     * Generates / builds a ZenMatrix2 with key bytes
+     * Generates / builds a ZenMatrix with key bytes
      * @param keyBytes users keybytes created by users key and key hash iv
      *                  must have at least 4 bytes and will be truncated after
      *                  16 bytes only the first 16 bytes will be taken from keyBytes for {@link ZenMatrix}
@@ -251,17 +257,16 @@ public class ZenMatrix2 extends ZenMatrix implements BlockCipher  {
      */
     protected void genBuildWithBytes(byte[] keyBytes, boolean fullSymmetric)  {
         if ((keyBytes == null || keyBytes.length < 4))
-            throw new RuntimeException("byte[] keyBytes is null or keyBytes.length < 4");
+            throw new RuntimeException("byte[] keyBytes is null or keyBytes.Length < 4");
 
 		symmetric = fullSymmetric;
-		super.genBuildWithBytes(keyBytes, fullSymmetric);
 		
 		String kbs = "ZenMatrix genBuildWithBytes(byte keyBytes.length =" + keyBytes.length + ", fullSymmetric " +  fullSymmetric + ")\n\tKeyBytes = ";				
         for (int j = 0; j < keyBytes.length; kbs += String.format("%x", keyBytes[j++]));
 		DbgWriter.msg(kbs, false);
         // InitMatrixSymChiffer();
         int ba = 0, bb = 0;
-        System.arraycopy(keyBytes, 0, privateBytes2, 0, Math.min(keyBytes.length, 0x10));
+        System.arraycopy(keyBytes, 0, privateBytes, 0, Math.min(keyBytes.length, 0x10));
 		
         byte[] permutationKeyHash = new byte[0];
 		ArrayList<Byte> byteList = new ArrayList<Byte>();
@@ -270,22 +275,15 @@ public class ZenMatrix2 extends ZenMatrix implements BlockCipher  {
         // MatrixDict is only needed, when (fullSymmetric == true)
         HashMap<Byte, Byte> matrixDict = new HashMap<Byte, Byte>();
 
-		if (keyBytes.length < 0x10) {
-			// Simplest method to fill deterministic up privateBytes2 from keyBytes with keyBytes.length < 16
-			for (int i = keyBytes.length; i < 0x10; i++)
-			{
-				   if (i < 0x08)
-					  privateBytes2[i] = (byte)keyBytes[i % keyBytes.length];
-				  else
-					  privateBytes2[i] = (byte)keyBytes[0x08 - (i - 0x07)];
-			}
-		} else {
-			for (int l = 0, k = keyBytes.length - 1; (k >= 0 && l < 0x10); k--, l++) {
-				privateBytes2[l] = (byte)keyBytes[k];
-			}
-		}
+        // Simplest method to fill deterministic up privateBytes from keyBytes with keyBytes.Length < 16
+        // for (int i = keyBytes.Length; i < 0x10; i++)
+        // {
+        //       if (i < 0x08)
+        //          privateBytes[i] = (byte)keyBytes[i % keyBytes.Length];
+        //      else
+        //          privateBytes[i] = (byte)keyBytes[0x08 - (i - 0x07)];
+        // }
         //
-		
 		byte keyByte;
 		
         for (Byte KeyByte : byteList) {
@@ -402,7 +400,7 @@ public class ZenMatrix2 extends ZenMatrix implements BlockCipher  {
         for (int j=0; j<16; perm += String.format("\n%2x \t=> %02x => %2x", j, permutationKeyHash[j], matrixPermutationKey[j++])) ;
 		DbgWriter.msg(("ZenMatrix " +  perm), false);	
         perm = "";
-        for (int j=0; j<16; perm += String.format("\n%x \t=> %x ", j, _inverseMatrix[j++]));
+        for (int j=0; j<16; perm += String.format("\n\t%x \t=> %x ", j, _inverseMatrix[j++]));
 		DbgWriter.msg(("ZenMatrix " +  perm), false);	
 
         initialised = true;        		
@@ -427,7 +425,7 @@ public class ZenMatrix2 extends ZenMatrix implements BlockCipher  {
             byte[] processed = new byte[len];
             for (aCnt = 0, bCnt = offSet; bCnt < offSet + len; aCnt++, bCnt++) {
                 byte b = inBytes[bCnt];
-                byte mappedByte = mapByteValue2(b, forEncryption)[0];
+                byte mappedByte = mapByteValue(b, forEncryption)[0];
                 byte pos = (forEncryption) ? matrixPermutationKey[aCnt % 0x10] : _inverseMatrix[aCnt % 0x10];
                 processed[(int)pos] = mappedByte;
             }
@@ -438,24 +436,6 @@ public class ZenMatrix2 extends ZenMatrix implements BlockCipher  {
         return new byte[0];
     }
 
-	protected byte[] processBlocks2(byte[] inBytes)  {
-		int aCnt = 0, bCnt = 0;
-		byte[] processed = new byte[(int)inBytes.length];
-		System.arraycopy(inBytes, 0, processed, 0, inBytes.length);
-
-		for (int bs = 0; bs < inBytes.length; bs += 0x100)
-		{
-			for (int cs = 0, ds = 0; cs < 0x100 && (bs + cs) < inBytes.length; cs += 0x10)
-			{
-				int sm = (int)(0x10 * (int)((forEncryption) ?
-						matrixPermutationKey[ds] : _inverseMatrix[ds]));
-				System.arraycopy(inBytes, bs + cs, processed, bs + sm, 0x10);
-				ds++;
-			}
-		}
-
-		return (processed != null && processed.length > 0) ? processed : new byte[0];
-	}
 
     /* #endregion ProcessEncryptDecryptBytes */
     /* #region encrypt decrypt */
@@ -475,6 +455,8 @@ public class ZenMatrix2 extends ZenMatrix implements BlockCipher  {
         int ilen = inBytes.length;                          // length of data bytes
         int oSize = (BLOCK_SIZE - (ilen % BLOCK_SIZE));     // oSize is rounded up to next number % BLOCK_SIZE == 0
         byte[] outBytes;
+
+        // oSize += (oSize < 2) ? BLOCK_SIZE : 0;
 
         if (forEncryption)  {                               // add buffer for encryption to inbytes
             int olen = ((int)(ilen + oSize));             // olen is (long)(ilen + oSize)
@@ -514,7 +496,7 @@ public class ZenMatrix2 extends ZenMatrix implements BlockCipher  {
                 }
             }
 
-            outBytes = (olen > 1) ? new byte[olen] : new byte[ilen];
+            outBytes = (olen > 1) ? new byte[olen - 2] : new byte[ilen];
             System.arraycopy(inBytes, 0, outBytes, 0, outBytes.length);
         }
 
@@ -527,8 +509,7 @@ public class ZenMatrix2 extends ZenMatrix implements BlockCipher  {
      * @param pdata plain data as
      * @return encrypted data
      */
-	@Override
-	public byte[] encrypt(byte[] pdata, boolean randomBuffer) {
+    public byte[] encrypt(byte[] pdata, boolean randomBuffer) {
         // Check arguments.
         if (pdata == null || pdata.length <= 0)
             throw new IllegalArgumentException("ZenMatrix byte[] Encrypt(byte[] pdata): ArgumentNullException pdata = null or Lenght 0.");
@@ -536,13 +517,11 @@ public class ZenMatrix2 extends ZenMatrix implements BlockCipher  {
         forEncryption = true;
         byte[] obytes = padBuffer(pdata, randomBuffer);
 
-		int b = 0;
         List<Byte> encryptedBytes = new ArrayList<Byte>();
         for (int i = 0; i < obytes.length; i += 0x10)  {
             for (byte pb : processBytes(obytes, i, 0x10))  {
                 encryptedBytes.add(Byte.valueOf(pb));
             }
-			b++;
         }
 
         byte[] retbytes = new byte[encryptedBytes.size()];
@@ -551,15 +530,10 @@ public class ZenMatrix2 extends ZenMatrix implements BlockCipher  {
 
             retbytes[ib++] = (byte)(bb.byteValue());
         }
-		
-		byte[] processed2 = retbytes;
-		if (b >= 16)
-			processed2 = processBlocks2(retbytes);
 
-        return processed2; // encryptedBytes.toArray();
+        return retbytes; // encryptedBytes.toArray();
     }
 
-	@Override
 	public byte[] encrypt(byte[] pdata) {
 		return encrypt(pdata, false);
 	}
@@ -569,19 +543,12 @@ public class ZenMatrix2 extends ZenMatrix implements BlockCipher  {
      * @param ecdata encrypted byte array
      * @return decrypted plain bytes
      */
-	@Override
     public byte[] decrypt(byte[] ecdata)  {   
         if (ecdata == null || ecdata.length <= 0)
             throw new IllegalArgumentException("ZenMatrix byte[] Encrypt(byte[] ecdata): ArgumentNullException ecdata = null or lenght 0.");
 
         forEncryption = false;
         int eclen = ecdata.length;
-		
-		byte[] processed2 = ecdata;
-		if (eclen > 255)
-		{
-			processed2 = processBlocks2(ecdata);
-		}
 
         List<Byte> decBytes = new ArrayList<Byte>();
         for (int pc = 0; pc < ecdata.length; pc += 16)  {
@@ -629,12 +596,12 @@ public class ZenMatrix2 extends ZenMatrix implements BlockCipher  {
     }
 
     /**
-     * MapByteValue2 splits a byte in 2 0x0 to 0xf segments and map both trough {@see MatrixPermutationKey} in case of encrypt,
+     * MapByteValue splits a byte in 2 0x0 to 0xf segments and map both trough {@see MatrixPermutationKey} in case of encrypt,
      * @param inByte in byte to map
      * @param encrypt  mapped out byte
      * @return byte[]
      */
-    protected  byte[] mapByteValue2(byte inByte,  boolean encrypt) {
+    protected  byte[] mapByteValue(byte inByte,  boolean encrypt) {
         byte[] outSBytes = new byte[4];
         // ArrayList<Byte> outSBytes = new ArrayList<Byte>(2);
         byte outByte;
@@ -670,13 +637,108 @@ public class ZenMatrix2 extends ZenMatrix implements BlockCipher  {
             outSBytes[3] = lsbOut;            
         }
 
-		// String s = "OutBytes: " + String.valueOf(outSBytes[0]) + " " + String.valueOf(outSBytes[1]) + " "  + String.valueOf(outSBytes[2])  + " "  + String.valueOf(outSBytes[3]);
-		// (new DbgWriter()).msg(s, true);
-
         return outSBytes;
     }
 
 
+	/***
+	 * swap values in array by index positions i, j
+	 * @param arr {@link byte[]} array
+	 * @param i first position index to swap
+	 * @param j second (last) position index to swap
+	 */
+    public static void swap(byte[] arr, int i, int j) {
+        // error checking
+        if (arr == null || i == j) {
+            return;
+        }
+        if (i < 0 || j < 0 || i > arr.length - 1 || j > arr.length - 1) {
+            return;
+        }
+        // looks good, swap the values
+        byte t0 = arr[i];
+		byte t1 = arr[j];
+        arr[i] = t1;
+        arr[j] = t0;
+    }
+
+	/***
+	 * swapValue swap values of byte b, byte d in array
+	 * @param arr {@link byte[]} array
+	 * @param b first byte value to swap with byte d
+	 * @param d second (last) byte value  to swap with b
+	 */
+    public static void swapValue(byte[] arr, byte b, byte d) {
+        // error checking
+        if (arr == null || b == d) 
+            return;
+        
+        int i = -1, j = -1, foundII = 0;
+        for (i = 0; (i < arr.length); i++) {
+            if (arr[i] == b) {
+                foundII++;
+				break;
+			}
+        }
+
+        for (j = 0; (j < arr.length); j++) {
+            if (arr[j] == d) {
+                foundII++;
+				break;
+			}
+        }
+        if (foundII == 2 && i < arr.length && j < arr.length) {
+            // looks good, swap the values
+            byte t = arr[i];
+            arr[i] = arr[j];
+            arr[j] = t;
+        }
+    }
+
+
+    public boolean arrayContains(byte[] barr, byte  b) {
+        for (int bc = 0; bc < barr.length; bc++) 
+            if (barr[bc]==b)
+                return true;
+        return false;
+    }
+
+    public byte[] arrayAdd(byte[] barr, byte b) {
+        byte[] nbarr = new byte[barr.length + 1];
+        for (int bc = 0; bc < nbarr.length; bc++) 
+            nbarr[bc] = (bc < barr.length) ? barr[bc] : b;
+        barr = nbarr;
+        return nbarr;
+    }
+
+    public byte mapChar(char c) {
+        switch(c) {
+            case '1': return (byte)0x1;
+            case '2': return (byte)0x2;
+            case '3': return (byte)0x3;
+            case '4': return (byte)0x4;
+            case '5': return (byte)0x5;
+            case '6': return (byte)0x6;
+            case '7': return (byte)0x7;
+            case '8': return (byte)0x8;
+            case '9': return (byte)0x9;
+            case 'A': 
+            case 'a': return (byte)0xa;
+            case 'B':
+            case 'b': return (byte)0xb;
+            case 'C': 
+            case 'c': return (byte)0xc;
+            case 'D':
+            case 'd': return (byte)0xd;
+            case 'E': 
+            case 'e': return (byte)0xe;
+            case 'F':
+            case 'f': return (byte)0xf;
+            case '0':
+            default: break;
+       } 
+       return (byte)0x0;
+   }
    /* #endregion static helpers swap byte and SwapT{T} generic */
 
 }

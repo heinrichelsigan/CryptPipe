@@ -5,8 +5,9 @@ using Org.BouncyCastle.Crypto.Engines;
 using Org.BouncyCastle.Crypto.Modes;
 using Org.BouncyCastle.Crypto.Paddings;
 using Org.BouncyCastle.Crypto.Parameters;
+using static Org.BouncyCastle.Crypto.Engines.SM2Engine;
 
-namespace EU.CqrXs.Crypt.Cipher.Symmetric
+namespace EU.CqrXs.Crypt.Cipher.Block
 {
 
     /// <summary>
@@ -75,6 +76,8 @@ namespace EU.CqrXs.Crypt.Cipher.Symmetric
         public IBlockCipherPadding CryptoBlockCipherPadding { get; private set; }
 
         internal BufferedBlockCipher BufBlockCiffre { get; private set; }
+
+        internal PaddedBufferedBlockCipher PadBufBlockCiph { get; private set; }
 
         /// <summary>
         /// Valid modes are currently "CBC", "ECB", "CFB", "CCM", "CTS", "EAX", "GOFB"
@@ -244,47 +247,18 @@ namespace EU.CqrXs.Crypt.Cipher.Symmetric
         /// <returns>encrypted data <see cref="T:byte[]">bytes</see></returns>
         public byte[] Encrypt(byte[] plainData)
         {
-            var cipher = CryptoBlockCipher;
+            // var cipher = CryptoBlockCipher;
             plainData = CryptoBlockCipher.AlgorithmName == "RC564" || CryptoBlockCipher.AlgorithmName == "RC5-64" ?
                 EnDeCodeHelper.GetBytesFromBytes(plainData) : plainData;
-            BufBlockCiffre = new PaddedBufferedBlockCipher(new EcbBlockCipher(CryptoBlockCipher), CryptoBlockCipherPadding);
 
-            switch (CMode)
+            if (Iv.IsNullByteArray())
             {
-                case CipherMode2.CBC:
-                    BufBlockCiffre = new PaddedBufferedBlockCipher(new CbcBlockCipher(CryptoBlockCipher), CryptoBlockCipherPadding);
-                    break;
-                case CipherMode2.ECB:
-                    BufBlockCiffre = new PaddedBufferedBlockCipher(new EcbBlockCipher(CryptoBlockCipher), CryptoBlockCipherPadding);
-                    break;
-                case CipherMode2.CFB:
-                    BufBlockCiffre = new PaddedBufferedBlockCipher(new CfbBlockCipher(CryptoBlockCipher, Size), CryptoBlockCipherPadding);
-                    break;
-                case CipherMode2.CCM:
-                    CcmBlockCipher ccmCipher = new CcmBlockCipher(CryptoBlockCipher);
-                    BufBlockCiffre = new PaddedBufferedBlockCipher((IBlockCipher)ccmCipher, CryptoBlockCipherPadding);
-                    break;
-                case CipherMode2.CTS:
-                    CtsBlockCipher ctsCipher = new CtsBlockCipher(CryptoBlockCipher);
-                    BufBlockCiffre = ctsCipher;
-                    break;
-                case CipherMode2.EAX:
-                    EaxBlockCipher eaxCipher = new EaxBlockCipher(CryptoBlockCipher);
-                    BufBlockCiffre = new PaddedBufferedBlockCipher((IBlockCipher)eaxCipher, CryptoBlockCipherPadding);
-                    break;
-                case CipherMode2.GOFB:
-                    GOfbBlockCipher gOfbCipher = new GOfbBlockCipher(CryptoBlockCipher);
-                    BufBlockCiffre = new PaddedBufferedBlockCipher((IBlockCipher)gOfbCipher, CryptoBlockCipherPadding);
-                    break;
-                default:
-                    if (Iv.IsNullByteArray())
-                    {
-                        Mode = "ECB";
-                        CMode = CipherMode2.ECB;
-                        BufBlockCiffre = new PaddedBufferedBlockCipher(new EcbBlockCipher(CryptoBlockCipher), CryptoBlockCipherPadding);
-                    }
-                    break;
+                CMode = CipherMode2.ECB;
             }
+            BufBlockCiffre = (BufferedBlockCipher)BlockCipherBC.SwitchPadBufCiphByCipherMode2(
+                                   PadBufBlockCiph, CryptoBlockCipher, CryptoBlockCipherPadding, CMode, Size);
+            Mode = CMode.ToString();
+
 
             KeyParameter keyParam = CryptoBlockCipher.AlgorithmName == "RC564" || CryptoBlockCipher.AlgorithmName == "RC5-64" ?
                 new RC5Parameters(Key, 2) : // RC5-64 with 2 rounds key initialization
@@ -325,46 +299,16 @@ namespace EU.CqrXs.Crypt.Cipher.Symmetric
         /// <returns>decrypted plain byte[] data</returns>
         public byte[] Decrypt(byte[] cipherData)
         {
-            var cipher = CryptoBlockCipher;
-            BufBlockCiffre = new PaddedBufferedBlockCipher(new EcbBlockCipher(CryptoBlockCipher), CryptoBlockCipherPadding);
-
-            switch (CMode)
+            // var cipher = CryptoBlockCipher;
+            if (Iv.IsNullByteArray())
             {
-                case CipherMode2.CBC:
-                    BufBlockCiffre = new PaddedBufferedBlockCipher(new CbcBlockCipher(CryptoBlockCipher), CryptoBlockCipherPadding);
-                    break;
-                case CipherMode2.ECB:
-                    BufBlockCiffre = new PaddedBufferedBlockCipher(new EcbBlockCipher(CryptoBlockCipher), CryptoBlockCipherPadding);
-                    break;
-                case CipherMode2.CFB:
-                    BufBlockCiffre = new PaddedBufferedBlockCipher(new CfbBlockCipher(CryptoBlockCipher, Size), CryptoBlockCipherPadding);
-                    break;
-                case CipherMode2.CCM:
-                    CcmBlockCipher ccmCipher = new CcmBlockCipher(CryptoBlockCipher);
-                    BufBlockCiffre = new PaddedBufferedBlockCipher((IBlockCipher)ccmCipher, CryptoBlockCipherPadding);
-                    break;
-                case CipherMode2.CTS:
-                    CtsBlockCipher ctsCipher = new CtsBlockCipher(CryptoBlockCipher);
-                    BufBlockCiffre = ctsCipher;
-                    break;
-                case CipherMode2.EAX:
-                    EaxBlockCipher eaxCipher = new EaxBlockCipher(CryptoBlockCipher);
-                    BufBlockCiffre = new PaddedBufferedBlockCipher((IBlockCipher)eaxCipher, CryptoBlockCipherPadding);
-                    break;
-                case CipherMode2.GOFB:
-                    GOfbBlockCipher gOfbCipher = new GOfbBlockCipher(CryptoBlockCipher);
-                    BufBlockCiffre = new PaddedBufferedBlockCipher((IBlockCipher)gOfbCipher, CryptoBlockCipherPadding);
-                    break;
-                default:
-                    if (Iv.IsNullByteArray())
-                    {
-                        Mode = "ECB";
-                        CMode = CipherMode2.ECB;
-                        BufBlockCiffre = new PaddedBufferedBlockCipher(new EcbBlockCipher(CryptoBlockCipher), CryptoBlockCipherPadding);
-                    }
-                    break;
+                CMode = CipherMode2.ECB;                
             }
-            // cipherMode.Reset()                
+            BufBlockCiffre = (BufferedBlockCipher)BlockCipherBC.SwitchPadBufCiphByCipherMode2(
+                                PadBufBlockCiph, CryptoBlockCipher, CryptoBlockCipherPadding, CMode, Size);            
+            Mode = CMode.ToString();
+
+            // BufBlockCiffre.Reset()                
 
             KeyParameter keyParam = CryptoBlockCipher.AlgorithmName == "RC564" || CryptoBlockCipher.AlgorithmName == "RC5-64" ?
                                         new RC5Parameters(Key, 2) :

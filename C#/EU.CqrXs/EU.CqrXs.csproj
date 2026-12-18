@@ -49,9 +49,9 @@
     <Compile Include="Crypt\Cipher\Aead\AeadCipher.cs" />
     <Compile Include="Crypt\Cipher\Aead\FF3_1_FPE.cs" />
     <Compile Include="Crypt\Cipher\ParamStruct.cs" />
-    <Compile Include="Crypt\Cipher\Symmetric\BlockCipherBC.cs" />
-    <Compile Include="Crypt\Cipher\Symmetric\CryptBounceCastle.cs" />
-    <Compile Include="Crypt\Cipher\Symmetric\StreamCipherBC.cs" />
+    <Compile Include="Crypt\Cipher\Block\BlockCipherBC.cs" />
+    <Compile Include="Crypt\Cipher\Block\CryptBounceCastle.cs" />
+    <Compile Include="Crypt\Cipher\Stream\StreamCipherBC.cs" />
     <Compile Include="Crypt\Cipher\Wrap\WrapCipher.cs" />
     <Compile Include="Zip\ZipTypeExtensions.cs" />
     <EmbeddedResource Remove="Cipher\**" />
@@ -82,11 +82,11 @@
     <Compile Include="Crypt\Cipher\CipherPipe.cs" />
     <Compile Include="Crypt\Cipher\CryptHelper.cs" />
     <Compile Include="Crypt\Cipher\CryptParams.cs" />
-    <Compile Include="Crypt\Cipher\Symmetric\AesNet.cs" />
-    <Compile Include="Crypt\Cipher\Symmetric\Des3Net.cs" />
+    <Compile Include="Crypt\Cipher\Block\AesNet.cs" />
+    <Compile Include="Crypt\Cipher\Block\Des3Net.cs" />
     <Compile Include="Crypt\Cipher\SecureCipherPipe.cs" />
-    <Compile Include="Crypt\Cipher\Symmetric\ZenMatrix.cs" />
-    <Compile Include="Crypt\Cipher\Symmetric\ZenMatrix2.cs" />
+    <Compile Include="Crypt\Cipher\Block\ZenMatrix.cs" />
+    <Compile Include="Crypt\Cipher\Block\ZenMatrix2.cs" />
     <Compile Include="Crypt\EnDeCoding\Base16.cs" />
     <Compile Include="Crypt\EnDeCoding\Base32.cs" />
     <Compile Include="Crypt\EnDeCoding\Ascii85.cs" />
@@ -170,6 +170,10 @@
     <PackageReference Include="System.Configuration.ConfigurationManager" Version="11.0.1" />
     <PackageReference Include="System.Drawing.Common" Version="11.0.1" />
     <PackageReference Include="System.Resources.Extensions" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Crypt\Cipher\Symmetric\" />
   </ItemGroup>
 
 </Project>

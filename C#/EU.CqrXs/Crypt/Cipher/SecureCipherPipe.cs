@@ -1,5 +1,7 @@
 ﻿using EU.CqrXs.Crypt.Cipher.Aead;
-using EU.CqrXs.Crypt.Cipher.Symmetric;
+using EU.CqrXs.Crypt.Cipher.Asymmetric;
+using EU.CqrXs.Crypt.Cipher.Block;
+using EU.CqrXs.Crypt.Cipher.Stream;
 using EU.CqrXs.Crypt.Cipher.Wrap;
 using EU.CqrXs.Crypt.EnDeCoding;
 using EU.CqrXs.Crypt.Hash;

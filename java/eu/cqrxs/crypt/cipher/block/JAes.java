@@ -7,7 +7,7 @@
  * <a href="https://heinrichelsigan.area23.at">heinrichelsigan.area23.at</a>
  */
 
-package eu.cqrxs.crypt.cipher.symmetric;
+package eu.cqrxs.crypt.cipher.block;
 
 import eu.cqrxs.crypt.cipher.CryptHelper;
 import eu.cqrxs.crypt.encoding.EnDeCodeHelper;

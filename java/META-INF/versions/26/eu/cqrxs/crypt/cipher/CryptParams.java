@@ -9,15 +9,26 @@
 
 package eu.cqrxs.crypt.cipher;
 
-import eu.cqrxs.crypt.cipher.symmetric.JAes;
-import eu.cqrxs.crypt.cipher.symmetric.ZenMatrix;
+import eu.cqrxs.crypt.cipher.aead.*;
+import eu.cqrxs.crypt.cipher.wrap.*;
+import eu.cqrxs.crypt.cipher.stream.StreamCipherBC;
+import eu.cqrxs.crypt.cipher.block.*;
+// import eu.cqrxs.crypt.cipher.block.CryptBounceCastle;
+// import eu.cqrxs.crypt.cipher.block.JAes;
+// import eu.cqrxs.crypt.cipher.block.ZenMatrix;
+// import eu.cqrxs.crypt.cipher.block.ZenMatrix2;
+// import eu.cqrxs.crypt.cipher.block.ZenMatrix3;
+import eu.cqrxs.crypt.cipher.ParamStruct;
+import eu.cqrxs.crypt.cipher.CipherEnum;
+import eu.cqrxs.crypt.cipher.CipherMode2;
+import eu.cqrxs.crypt.cipher.CipherPipe;
+import eu.cqrxs.crypt.cipher.SecureCipherPipe;
+import eu.cqrxs.crypt.hash.KeyHash;
+import eu.cqrxs.util.Constants;
 import org.bouncycastle.crypto.BlockCipher;
 import org.bouncycastle.crypto.CipherParameters;
 import org.bouncycastle.crypto.StreamCipher;
 import org.bouncycastle.crypto.engines.*;
-// import org.bouncycastle.crypto.engines.
-import eu.cqrxs.crypt.hash.KeyHash;
-import eu.cqrxs.util.Constants;
 import org.bouncycastle.crypto.params.KeyParameter;
 import org.bouncycastle.crypto.params.ParametersWithIV;
 

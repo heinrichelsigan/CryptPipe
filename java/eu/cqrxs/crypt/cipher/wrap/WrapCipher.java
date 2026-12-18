@@ -3,9 +3,11 @@ package eu.cqrxs.crypt.cipher.wrap;
 import eu.cqrxs.util.Constants;
 import eu.cqrxs.util.DbgWriter;
 import eu.cqrxs.crypt.cipher.CipherEnum;
+import eu.cqrxs.crypt.cipher.CipherMode2;
 import eu.cqrxs.crypt.cipher.CryptHelper;
-import eu.cqrxs.crypt.encoding.EnDeCodeHelper;
+import eu.cqrxs.crypt.cipher.CryptParams;
 import eu.cqrxs.crypt.cipher.ParamStruct;
+import eu.cqrxs.crypt.encoding.EnDeCodeHelper;
 import org.bouncycastle.crypto.BlockCipher;
 import org.bouncycastle.crypto.CipherParameters;
 import org.bouncycastle.crypto.StreamCipher;
@@ -77,31 +79,41 @@ public class WrapCipher implements org.bouncycastle.crypto.Wrapper {
 
 		wrapCipherEnum = cipher;
 		ParamStruct paramSt = CryptHelper.getKeyIvParams(parameters);
-		paramS = paramSt;
+		int blockSize = 8; 
 		
-		int restlen =  (8 - (plainData.length % 8));
-        int fullLen = plainData.length + restlen;
-        byte[] unwrapped = new byte[fullLen];
-        unwrapped = (restlen > 0) ? CryptHelper.fillWithZeros(plainData, fullLen) : plainData;
-
-        if (cipher == CipherEnum.AesWrapPad)
+        if (cipher == CipherEnum.AesWrapPad) {
+			paramSt = CryptHelper.getKeyIvParams(parameters, 16, 4);
             wrapEngine = new AESWrapPadEngine();
-        if (cipher == CipherEnum.AriaWrapPad)
+		}
+		else if (cipher == CipherEnum.AriaWrapPad) {
+			paramSt = CryptHelper.getKeyIvParams(parameters, 16, 4);
             wrapEngine = new ARIAWrapPadEngine();
-        if (cipher == CipherEnum.CamelliaWrap)
-             wrapEngine = new CamelliaWrapEngine();
-        if (cipher == CipherEnum.Des3Wrap)
-             wrapEngine = new DESedeWrapEngine();
-        if (cipher == CipherEnum.DstuWrap)
-             wrapEngine = new DSTU7624WrapEngine(16);
-        if (cipher == CipherEnum.RC2Wrap)
+		}
+        else if (cipher == CipherEnum.CamelliaWrap) {
+			paramSt = CryptHelper.getKeyIvParams(parameters, 16, 8);
+			wrapEngine = new CamelliaWrapEngine();
+		}
+        else if (cipher == CipherEnum.Des3Wrap) {
+			paramSt = CryptHelper.getKeyIvParams(parameters, 16, 8);
+			wrapEngine = new DESedeWrapEngine();
+		}
+        else if (cipher == CipherEnum.DstuWrap) {
+			blockSize = 128;
+			paramSt = CryptHelper.getKeyIvParams(parameters, 32, 16);
+			wrapEngine = new DSTU7624WrapEngine(blockSize);
+		}
+        else if (cipher == CipherEnum.RC2Wrap) {
+			paramSt = CryptHelper.getKeyIvParams(parameters, 16, 8);
             wrapEngine = new RC2WrapEngine();
-        if (cipher == CipherEnum.Rfc3394Wrap) {
+		}
+        else if (cipher == CipherEnum.Rfc3394Wrap) {
             BlockCipher blockCipher = new SkipjackEngine();
 			wrapEngine = new RFC3394WrapEngine(blockCipher);
 		}
-        if (cipher == CipherEnum.SeedWrap)
+        else if (cipher == CipherEnum.SeedWrap) {
+			paramSt = CryptHelper.getKeyIvParams(parameters, 16, 8);
             wrapEngine = new SEEDWrapEngine();
+		}
 
         if (wrapEngine == null) {
 			String cipherDesc = (cipher == null) ? "(null)" : cipher.toString();
@@ -110,7 +122,17 @@ public class WrapCipher implements org.bouncycastle.crypto.Wrapper {
 			throw new RuntimeException("Unsupported wrap cipher: " + cipherDesc);
 		}
 		
-		wrapEngine.init(true, paramS.cipherParameters);
+		paramS = paramSt;
+		int restlen =  (blockSize - (plainData.length % blockSize));
+        int fullLen = plainData.length + restlen;
+        byte[] unwrapped = new byte[fullLen];
+        unwrapped = (restlen > 0) ? CryptHelper.fillWithZeros(plainData, fullLen) : plainData;
+		
+		 if (cipher == CipherEnum.DstuWrap) 
+			wrapEngine.init(true, paramSt.keyParameter);
+		 else 
+			wrapEngine.init(true, paramSt.cipherParameters);
+		
 		byte[] wrapped = wrapEngine.wrap(unwrapped, 0, fullLen);
 		
         return wrapped;
@@ -127,50 +149,75 @@ public class WrapCipher implements org.bouncycastle.crypto.Wrapper {
     public byte[] decrypt(CipherEnum cipher, CipherParameters parameters, byte[] cipherData) {
 
 		wrapCipherEnum = cipher;
-		ParamStruct paramSt = CryptHelper.getKeyIvParams(parameters);
-		paramS = paramSt;
+		ParamStruct paramSt = CryptHelper.getKeyIvParams(parameters);		
+		int blockSize = 8;  		
 		
-		int restlen =  (8 - (cipherData.length % 8));
-        int fullLen = cipherData.length + restlen;
-        byte[] wrapped = new byte[fullLen];
-        wrapped = (restlen > 0) ? CryptHelper.fillWithZeros(cipherData, fullLen) : cipherData;
-
-        if (cipher == CipherEnum.AesWrapPad)
+        if (cipher == CipherEnum.AesWrapPad) {
+			paramSt = CryptHelper.getKeyIvParams(parameters, 16, 4);
             wrapEngine = new AESWrapPadEngine();
-        if (cipher == CipherEnum.AriaWrapPad)
+		}
+		else if (cipher == CipherEnum.AriaWrapPad) {
+			paramSt = CryptHelper.getKeyIvParams(parameters, 16, 4);
             wrapEngine = new ARIAWrapPadEngine();
-        if (cipher == CipherEnum.CamelliaWrap)
-             wrapEngine = new CamelliaWrapEngine();
-        if (cipher == CipherEnum.Des3Wrap)
-             wrapEngine = new DESedeWrapEngine();
-        if (cipher == CipherEnum.DstuWrap)
-             wrapEngine = new DSTU7624WrapEngine(16);
-        if (cipher == CipherEnum.RC2Wrap)
+		}
+        else if (cipher == CipherEnum.CamelliaWrap) {
+			paramSt = CryptHelper.getKeyIvParams(parameters, 16, 8);
+			wrapEngine = new CamelliaWrapEngine();
+		}
+        else if (cipher == CipherEnum.Des3Wrap) {
+			paramSt = CryptHelper.getKeyIvParams(parameters, 16, 8);
+			wrapEngine = new DESedeWrapEngine();
+		}
+        else if (cipher == CipherEnum.DstuWrap) {
+			blockSize = 128;
+			paramSt = CryptHelper.getKeyIvParams(parameters, 32, 16);
+			wrapEngine = new DSTU7624WrapEngine(blockSize);
+		}
+        else if (cipher == CipherEnum.RC2Wrap) {
+			paramSt = CryptHelper.getKeyIvParams(parameters, 16, 8);
             wrapEngine = new RC2WrapEngine();
-        if (cipher == CipherEnum.Rfc3394Wrap) {
+		}
+        else if (cipher == CipherEnum.Rfc3394Wrap) {
             BlockCipher blockCipher = new SkipjackEngine();
 			wrapEngine = new RFC3394WrapEngine(blockCipher);
 		}
-        if (cipher == CipherEnum.SeedWrap)
+        else if (cipher == CipherEnum.SeedWrap) {
+			paramSt = CryptHelper.getKeyIvParams(parameters, 16, 8);
             wrapEngine = new SEEDWrapEngine();
-
-	   if (wrapEngine == null) {
+		}
+		
+		if (wrapEngine == null) {
 			String cipherDesc = (cipher == null) ? "(null)" : cipher.toString();
 			Exception rte = new RuntimeException("Unsupported unwrap cipher: " + cipherDesc);
 			DbgWriter.msgInfoEx("Wrap unknown or null during unwarpping cipher " + cipher,  rte, false);
 			throw new RuntimeException("Unsupported unwrap cipher: " + cipherDesc);
 		}
+				
+		paramS = paramSt;
+		int restlen =  (blockSize - (cipherData.length % blockSize));
+        int fullLen = cipherData.length + restlen;
+        byte[] wrapped = new byte[fullLen];
+        wrapped = (restlen > 0) ? CryptHelper.fillWithZeros(cipherData, fullLen) : cipherData;
 		
-		wrapEngine.init(false, paramS.cipherParameters);
+		if (cipher == CipherEnum.Des3Wrap || cipher == CipherEnum.DstuWrap) 
+			wrapEngine.init(false, paramS.keyParameter);
+		else
+			wrapEngine.init(false, paramS.cipherParameters);
 		
 		byte[] unwrapped = new byte[0];
 
         try {
-            unwrapped = wrapEngine.unwrap(wrapped, 0, fullLen);
+            unwrapped = wrapEngine.unwrap(cipherData, 0, fullLen);
         } catch (Exception eUnWrap) {
 			DbgWriter.msgInfoEx("Unwrap failed on cipher " + cipher, eUnWrap, false);
-			
-            throw new RuntimeException(eUnWrap);
+			try {
+				unwrapped = wrapEngine.unwrap(wrapped, 0, fullLen);            
+			} catch (Exception eUnWrap2) {
+				DbgWriter.msgInfoEx("Unwrap failed on cipher " + cipher, eUnWrap2, false);
+				Exception runtimex = new RuntimeException("wrapEngine.unwrap failed twice on wrap cipher: " + cipher, eUnWrap2);
+			DbgWriter.msgInfoEx("wrapEngine.unwrap failed twice on wrap cipher: " + cipher,runtimex, false);
+			throw new RuntimeException("wrapEngine.unwrap failed 2x on wrap cipher: " + cipher, eUnWrap2);
+			}
         }
 
         // TODO: TrimNulls

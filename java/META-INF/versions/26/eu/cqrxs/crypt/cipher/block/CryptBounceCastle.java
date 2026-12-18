@@ -8,7 +8,7 @@
  * <a href="mailto:he@area23.at">Heinrich.Elsigan</a><a href="https://area23.at">area23.at</a>
  */
 
-package eu.cqrxs.crypt.cipher.symmetric;
+package eu.cqrxs.crypt.cipher.block;
 
 import java.io.IOException;
 import java.nio.charset.Charset;
@@ -18,6 +18,8 @@ import eu.cqrxs.crypt.cipher.CipherEnum;
 import eu.cqrxs.crypt.cipher.CipherMode2;
 import eu.cqrxs.crypt.cipher.CryptHelper;
 import eu.cqrxs.crypt.cipher.CryptParams;
+import eu.cqrxs.crypt.cipher.ParamStruct;
+import eu.cqrxs.crypt.cipher.block.BlockCipherBC;
 import eu.cqrxs.crypt.encoding.EncodeEnum;
 import eu.cqrxs.crypt.encoding.EnDeCodeHelper;
 import eu.cqrxs.util.DbgWriter;
@@ -57,8 +59,10 @@ public class CryptBounceCastle  {
     public BlockCipher CryptoBlockCipher;
 
     public BlockCipherPadding CryptoBlockCipherPadding;
+	
+	protected BufferedBlockCipher bufBlockChiph;
 
-    protected PaddedBufferedBlockCipher PadBufBChipger;
+    protected PaddedBufferedBlockCipher padBufBlockCiph;
 
 
     /**
@@ -209,39 +213,23 @@ public class CryptBounceCastle  {
         return true;
     }
 
-
-    private PaddedBufferedBlockCipher switchCipherMode2(PaddedBufferedBlockCipher padBufChffre, CipherMode2 cMode) {
-        if (cMode == CipherMode2.CBC)
-            padBufChffre = new PaddedBufferedBlockCipher(new CBCBlockCipher(CryptoBlockCipher), CryptoBlockCipherPadding);
-        else if (cMode == CipherMode2.ECB)
-            padBufChffre = new PaddedBufferedBlockCipher(CryptoBlockCipher, CryptoBlockCipherPadding);
-        else if (cMode == CipherMode2.CFB)
-            padBufChffre = new PaddedBufferedBlockCipher(new CFBBlockCipher(CryptoBlockCipher, size), CryptoBlockCipherPadding);
-            // else if (cMode == CipherMode2.CCM") {
-            //     org.bouncycastle.crypto.modes.CCMBlockCipher ccmCipher = new CCMBlockCipher(CryptoBlockCipher);
-            //     cipherMode = new PaddedBufferedBlockCipher((BlockCipher)ccmCipher, CryptoBlockCipherPadding);
-            //  }
-        else if (cMode == CipherMode2.CTS) {
-            org.bouncycastle.crypto.modes.CTSBlockCipher ctsCipher = new CTSBlockCipher(CryptoBlockCipher);
-            padBufChffre = new PaddedBufferedBlockCipher((BlockCipher) ctsCipher, CryptoBlockCipherPadding);
-        }
-        else if (cMode == CipherMode2.EAX) {
-            org.bouncycastle.crypto.modes.EAXBlockCipher eaxCipher = new EAXBlockCipher(CryptoBlockCipher);
-            padBufChffre = new PaddedBufferedBlockCipher((BlockCipher) eaxCipher, CryptoBlockCipherPadding);
-        }
-        else if (cMode == CipherMode2.GOFB) {
-            org.bouncycastle.crypto.modes.GOFBBlockCipher gOfbCipher = new GOFBBlockCipher(CryptoBlockCipher);
-            padBufChffre = new PaddedBufferedBlockCipher((BlockCipher) gOfbCipher, CryptoBlockCipherPadding);
-        }
-        else  {
-            if (IsNullByteArray(iv)) {
-                padBufChffre = new PaddedBufferedBlockCipher(CryptoBlockCipher, CryptoBlockCipherPadding);
-                cmode2 = CipherMode2.ECB;
-            }
-        }
-
-        return padBufChffre;
-    }
+	/**
+     * switchCipherMode2
+     * @param PaddedBufferedBlockCipher padBufChffre {@link PaddedBufferedBlockCipher} initial
+	 * @param CipherMode2 cMode {@link CipherMode2}
+     * @return PaddedBufferedBlockCipher modified {@link PaddedBufferedBlockCipher}
+     */
+    private PaddedBufferedBlockCipher switchCipherMode2(
+					PaddedBufferedBlockCipher padBufChffre, 
+					CipherMode2 cMode) {
+						
+		return BlockCipherBC.switchPadBufCiphByCipherMode2(
+						padBufChffre, 
+						CryptoBlockCipher, 
+						CryptoBlockCipherPadding, 
+						cMode,
+						size);
+	}        
 
     /***
      *  Generic CryptBounceCastle encrypt member function
@@ -252,33 +240,45 @@ public class CryptBounceCastle  {
     @SuppressWarnings("deprecation")
     public byte[] encrypt(byte[] plainData)  throws InvalidCipherTextException {
         var cipher = CryptoBlockCipher;
-        plainData = (CryptoBlockCipher.getAlgorithmName() == "RC564" || CryptoBlockCipher.getAlgorithmName() == "RC5-64") ?
-                EnDeCodeHelper.getBytesFromBytes(plainData, 64, true) : plainData;
+        plainData = (CryptoBlockCipher.getAlgorithmName() == "RC564" || 
+					CryptoBlockCipher.getAlgorithmName() == "RC5-64") ?
+						EnDeCodeHelper.getBytesFromBytes(plainData, 64, true) : plainData;
 
-        PaddedBufferedBlockCipher cipherMode = new PaddedBufferedBlockCipher(CryptoBlockCipher, CryptoBlockCipherPadding);
-        cipherMode = switchCipherMode2(cipherMode, cmode2);
+		
+		padBufBlockCiph = new PaddedBufferedBlockCipher(
+								CryptoBlockCipher, CryptoBlockCipherPadding);        	
+		if (CryptHelper.isNullByteArray(iv)) {
+			cmode2 = CipherMode2.ECB; 
+		}
+		padBufBlockCiph = BlockCipherBC.switchPadBufCiphByCipherMode2(
+							padBufBlockCiph, 
+							CryptoBlockCipher, 
+							CryptoBlockCipherPadding, 
+							cmode2,
+							size);
+						
+		bufBlockChiph = (BufferedBlockCipher)padBufBlockCiph;
 
         CipherParameters keyParam;
-        if (CryptoBlockCipher.getAlgorithmName() == "RC564" || CryptoBlockCipher.getAlgorithmName() == "RC5-64")
-            keyParam = new org.bouncycastle.crypto.params.RC5Parameters(key, 2);
+        if (CryptoBlockCipher.getAlgorithmName() == "RC564" || 
+			CryptoBlockCipher.getAlgorithmName() == "RC5-64")
+			keyParam = new org.bouncycastle.crypto.params.RC5Parameters(key, 2);
         else
             keyParam = new org.bouncycastle.crypto.params.KeyParameter(key);
-        CipherParameters keyParamIV = new org.bouncycastle.crypto.params.ParametersWithIV(keyParam, iv);
+        
+		CipherParameters keyParamIV = new org.bouncycastle.crypto.params.ParametersWithIV(keyParam, iv);
 
         if (cmode2 == CipherMode2.ECB || !canAlgoKeyIV(CryptoBlockCipher))
-            cipherMode.init(true, keyParam);
+            bufBlockChiph.init(true, keyParam);
         else
-            cipherMode.init(true, keyParamIV);
+            bufBlockChiph.init(true, keyParamIV);
+        
+        // encryptedData = bufBlockChiph.ProcessBytes(plainData);
 
-        if (PadBufBChipger == null && cipherMode != null)
-            PadBufBChipger = cipherMode;
-
-        // encryptedData = cipherMode.ProcessBytes(plainData);
-
-        int outputSize = cipherMode.getOutputSize(plainData.length);
+        int outputSize = bufBlockChiph.getOutputSize(plainData.length);
         byte[] cipherData = new byte[outputSize];
-        int result = cipherMode.processBytes(plainData, 0, plainData.length, cipherData, 0);
-        cipherMode.doFinal(cipherData, result);
+        int result = bufBlockChiph.processBytes(plainData, 0, plainData.length, cipherData, 0);
+        bufBlockChiph.doFinal(cipherData, result);
 
         return cipherData;
     }
@@ -292,11 +292,21 @@ public class CryptBounceCastle  {
     @SuppressWarnings("deprecation")
     public byte[] decrypt(byte[] cipherData) throws InvalidCipherTextException {
         var cipher = CryptoBlockCipher;
-
-        PaddedBufferedBlockCipher cipherMode = new PaddedBufferedBlockCipher(CryptoBlockCipher, CryptoBlockCipherPadding);
-        cipherMode = switchCipherMode2(cipherMode, cmode2);
-
-        // cipherMode.Reset()
+       
+		padBufBlockCiph = new PaddedBufferedBlockCipher(
+								CryptoBlockCipher, CryptoBlockCipherPadding);
+		if (CryptHelper.isNullByteArray(iv)) {
+			cmode2 = CipherMode2.ECB; 
+		}
+		padBufBlockCiph = BlockCipherBC.switchPadBufCiphByCipherMode2(
+							padBufBlockCiph, 
+							CryptoBlockCipher, 
+							CryptoBlockCipherPadding, 
+							cmode2,
+							size);
+        // bufBlockChiph.Reset()
+		
+		bufBlockChiph = (BufferedBlockCipher)padBufBlockCiph;
 
         CipherParameters keyParam;
         if (CryptoBlockCipher.getAlgorithmName() == "RC564" || CryptoBlockCipher.getAlgorithmName() == "RC5-64")
@@ -309,22 +319,20 @@ public class CryptBounceCastle  {
         // Decrypt with initialization vector only when !ECB + algorithm is IV capable
 
         if (cmode2 == CipherMode2.ECB || !canAlgoKeyIV(CryptoBlockCipher))
-            cipherMode.init(false, keyParam);
+            bufBlockChiph.init(false, keyParam);
         else
-            cipherMode.init(false, keyParamIV);
+            bufBlockChiph.init(false, keyParamIV);
 
-        // decryptedData = cipherMode.ProcessBytes(cipherData);
-        if (cipherMode != null)
-            PadBufBChipger = cipherMode;
+        // decryptedData = bufBlockChiph.ProcessBytes(cipherData);        
 
         int result = 0, bs = 0;
-        int outputSize = cipherMode.getOutputSize(cipherData.length);
+        int outputSize = bufBlockChiph.getOutputSize(cipherData.length);
         byte[] plainData = new byte[outputSize];
         byte[] decryptedData = new byte[outputSize];
         try
         {
-            result = cipherMode.processBytes(cipherData, 0, cipherData.length, plainData, 0);
-            cipherMode.doFinal(plainData, result);
+            result = bufBlockChiph.processBytes(cipherData, 0, cipherData.length, plainData, 0);
+            bufBlockChiph.doFinal(plainData, result);
         }
         catch (Exception exDecrypt)
         {
@@ -332,13 +340,13 @@ public class CryptBounceCastle  {
             try
             {
                 plainData = new byte[outputSize];
-                result = cipherMode.processBytes(cipherData, 0, cipherData.length, plainData, 0);
+                result = bufBlockChiph.processBytes(cipherData, 0, cipherData.length, plainData, 0);
             }
             catch (Exception exDecrypt2)
             {
                 DbgWriter.msg("CryptBounceCastle " + CryptoBlockCipher.getAlgorithmName() + ": Exceptíon on 2x decrypting final block: " + exDecrypt2.toString(), false);
                 // plainData = new byte[outputSize];
-                bs = cipherMode.doFinal(plainData, result);
+                bs = bufBlockChiph.doFinal(plainData, result);
             }
         }
 

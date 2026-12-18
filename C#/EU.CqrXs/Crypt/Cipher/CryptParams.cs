@@ -1,4 +1,4 @@
-﻿using EU.CqrXs.Crypt.Cipher.Symmetric;
+﻿using EU.CqrXs.Crypt.Cipher.Block;
 using EU.CqrXs.Crypt.Cipher.Wrap;
 using EU.CqrXs.Crypt.Hash;
 using EU.CqrXs.Util;
@@ -337,16 +337,16 @@ namespace EU.CqrXs.Crypt.Cipher
                     BlockCipher = new AesEngine();
                     SetKeyIvLen(32, 12);
                     break;
-                    
+
                 case CipherEnum.AesWrapPad:
+                case CipherEnum.AriaWrapPad:
                     BlockCipher = new AesEngine();
                     SetKeyIvLen(16, 4);
                     break;
 
-                case CipherEnum.AriaWrapPad:
+                
                 case CipherEnum.CamelliaWrap:
                 case CipherEnum.Des3Wrap:
-                case CipherEnum.DstuWrap:
                 case CipherEnum.RC2Wrap:
                 case CipherEnum.Rfc3211Wrap:
                 case CipherEnum.Rfc3394Wrap:
@@ -354,9 +354,14 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.SeedWrap:
                     BlockCipher = new AesEngine();
                     SetKeyIvLen(16, 8);
-                    break;   
-                       
-                
+                    break;
+
+                case CipherEnum.DstuWrap:
+                    BlockCipher = new AesEngine();
+                    SetKeyIvLen(32, 16);
+                    break;
+
+
                 default:
                     BlockCipher = new Org.BouncyCastle.Crypto.Engines.AesEngine();
                     break;

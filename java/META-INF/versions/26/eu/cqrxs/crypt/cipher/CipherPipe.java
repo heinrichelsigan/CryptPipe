@@ -20,7 +20,13 @@ import java.util.HashSet;
 
 import eu.cqrxs.crypt.cipher.aead.AeadCipher;
 import eu.cqrxs.crypt.cipher.asymmetric.RsaCipher;
-import eu.cqrxs.crypt.cipher.symmetric.*;
+import eu.cqrxs.crypt.cipher.stream.StreamCipherBC;
+import eu.cqrxs.crypt.cipher.block.*;
+// import eu.cqrxs.crypt.cipher.block.CryptBounceCastle;
+// import eu.cqrxs.crypt.cipher.block.JAes;
+// import eu.cqrxs.crypt.cipher.block.ZenMatrix;
+// import eu.cqrxs.crypt.cipher.block.ZenMatrix2;
+// import eu.cqrxs.crypt.cipher.block.ZenMatrix3;
 import eu.cqrxs.crypt.cipher.wrap.WrapCipher;
 import eu.cqrxs.crypt.encoding.EncodeEnum;
 import eu.cqrxs.crypt.hash.KeyHash;
@@ -346,7 +352,7 @@ public class CipherPipe {
             case SeedWrap:
             case Rfc3394Wrap:
                 cpParams = new CryptParams(cipherAlgo, secretKey, hashedKey, cmode2);
-                encryptBytes = WrapCipher.encrypt(cipherAlgo, cpParams.cipherParameters, inBytes);
+                encryptBytes = (new WrapCipher()).encrypt(cipherAlgo, cpParams.cipherParameters, inBytes);
                 break;
 
 
@@ -466,7 +472,7 @@ public class CipherPipe {
             case SeedWrap:
             case Rfc3394Wrap:
                 cpParams = new CryptParams(cipherAlgo, secretKey, hash, cmode2);
-                decryptBytes = WrapCipher.decrypt(cipherAlgo,  cpParams.cipherParameters, cipherBytes);
+                decryptBytes = (new WrapCipher()).decrypt(cipherAlgo,  cpParams.cipherParameters, cipherBytes);
                 break;
 
             case Aes:

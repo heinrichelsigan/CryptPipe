@@ -9,15 +9,26 @@
 
 package eu.cqrxs.crypt.cipher;
 
-import eu.cqrxs.crypt.cipher.symmetric.JAes;
-import eu.cqrxs.crypt.cipher.symmetric.ZenMatrix;
+import eu.cqrxs.crypt.cipher.aead.*;
+import eu.cqrxs.crypt.cipher.wrap.*;
+import eu.cqrxs.crypt.cipher.stream.StreamCipherBC;
+import eu.cqrxs.crypt.cipher.block.*;
+// import eu.cqrxs.crypt.cipher.block.CryptBounceCastle;
+// import eu.cqrxs.crypt.cipher.block.JAes;
+// import eu.cqrxs.crypt.cipher.block.ZenMatrix;
+// import eu.cqrxs.crypt.cipher.block.ZenMatrix2;
+// import eu.cqrxs.crypt.cipher.block.ZenMatrix3;
+import eu.cqrxs.crypt.cipher.ParamStruct;
+import eu.cqrxs.crypt.cipher.CipherEnum;
+import eu.cqrxs.crypt.cipher.CipherMode2;
+import eu.cqrxs.crypt.cipher.CipherPipe;
+import eu.cqrxs.crypt.cipher.SecureCipherPipe;
+import eu.cqrxs.crypt.hash.KeyHash;
+import eu.cqrxs.util.Constants;
 import org.bouncycastle.crypto.BlockCipher;
 import org.bouncycastle.crypto.CipherParameters;
 import org.bouncycastle.crypto.StreamCipher;
 import org.bouncycastle.crypto.engines.*;
-// import org.bouncycastle.crypto.engines.
-import eu.cqrxs.crypt.hash.KeyHash;
-import eu.cqrxs.util.Constants;
 import org.bouncycastle.crypto.params.KeyParameter;
 import org.bouncycastle.crypto.params.ParametersWithIV;
 
@@ -349,17 +360,28 @@ public class CryptParams {
                 setKeyIvLen(32, 12);
                 break;
 
-            case CipherEnum.AesWrapPad:
+			case CipherEnum.AesWrapPad:
+			case CipherEnum.AriaWrapPad:
                 blockCipher = new AESEngine();
                 setKeyIvLen(16, 4);
                 break;
 
-            case CipherEnum.Des3Wrap:
-            case CipherEnum.SeedWrap:
-            case CipherEnum.Rfc3394Wrap:
+			case CipherEnum.CamelliaWrap:
+			case CipherEnum.Des3Wrap:
+			case CipherEnum.RC2Wrap:
+			case CipherEnum.Rfc3211Wrap:
+			case CipherEnum.Rfc3394Wrap:
+			case CipherEnum.Rfc5649Wrap:               
+			case CipherEnum.SeedWrap:
                 blockCipher = new AESEngine();
                 setKeyIvLen(16, 8);
                 break;
+				
+
+			case CipherEnum.DstuWrap:
+				blockCipher = new AESEngine();
+				setKeyIvLen(32, 16);
+				break;				
 
             default:
                 blockCipher = new AESEngine();

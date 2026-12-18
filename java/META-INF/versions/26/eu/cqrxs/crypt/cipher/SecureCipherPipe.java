@@ -11,8 +11,19 @@ package eu.cqrxs.crypt.cipher;
 
 import eu.cqrxs.crypt.cipher.aead.AeadCipher;
 import eu.cqrxs.crypt.cipher.asymmetric.RsaCipher;
-import eu.cqrxs.crypt.cipher.symmetric.*;
+import eu.cqrxs.crypt.cipher.stream.StreamCipherBC;
+import eu.cqrxs.crypt.cipher.block.BlockCipherBC;
+import eu.cqrxs.crypt.cipher.block.CryptBounceCastle;
+import eu.cqrxs.crypt.cipher.block.JAes;
+import eu.cqrxs.crypt.cipher.block.ZenMatrix;
+import eu.cqrxs.crypt.cipher.block.ZenMatrix2;
+import eu.cqrxs.crypt.cipher.block.ZenMatrix3;
 import eu.cqrxs.crypt.cipher.wrap.WrapCipher;
+import eu.cqrxs.crypt.cipher.CipherEnum;
+import eu.cqrxs.crypt.cipher.CipherMode2;
+import eu.cqrxs.crypt.cipher.CryptHelper;
+import eu.cqrxs.crypt.cipher.CryptParams;
+import eu.cqrxs.crypt.cipher.ParamStruct;
 import eu.cqrxs.crypt.encoding.EncodeEnum;
 import eu.cqrxs.crypt.hash.KeyHash;
 import eu.cqrxs.util.CException;
@@ -246,7 +257,7 @@ public class SecureCipherPipe extends CipherPipe {
             case SeedWrap:
             case Rfc3394Wrap:
                 cpParams = new CryptParams(cipherAlgo, hashKey, hashKey, cmode2);
-                encryptBytes = WrapCipher.encrypt(cipherAlgo, cpParams.cipherParameters, inBytes);
+                encryptBytes = (new WrapCipher()).encrypt(cipherAlgo, cpParams.cipherParameters, inBytes);
                 break;
 
             default:
@@ -331,7 +342,7 @@ public class SecureCipherPipe extends CipherPipe {
             case SeedWrap:
             case Rfc3394Wrap:
                 cpParams = new CryptParams(cipherAlgo, hashKey, hashKey, cmode2);
-                decryptBytes = WrapCipher.decrypt(cipherAlgo,  cpParams.cipherParameters, cipherBytes);
+                decryptBytes = (new WrapCipher()).decrypt(cipherAlgo,  cpParams.cipherParameters, cipherBytes);
                 break;
 
             default:

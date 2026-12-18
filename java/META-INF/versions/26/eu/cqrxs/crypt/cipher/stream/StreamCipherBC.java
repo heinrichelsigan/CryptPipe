@@ -8,7 +8,7 @@
  * <a href="mailto:he@area23.at">Heinrich.Elsigan</a><a href="https://area23.at">area23.at</a>
  */
 
-package eu.cqrxs.crypt.cipher.symmetric;
+package eu.cqrxs.crypt.cipher.stream;
 
 import eu.cqrxs.crypt.cipher.CryptParams;
 import org.bouncycastle.crypto.*;

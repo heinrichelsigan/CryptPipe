@@ -28,11 +28,11 @@ public class AeadCipher {
             return AsconAeadCipher.asconAEAD128Encrypt(parameters, plainData);
         else if (cipher == CipherEnum.ChachaPoly)
             return ChaChaPoly.chacha20poly1305AEADEncrypt(parameters, plainData);
-        else if (cipher == CipherEnum.Ff3_1Fpe) {
-            char[] plainTextChars = plainData.toString().toCharArray();
-            char[] encryptedChars = FF3_1_FPE.ff3_1FPEEncrypt(parameters, alfaBetaGammaDelta, plainTextChars);
-            return encryptedChars.toString().getBytes(StandardCharsets.UTF_8);
-        }
+        // else if (cipher == CipherEnum.Ff3_1Fpe) {
+        //     char[] plainTextChars = plainData.toString().toCharArray();
+        //     char[] encryptedChars = FF3_1_FPE.ff3_1FPEEncrypt(parameters, alfaBetaGammaDelta, plainTextChars);
+        //     return encryptedChars.toString().getBytes(StandardCharsets.UTF_8);
+        // }
         throw new RuntimeException("Unsupported AEAD cipher for encrypt");
 
     }
@@ -56,11 +56,11 @@ public class AeadCipher {
             return AsconAeadCipher.asconAEAD128Decrypt(parameters, cipherData);
         else if (cipher == CipherEnum.ChachaPoly)
             return ChaChaPoly.chacha20poly1305AEADDecrypt(parameters, cipherData);
-        else if (cipher == CipherEnum.Ff3_1Fpe) {
-            char[] cipherTextChars = cipherData.toString().toCharArray();
-            char[] decryptedChars = FF3_1_FPE.ff3_1FPEDecrypt(parameters, alfaBetaGammaDelta, cipherTextChars);
-            return decryptedChars.toString().getBytes(StandardCharsets.UTF_8);
-        }
+        // else if (cipher == CipherEnum.Ff3_1Fpe) {
+        //     char[] cipherTextChars = cipherData.toString().toCharArray();
+        //     char[] decryptedChars = FF3_1_FPE.ff3_1FPEDecrypt(parameters, alfaBetaGammaDelta, cipherTextChars);
+        //     return decryptedChars.toString().getBytes(StandardCharsets.UTF_8);
+        // }
         throw new RuntimeException("Unsupported AEAD cipher for decrypt");
 
     }

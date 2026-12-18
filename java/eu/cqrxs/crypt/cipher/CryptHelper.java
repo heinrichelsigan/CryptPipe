@@ -91,6 +91,20 @@ public class CryptHelper {
         return CryptHelper.fillWithZeros(bytes, length);
     }
 
+	/**
+     * isNullByteArray
+     * @param bytes
+     * @return true, if byte array is null or length is 0 or byte array only contains (byte)0
+     */
+	public static boolean isNullByteArray(byte[] bytes) {
+		if (bytes == null || bytes.length == 0) return true;
+		for (int i = 0; i < bytes.length; i++) {
+			if (bytes[i] != (byte)0)
+				return false;
+		}
+		return true;
+	}
+
 
     /**
      * PrivateUserKey
@@ -383,6 +397,7 @@ public class CryptHelper {
 
         return paramS;
     }
+
 
 
 }
