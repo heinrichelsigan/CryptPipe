@@ -28,9 +28,8 @@ public class CcmGcmAeadCipher {
         BlockCipher symmetricBlockCipher = new AESEngine();
         int macSize = 8 * symmetricBlockCipher.getBlockSize();
         byte[] nonce = new byte[12];
-        byte[] associatedText = Constants.AUTHOR_EMAIL.getBytes(StandardCharsets.UTF_8);
-        // byte[] ivNonce = paramS.ivBytes.length == 0 ? Constants.AUTHOR_IV.getBytes(StandardCharsets.UTF_8) : paramS.ivBytes;
-        byte[] ivNonce = Constants.AUTHOR_IV.getBytes(StandardCharsets.UTF_8);
+        byte[] associatedText = Constants.CCM_MAC_BYTES;        
+        byte[] ivNonce = Constants.CCM_MAC_BYTES;
         System.arraycopy(ivNonce, 0, nonce, 0, nonce.length);
 
         AEADParameters keyParamAead = new AEADParameters(paramS.keyParameter, macSize, nonce, associatedText);
@@ -62,9 +61,8 @@ public class CcmGcmAeadCipher {
         BlockCipher symmetricBlockCipher = new AESEngine();
         int macSize = 8 * symmetricBlockCipher.getBlockSize();
         byte[] nonce = new byte[12];
-        byte[] associatedText = Constants.AUTHOR_EMAIL.getBytes(StandardCharsets.UTF_8);
-        // byte[] ivNonce =  paramS.ivBytes.length == 0 ? Constants.AUTHOR_IV.getBytes(StandardCharsets.UTF_8) : paramS.ivBytes;
-        byte[] ivNonce = Constants.AUTHOR_IV.getBytes(StandardCharsets.UTF_8);
+        byte[] associatedText = Constants.CCM_MAC_BYTES;
+        byte[] ivNonce = Constants.CCM_MAC_BYTES;
         System.arraycopy(ivNonce, 0, nonce, 0, nonce.length);
 
         AEADParameters keyParamAead = new AEADParameters(paramS.keyParameter, macSize, nonce, associatedText);
@@ -98,8 +96,7 @@ public class CcmGcmAeadCipher {
         ParamStruct paramS = CryptHelper.getKeyIvParams(parameters);
 
         BlockCipher cipher = new AESEngine();
-        int macSize = 8 * cipher.getBlockSize();
-        // byte[] nonce = (paramS.ivBytes.length == 0) ? Constants.AUTHOR_IV.getBytes(StandardCharsets.UTF_8) : paramS.ivBytes;
+        int macSize = 8 * cipher.getBlockSize();        
         byte[] nonce = Constants.GCM_MAC_BYTES;
         byte[] associatedText =  Constants.GCM_MAC_BYTES;
 
@@ -130,8 +127,7 @@ public class CcmGcmAeadCipher {
         ParamStruct paramS = CryptHelper.getKeyIvParams(parameters);
 
         BlockCipher cipher = new AESEngine();
-        int macSize = 8 * cipher.getBlockSize();
-        // byte[] nonce = (paramS.ivBytes.length == 0) ? Constants.AUTHOR_IV.getBytes(StandardCharsets.UTF_8) : paramS.ivBytes;
+        int macSize = 8 * cipher.getBlockSize();        
         byte[] nonce = Constants.GCM_MAC_BYTES;
         byte[] associatedText = Constants.GCM_MAC_BYTES;
 

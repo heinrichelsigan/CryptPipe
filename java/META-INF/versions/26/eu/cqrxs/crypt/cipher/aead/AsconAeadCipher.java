@@ -40,11 +40,10 @@ public class AsconAeadCipher {
         AsconEngine cipher = new AsconEngine(AsconEngine.AsconParameters.ascon128a);
         int macSize = 8 * cipher.getKeyBytesSize();
         byte[] nonce = new byte[cipher.getIVBytesSize()];
-        // byte[] nonceIv = paramS.ivBytes.length == 0 ? Constants.AUTHOR_IV.getBytes() : paramS.ivBytes;
-        byte[] nonceIv = Constants.AUTHOR_IV.getBytes();
+        byte[] nonceIv = Constants.CCM_MAC_BYTES;
 
         System.arraycopy(nonceIv, 0, nonce, 0, cipher.getIVBytesSize());
-        byte[] associatedText = Constants.AUTHOR_EMAIL.getBytes();
+        byte[] associatedText = Constants.CCM_MAC_BYTES;
         AEADParameters keyParamAead = new AEADParameters(paramS.keyParameter, macSize, nonce, associatedText);
         cipher.init(true, keyParamAead);
 
@@ -74,11 +73,10 @@ public class AsconAeadCipher {
         AsconAEAD128 cipherAEAD = new AsconAEAD128();
         int macSize = 8 * cipherAEAD.getKeyBytesSize();
         byte[] nonce = new byte[cipherAEAD.getIVBytesSize()];
-        // byte[] nonceIv = paramS.ivBytes.length == 0 ? Constants.AUTHOR_IV.getBytes() : paramS.ivBytes;
-        byte[] nonceIv = Constants.AUTHOR_IV.getBytes();
+        byte[] nonceIv = Constants.CCM_MAC_BYTES;
 
         System.arraycopy(nonceIv, 0, nonce, 0, cipherAEAD.getIVBytesSize());
-        byte[] associatedText = Constants.AUTHOR_EMAIL.getBytes();
+        byte[] associatedText = Constants.CCM_MAC_BYTES;
         AEADParameters keyParamAead = new AEADParameters(paramS.keyParameter, macSize, nonce, associatedText);
         cipherAEAD.init(true, keyParamAead);
 
@@ -109,11 +107,10 @@ public class AsconAeadCipher {
         AsconEngine cipher = new AsconEngine(AsconEngine.AsconParameters.ascon128a);
         int macSize = 8 * cipher.getKeyBytesSize();
         byte[] nonce = new byte[cipher.getIVBytesSize()];
-        // byte[] nonceIv = paramS.ivBytes.length == 0 ? Constants.AUTHOR_IV.getBytes() : paramS.ivBytes;
-        byte[] nonceIv = Constants.AUTHOR_IV.getBytes();
+        byte[] nonceIv = Constants.CCM_MAC_BYTES;
 
         System.arraycopy(nonceIv, 0, nonce, 0, cipher.getIVBytesSize());
-        byte[] associatedText = Constants.AUTHOR_EMAIL.getBytes();
+        byte[] associatedText = Constants.CCM_MAC_BYTES;
         AEADParameters keyParamAead = new AEADParameters(paramS.keyParameter, macSize, nonce, associatedText);
         cipher.init(false, keyParamAead);
 
@@ -144,11 +141,10 @@ public class AsconAeadCipher {
         AsconAEAD128 cipherAEAD = new AsconAEAD128();
         int macSize = 8 * cipherAEAD.getKeyBytesSize();
         byte[] nonce = new byte[cipherAEAD.getIVBytesSize()];
-        // byte[] nonceIv = paramS.ivBytes.length == 0 ? Constants.AUTHOR_IV.getBytes() : paramS.ivBytes;
-        byte[] nonceIv = Constants.AUTHOR_IV.getBytes();
+        byte[] nonceIv = Constants.CCM_MAC_BYTES;
 
         System.arraycopy(nonceIv, 0, nonce, 0, cipherAEAD.getIVBytesSize());
-        byte[] associatedText = Constants.AUTHOR_EMAIL.getBytes();
+        byte[] associatedText = Constants.CCM_MAC_BYTES;
         AEADParameters keyParamAead = new AEADParameters(paramS.keyParameter, macSize, nonce, associatedText);
         cipherAEAD.init(false, keyParamAead);
 

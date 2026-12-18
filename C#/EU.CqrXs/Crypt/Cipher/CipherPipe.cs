@@ -1052,9 +1052,9 @@ namespace EU.CqrXs.Crypt.Cipher
                     if (cipher.IsStreamCipher())
                         bmpName = $"Arrow_Sharp_Right_{i:x1}";                    
                     if (cipher.IsAeadCipher())
-                        bmpName = $"Arrow_Composed_Right_{i:x1}";
+                        bmpName = $"AeadArrow{i:x1}";
                     if (cipher.IsWrapCipher())
-                        bmpName = "WrapKeyRfc3394";
+                        bmpName = $"WrapArrow{i:x1}";
 
                     object obj = Properties.Resource.ResourceManager.GetObject(bmpName, CultureInfo.CurrentCulture);
                     ximage = new Bitmap(((System.Drawing.Bitmap)(obj)));
@@ -1110,7 +1110,7 @@ namespace EU.CqrXs.Crypt.Cipher
                     ximage = new Bitmap(Properties.Resource.encoding_right_end_0, new Size(64, 64));
                     g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, w, 64));
                     string drawString = this.EncodeType.ToString();
-                    Font drawFont = new Font("Microsoft Sans Serif", 12, FontStyle.Bold);
+                    Font drawFont = new Font("Microsoft Sans Serif", 11, FontStyle.Bold);
                     SolidBrush drawBrush = new SolidBrush(ColorTranslator.FromHtml("#bf0fef"));
                     float x = offset + 1.0F;
                     float y = 4.0F;
@@ -1172,11 +1172,11 @@ namespace EU.CqrXs.Crypt.Cipher
                     char ch = cipher.GetCipherChar();
                     bmpName = $"arrow_right-{r:x1}";
                     if (cipher.IsStreamCipher())
-                        bmpName = $"Arrow_Sharp_Right_{r:x1}";
+                        bmpName = $"Arrow_Sharp_Right_{i:x1}";
                     if (cipher.IsAeadCipher())
-                        bmpName = $"Arrow_Composed_Right_{r:x1}";
+                        bmpName = $"AeadArrow{i:x1}";
                     if (cipher.IsWrapCipher())
-                        bmpName = "WrapKeyRfc3394";
+                        bmpName = $"WrapArrow{i:x1}";
 
                     object obj = Properties.Resource.ResourceManager.GetObject(bmpName, CultureInfo.CurrentCulture);
                     ximage = new Bitmap(((System.Drawing.Bitmap)(obj)), new Size(64, 64));
@@ -1191,7 +1191,7 @@ namespace EU.CqrXs.Crypt.Cipher
                     int r = Constants.PIPE_REVERSE_FROM - i;
                     Color color = (i < 4) ? ColorTranslator.FromHtml("#2200aa") : ColorTranslator.FromHtml("#0000dd");
                     string drawString = this.OutPipe[i].ToString();
-                    Font drawFont = new Font("Microsoft Sans Serif", 12, FontStyle.Regular);
+                    Font drawFont = new Font("Microsoft Sans Serif", 11, FontStyle.Regular);
                     SolidBrush drawBrush = new SolidBrush(color);
                     float x = offset + 2.0F;
                     float y = 1.5F + ((i % 4) * 23.0F);

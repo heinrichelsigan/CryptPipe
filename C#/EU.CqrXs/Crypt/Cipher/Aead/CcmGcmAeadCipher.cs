@@ -21,9 +21,9 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             IBlockCipher symmetricBlockCipher = new AesEngine();
             int macSize = 8 * symmetricBlockCipher.GetBlockSize();
             byte[] nonce = new byte[12];
-            byte[] associatedText = Encoding.UTF8.GetBytes(Constants.AUTHOR_EMAIL);
+            byte[] associatedText = Constants.CCM_MAC_BYTES;
             // byte[] ivNonce = paramS.ivBytes.Length == 0 ? Encoding.UTF8.GetBytes(Constants.AUTHOR_IV) : paramS.ivBytes;
-            byte[] ivNonce = Encoding.UTF8.GetBytes(Constants.AUTHOR_IV);
+            byte[] ivNonce = Constants.CCM_MAC_BYTES;
             Array.Copy(ivNonce, nonce, nonce.Length);
             
             AeadParameters keyParamAead = new AeadParameters(paramS.keyParameter, macSize, nonce, associatedText);
@@ -44,9 +44,9 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             IBlockCipher symmetricBlockCipher = new AesEngine();
             int macSize = 8 * symmetricBlockCipher.GetBlockSize();
             byte[] nonce = new byte[12];
-            byte[] associatedText = Encoding.UTF8.GetBytes(Constants.AUTHOR_EMAIL);
+            byte[] associatedText = Constants.CCM_MAC_BYTES;
             // byte[] ivNonce = paramS.ivBytes.Length == 0 ? Encoding.UTF8.GetBytes(Constants.AUTHOR_IV) : paramS.ivBytes;
-            byte[] ivNonce = Encoding.UTF8.GetBytes(Constants.AUTHOR_IV);
+            byte[] ivNonce = Constants.CCM_MAC_BYTES;
             Array.Copy(ivNonce, nonce, nonce.Length);
            
             AeadParameters keyParamAead = new AeadParameters(paramS.keyParameter, macSize, nonce, associatedText);
