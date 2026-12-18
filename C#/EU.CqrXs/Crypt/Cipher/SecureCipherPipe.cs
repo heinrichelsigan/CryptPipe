@@ -318,11 +318,11 @@ namespace EU.CqrXs.Crypt.Cipher
             switch (cipherAlgo)
             {
                 case CipherEnum.AesNet:
-                    AesNet aesNet = new AesNet(cpParams);
+                    AesNet aesNet = new Block.AesNet(cpParams);
                     encryptBytes = aesNet.Encrypt(inBytes);
                     break;
                 case CipherEnum.Des3Net:
-                    Des3Net des3 = new Des3Net(cpParams);
+                    Des3Net des3 = new Block.Des3Net(cpParams);
                     encryptBytes = des3.Encrypt(inBytes);
                     break;
                 case CipherEnum.Rsa:
@@ -331,10 +331,10 @@ namespace EU.CqrXs.Crypt.Cipher
                     encryptBytes = Asymmetric.Rsa.EncryptWithPrivate(inBytes, keyPair);
                     break;
                 case CipherEnum.ZenMatrix:
-                    encryptBytes = (new ZenMatrix(secretKey, secretKey, false)).Encrypt(inBytes, true);
+                    encryptBytes = (new Block.ZenMatrix(secretKey, secretKey, false)).Encrypt(inBytes, true);
                     break;
                 case CipherEnum.ZenMatrix2:
-                     encryptBytes = (new ZenMatrix2(secretKey, secretKey, false)).Encrypt(inBytes);
+                     encryptBytes = (new Block.ZenMatrix2(secretKey, secretKey, false)).Encrypt(inBytes);
                     break;
 
                 case CipherEnum.ChaCha:
@@ -349,7 +349,7 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Vmpc:
                 case CipherEnum.VmpcKsa3:
                     cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
-                    encryptBytes = new StreamCipherBC(cpParams, true).Encrypt(inBytes);
+                    encryptBytes = new Stream.StreamCipherBC(cpParams, true).Encrypt(inBytes);
                     break;
 
                 case CipherEnum.AesCcm:
@@ -373,7 +373,7 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Rfc5649Wrap:
                 case CipherEnum.SeedWrap:
                     cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
-                    encryptBytes = (new WrapCipher()).Encrypt(cipherAlgo, cpParams.CipherParameters, inBytes);
+                    encryptBytes = (new Wrap.WrapCipher()).Encrypt(cipherAlgo, cpParams.CipherParameters, inBytes);
                     break;
 
                 default:
@@ -415,11 +415,11 @@ namespace EU.CqrXs.Crypt.Cipher
             switch (cipherAlgo)
             {
                 case CipherEnum.AesNet:
-                    AesNet aesNet = new AesNet(cpParams);
+                    AesNet aesNet = new Block.AesNet(cpParams);
                     decryptBytes = aesNet.Decrypt(cipherBytes);
                     break;
                 case CipherEnum.Des3Net:
-                    Des3Net des3 = new Des3Net(cpParams);
+                    Des3Net des3 = new Block.Des3Net(cpParams);
                     decryptBytes = des3.Decrypt(cipherBytes);
                     break;
                 case CipherEnum.Rsa:
@@ -428,10 +428,10 @@ namespace EU.CqrXs.Crypt.Cipher
                     decryptBytes = Asymmetric.Rsa.Decrypt(cipherBytes, keyPair);
                     break;
                 case CipherEnum.ZenMatrix:
-                    decryptBytes = (new ZenMatrix(secretKey, secretKey, false)).Decrypt(cipherBytes);
+                    decryptBytes = (new Block.ZenMatrix(secretKey, secretKey, false)).Decrypt(cipherBytes);
                     break;
                 case CipherEnum.ZenMatrix2:
-                    decryptBytes = (new ZenMatrix2(secretKey, secretKey, false)).Decrypt(cipherBytes);
+                    decryptBytes = (new Block.ZenMatrix2(secretKey, secretKey, false)).Decrypt(cipherBytes);
                     break;
 
                 case CipherEnum.ChaCha:
@@ -446,7 +446,7 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Vmpc:
                 case CipherEnum.VmpcKsa3:
                     cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
-                    decryptBytes = new StreamCipherBC(cpParams, false).Decrypt(cipherBytes);
+                    decryptBytes = new Stream.StreamCipherBC(cpParams, false).Decrypt(cipherBytes);
                     break;
 
                 case CipherEnum.AesCcm:
@@ -456,7 +456,7 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.ChachaPoly:
                     // case CipherEnum.Ff3_1Fpe: 
                     cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
-                    decryptBytes = AeadCipher.Decrypt(cipherAlgo, cpParams.CipherParameters, cipherBytes);
+                    decryptBytes = Aead.AeadCipher.Decrypt(cipherAlgo, cpParams.CipherParameters, cipherBytes);
                     break;
 
                 case CipherEnum.AesWrapPad:
@@ -470,7 +470,7 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Rfc5649Wrap:
                 case CipherEnum.SeedWrap:
                     cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
-                    decryptBytes = (new WrapCipher()).Decrypt(cipherAlgo, cpParams.CipherParameters, cipherBytes);
+                    decryptBytes = (new Wrap.WrapCipher()).Decrypt(cipherAlgo, cpParams.CipherParameters, cipherBytes);
                     break;
 
                 default:

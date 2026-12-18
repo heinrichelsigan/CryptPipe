@@ -1,9 +1,10 @@
 ﻿using EU.CqrXs.Util;
-using Org.BouncyCastle.Crypto;
-using System.Text;
-using Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Cms;
+using Org.BouncyCastle.Crypto;
+using Org.BouncyCastle.Crypto.Modes;
+using Org.BouncyCastle.Crypto.Parameters;
 using System.Net.Http.Headers;
+using System.Text;
 
 namespace EU.CqrXs.Crypt.Cipher.Aead
 {
@@ -11,7 +12,7 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
     /// <summary>
     /// Aead generic cipher that reroutes static encrypt / decrypt
     /// </summary>
-    public class AeadCipher
+    public class AeadCipher // : IAeadCipher
     {
         
         static char[] alfaBetaGammaDelta = ((string)("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz._@!:#$'´` \\\t\r\n\"")).ToCharArray();

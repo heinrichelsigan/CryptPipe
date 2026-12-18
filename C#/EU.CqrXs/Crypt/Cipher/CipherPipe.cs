@@ -301,6 +301,7 @@ namespace EU.CqrXs.Crypt.Cipher
 
         #endregion ctor CipherPipe
 
+
         #region json
 
         /// <summary>
@@ -332,7 +333,9 @@ namespace EU.CqrXs.Crypt.Cipher
 
         #endregion json
 
+
         #region static members EncryptBytesFast DecryptBytesFast
+
 
         /// <summary>
         /// Generic encrypt bytes to bytes
@@ -354,43 +357,28 @@ namespace EU.CqrXs.Crypt.Cipher
                 hash = "";
 
             CryptParams cpParams = new CryptParams(cipherAlgo, secretKey, hash, keyHash, cmode2);
-            byte[] encryptBytes = inBytes;            
-            
+            byte[] encryptBytes = inBytes;
+
             switch (cipherAlgo)
             {
                 case CipherEnum.AesNet:
-                    AesNet aesNet = new AesNet(cpParams);
+                    AesNet aesNet = new Block.AesNet(cpParams);
                     encryptBytes = aesNet.Encrypt(inBytes);
                     break;
                 case CipherEnum.Des3Net:
-                    Des3Net des3 = new Des3Net(cpParams);
+                    Des3Net des3 = new Block.Des3Net(cpParams);
                     encryptBytes = des3.Encrypt(inBytes);
                     break;
                 case CipherEnum.Rsa:
                     AsymmetricCipherKeyPair keyPair = Asymmetric.Rsa.GetRsaKeyPair(Constants.RSA_PUB, Constants.RSA_PRV);
                     // encryptBytes = Asymmetric.Rsa.Encrypt(inBytes, keyPair);
-                    encryptBytes = Asymmetric.Rsa.EncryptWithPrivate(inBytes, keyPair);                    
+                    encryptBytes = Asymmetric.Rsa.EncryptWithPrivate(inBytes, keyPair);
                     break;
                 case CipherEnum.ZenMatrix:
-                    encryptBytes = (new ZenMatrix(secretKey, hash, false)).Encrypt(inBytes, true);
+                    encryptBytes = (new Block.ZenMatrix(secretKey, hash, false)).Encrypt(inBytes, true);
                     break;
                 case CipherEnum.ZenMatrix2:
-                    encryptBytes = (new ZenMatrix2(secretKey, hash, false)).Encrypt(inBytes);
-                    break;
-                
-                case CipherEnum.ChaCha:                                       
-                case CipherEnum.ChaCha7539:
-                case CipherEnum.Salsa20:                    
-                case CipherEnum.XChaCha20:
-                case CipherEnum.XSalsa20:
-                case CipherEnum.HC128:
-                case CipherEnum.HC256:                
-                case CipherEnum.Isaac:
-                case CipherEnum.RC4:
-                case CipherEnum.Vmpc:
-                case CipherEnum.VmpcKsa3:
-                    cpParams = new CryptParams(cipherAlgo, secretKey, hash);
-                    encryptBytes = new StreamCipherBC(cpParams, true).Encrypt(inBytes);
+                    encryptBytes = (new Block.ZenMatrix2(secretKey, hash, false)).Encrypt(inBytes);
                     break;
 
                 case CipherEnum.AesCcm:
@@ -398,9 +386,8 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Ascon:
                 case CipherEnum.AsconAead128:
                 case CipherEnum.ChachaPoly:
-                    // case CipherEnum.Ff3_1Fpe: 
-                    cpParams = new CryptParams(cipherAlgo, secretKey, hash);
-                    encryptBytes = AeadCipher.Encrypt(cipherAlgo, cpParams.CipherParameters, inBytes);
+                    cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
+                    encryptBytes = Aead.AeadCipher.Encrypt(cipherAlgo, cpParams.CipherParameters, inBytes);
                     break;
 
                 case CipherEnum.AesWrapPad:
@@ -413,11 +400,56 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Rfc3394Wrap:
                 case CipherEnum.Rfc5649Wrap:
                 case CipherEnum.SeedWrap:
-                    cpParams = new CryptParams(cipherAlgo, secretKey, hash);
-                    encryptBytes = (new WrapCipher()).Encrypt(cipherAlgo, cpParams.CipherParameters, inBytes);
+                    cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
+                    encryptBytes = (new Wrap.WrapCipher()).Encrypt(cipherAlgo, cpParams.CipherParameters, inBytes);
                     break;
 
 
+
+                case CipherEnum.ChaCha:
+                case CipherEnum.ChaCha7539:
+                case CipherEnum.Salsa20:
+                case CipherEnum.XChaCha20:
+                case CipherEnum.XSalsa20:
+                case CipherEnum.HC128:
+                case CipherEnum.HC256:
+                case CipherEnum.Isaac:
+                case CipherEnum.RC4:
+                case CipherEnum.Vmpc:
+                case CipherEnum.VmpcKsa3:
+                    cpParams = new CryptParams(cipherAlgo, secretKey, hash);
+                    encryptBytes = new Stream.StreamCipherBC(cpParams, true).Encrypt(inBytes);
+                    break;
+
+                case CipherEnum.Aes:
+                case CipherEnum.AesLight:
+                case CipherEnum.Aria:
+                case CipherEnum.BlowFish:
+                case CipherEnum.Camellia:
+                case CipherEnum.Cast5:
+                case CipherEnum.Cast6:
+                case CipherEnum.Des:
+                case CipherEnum.Des3:
+                case CipherEnum.Dstu7624:
+                case CipherEnum.Fish2:
+                case CipherEnum.Fish3:
+                case CipherEnum.Gost28147:
+                case CipherEnum.Idea:
+                case CipherEnum.Noekeon:
+                case CipherEnum.RC2:
+                case CipherEnum.RC532:
+                case CipherEnum.RC564:
+                case CipherEnum.RC6:
+                case CipherEnum.Rijndael:
+                case CipherEnum.Seed:
+                case CipherEnum.Serpent:
+                case CipherEnum.SM4:
+                case CipherEnum.SkipJack:
+                case CipherEnum.Tea:
+                case CipherEnum.Tnepres:
+                case CipherEnum.XTea:
+                // case CipherEnum.ZenMatrix:
+                // case CipherEnum.ZenMatrix2:
                 default:
                     //if (cipherAlgo == CipherEnum.XTea)
                     //{
@@ -426,8 +458,8 @@ namespace EU.CqrXs.Crypt.Cipher
                     //}
                     //else
                     //{
-                        BlockCipherBC bbc = new BlockCipherBC(cpParams, true);
-                        encryptBytes = bbc.Encrypt(inBytes);
+                    BlockCipherBC bbc = new BlockCipherBC(cpParams, true);
+                    encryptBytes = bbc.Encrypt(inBytes);
                     //}
                     break;
             }
@@ -454,27 +486,27 @@ namespace EU.CqrXs.Crypt.Cipher
             // bool sameKey = true;
             CryptParams cpParams = new CryptParams(cipherAlgo, secretKey, hash, keyHash, cmode2);
             byte[] decryptBytes = cipherBytes;
-            
+
             switch (cipherAlgo)
             {
                 case CipherEnum.AesNet:
-                    AesNet aesNet = new AesNet(cpParams);
+                    AesNet aesNet = new Block.AesNet(cpParams);
                     decryptBytes = aesNet.Decrypt(cipherBytes);
                     break;
                 case CipherEnum.Des3Net:
-                    Des3Net des3 = new Des3Net(cpParams);
+                    Des3Net des3 = new Block.Des3Net(cpParams);
                     decryptBytes = des3.Decrypt(cipherBytes);
                     break;
                 case CipherEnum.Rsa:
-                    AsymmetricCipherKeyPair keyPair = Asymmetric.Rsa.GetRsaKeyPair(Constants.RSA_PUB, Constants.RSA_PRV);                    
+                    AsymmetricCipherKeyPair keyPair = Asymmetric.Rsa.GetRsaKeyPair(Constants.RSA_PUB, Constants.RSA_PRV);
                     // decryptBytes = Asymmetric.Rsa.DecryptWithPrivate(cipherBytes, keyPair);
                     decryptBytes = Asymmetric.Rsa.Decrypt(cipherBytes, keyPair);
                     break;
                 case CipherEnum.ZenMatrix:
-                    decryptBytes = (new ZenMatrix(secretKey, hash, false)).Decrypt(cipherBytes);
+                    decryptBytes = (new Block.ZenMatrix(secretKey, hash, false)).Decrypt(cipherBytes);
                     break;
                 case CipherEnum.ZenMatrix2:
-                    decryptBytes = (new ZenMatrix2(secretKey, hash, false)).Decrypt(cipherBytes);
+                    decryptBytes = (new Block.ZenMatrix2(secretKey, hash, false)).Decrypt(cipherBytes);
                     break;
 
                 case CipherEnum.ChaCha:
@@ -489,17 +521,17 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Vmpc:
                 case CipherEnum.VmpcKsa3:
                     cpParams = new CryptParams(cipherAlgo, secretKey, hash);
-                    decryptBytes = new StreamCipherBC(cpParams, false).Decrypt(cipherBytes);
+                    decryptBytes = new Stream.StreamCipherBC(cpParams, false).Decrypt(cipherBytes);
                     break;
+
 
                 case CipherEnum.AesCcm:
                 case CipherEnum.AesGcm:
                 case CipherEnum.Ascon:
                 case CipherEnum.AsconAead128:
                 case CipherEnum.ChachaPoly:
-                // case CipherEnum.Ff3_1Fpe: 
-                    cpParams = new CryptParams(cipherAlgo, secretKey, hash);
-                    decryptBytes = AeadCipher.Decrypt(cipherAlgo, cpParams.CipherParameters, cipherBytes);
+                    cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
+                    decryptBytes = Aead.AeadCipher.Decrypt(cipherAlgo, cpParams.CipherParameters, cipherBytes);
                     break;
 
                 case CipherEnum.AesWrapPad:
@@ -512,24 +544,56 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Rfc3394Wrap:
                 case CipherEnum.Rfc5649Wrap:
                 case CipherEnum.SeedWrap:
-                    cpParams = new CryptParams(cipherAlgo, secretKey, hash);
-                    decryptBytes = (new WrapCipher()).Decrypt(cipherAlgo, cpParams.CipherParameters, cipherBytes);
+                    cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
+                    decryptBytes = (new Wrap.WrapCipher()).Decrypt(cipherAlgo, cpParams.CipherParameters, cipherBytes);
                     break;
 
-                default:
+
+
+                case CipherEnum.Aes:
+                case CipherEnum.AesLight:
+                case CipherEnum.Aria:
+                case CipherEnum.BlowFish:
+                case CipherEnum.Camellia:
+                case CipherEnum.Cast5:
+                case CipherEnum.Cast6:
+                case CipherEnum.Des:
+                case CipherEnum.Des3:
+                case CipherEnum.Dstu7624:
+                case CipherEnum.Fish2:
+                case CipherEnum.Fish3:
+                case CipherEnum.Gost28147:
+                case CipherEnum.Idea:
+                case CipherEnum.Noekeon:
+                case CipherEnum.RC2:
+                case CipherEnum.RC532:
+                case CipherEnum.RC564:
+                case CipherEnum.RC6:
+                case CipherEnum.Rijndael:
+                case CipherEnum.Seed:
+                case CipherEnum.Serpent:
+                case CipherEnum.SM4:
+                case CipherEnum.SkipJack:
+                case CipherEnum.Tea:
+                case CipherEnum.Tnepres:
+                case CipherEnum.XTea:
+                // case CipherEnum.ZenMatrix:
+                // case CipherEnum.ZenMatrix2:
+                default:               
                     //if (cipherAlgo == CipherEnum.XTea)
                     //{
-                        CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
-                        decryptBytes = cryptBounceCastle.Decrypt(cipherBytes);
+                    CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
+                    decryptBytes = cryptBounceCastle.Decrypt(cipherBytes);
                     //}
                     //else
                     //{
                     //    BlockCipherBC bbc = new BlockCipherBC(cpParams, false);
                     //    decryptBytes = bbc.Decrypt(cipherBytes);
-                    //}
+                    //}decryptBytes = cryptBounceCastle.Decrypt(cipherBytes);
                     break;
             }
-            
+
+
             return decryptBytes; // EnDeCodeHelper.GetBytesTrimNulls(decryptBytes);
         }
 
@@ -564,7 +628,7 @@ namespace EU.CqrXs.Crypt.Cipher
         {
             byte[] stringBytes = new List<byte>().ToArray();
             // construct symmetric cipher pipeline with cryptKey, keyIv, encopding, zipBefore, keyHash and cmode2
-            CipherPipe cipherPipe = new CipherPipe(cryptKey, hashIv, encoding, zipBefore, kayHash, cmode2, false);
+            CipherPipe cipherPipe = new CipherPipe(cryptKey, hashIv, encoding, zipBefore, kayHash, cmode2, true);
 
             if (tinSource is string inString)   // Transform string to bytes
                 stringBytes = Encoding.UTF8.GetBytes(inString);
@@ -627,7 +691,7 @@ namespace EU.CqrXs.Crypt.Cipher
             hashIv = hashIv ?? keyHash.Hash(cryptKey);
             byte[] stringBytes = new List<byte>().ToArray();
             // create symmetric cipher pipe for decryption with crypt key and pass pipeString as out param
-            CipherPipe cPipe = new CipherPipe(cryptKey, hashIv, decoding, unzipAfter, keyHash, cmode2, false);
+            CipherPipe cPipe = new CipherPipe(cryptKey, hashIv, decoding, unzipAfter, keyHash, cmode2, true);
             string pipeString = cPipe.PipeString;
             string incomingEncoded = string.Empty;
 
