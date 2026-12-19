@@ -15,18 +15,13 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
     /// <summary>
     /// Aead generic cipher that reroutes static encrypt / decrypt
     /// </summary>
-    public class AeadCipher : IAeadCipher
-    {
-
+    public class AeadCipher : IAeadCipher {
         internal readonly IAeadCipher aeadCiph;
-
         private readonly IBlockCipher blockCiph;
-
         private AeadParameters aeadParams;
-
         private ParamStruct paramS;
-
         private bool encryption = true; 
+        private int result;
         
         public int MacSize
         {
@@ -45,7 +40,6 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
                 return 256;
             }
         }
-
         public int IvSize
         {
             get
@@ -60,18 +54,8 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
                 return 16;
             }
         }
-
-        private int result;
-
         public byte[] Nonce { get; private set; }
-        
         public byte[] AssociatedText { get; internal set; }
-        
-        
-
-        // int outputSize = aeadCiph..GetOutputSize();
-        // byte[] plainTextData = new byte[outputSize];
-         
         
         /// <summary>
         /// Obsolete: don't use this parameterless ctor, because it only initializes a totally void entity
@@ -117,8 +101,7 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             AssociatedText = Constants.GCM_MAC_BYTES;
 
         }
-
-
+        
         /// <summary>
         /// ctor that automatically initializes Cipher Engine for encryption / decryption with params
         /// </summary>
@@ -130,7 +113,6 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
         {
             this.Init(forEncryption, ciphParams);
         }
-        
         
         /// <summary>
         /// Encrypt encrypts a byte[]

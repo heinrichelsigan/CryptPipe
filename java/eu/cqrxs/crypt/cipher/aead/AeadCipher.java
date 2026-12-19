@@ -12,20 +12,20 @@ import org.bouncycastle.crypto.engines.AsconEngine;
 import org.bouncycastle.crypto.modes.*;
 import org.bouncycastle.crypto.params.AEADParameters;
 
-import javax.crypto.Cipher;
-import java.nio.charset.StandardCharsets;
-
+/**
+ * AeadCipher represents {@link AsconAEAD128} {@link ChaCha20Poly1305}
+ * {@link CCMBlockCipher} {@link GCMBlockCipher}
+ */
 public class AeadCipher implements AEADCipher {
 
     private AEADCipher aeadCiph;
-
     private BlockCipher blockCiph;
-
     private AEADParameters aeadParams;
-
     private ParamStruct paramS;
-
     private boolean encryption = true;
+    private int result;
+    public byte[] nonce;
+    public byte[] associatedText;
 
     public int getMacSize() {
         if (aeadCiph != null) {
@@ -52,13 +52,6 @@ public class AeadCipher implements AEADCipher {
         return 16;
 
     }
-
-
-    private int result;
-
-    public byte[] nonce;
-
-    public byte[] associatedText;
 
     /**
      * Standard ctor with one argument needed for proper initialization to set {@link AeadCipher}
@@ -156,7 +149,6 @@ public class AeadCipher implements AEADCipher {
         aeadParams = new AEADParameters(paramS.keyParameter, getMacSize(), nonce, associatedText);
         aeadCiph.init(forEncryption, aeadParams);
     }
-
 
     /**
      * Return the name of the algorithm.

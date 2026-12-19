@@ -351,6 +351,7 @@ public class CryptParams {
             case CipherEnum.AesCcm:
             case CipherEnum.AesGcm:
             case CipherEnum.Ascon:
+            case CipherEnum.AsconAead128:
                 blockCipher = new AESEngine();
                 setKeyIvLen(16, 16);
                 break;
