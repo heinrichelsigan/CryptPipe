@@ -359,7 +359,8 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.ChachaPoly:
                     // case CipherEnum.Ff3_1Fpe: 
                     cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
-                    encryptBytes = AeadCipher.Encrypt(cipherAlgo, cpParams.CipherParameters, inBytes);
+                    Aead.AeadCipher aeadCipher = new Aead.AeadCipher(cipherAlgo, cpParams.CipherParameters, true);
+                    encryptBytes = aeadCipher.Encrypt(inBytes);
                     break;
 
                 case CipherEnum.AesWrapPad:
@@ -456,7 +457,8 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.ChachaPoly:
                     // case CipherEnum.Ff3_1Fpe: 
                     cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
-                    decryptBytes = Aead.AeadCipher.Decrypt(cipherAlgo, cpParams.CipherParameters, cipherBytes);
+                    Aead.AeadCipher aeadCipher = new Aead.AeadCipher(cipherAlgo, cpParams.CipherParameters, false);
+                    decryptBytes = aeadCipher.Decrypt(cipherBytes);
                     break;
 
                 case CipherEnum.AesWrapPad:

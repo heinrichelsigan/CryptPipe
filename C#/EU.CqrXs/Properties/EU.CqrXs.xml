@@ -62,84 +62,52 @@
             <param name="text">semicolon separated pipe string to CipherList </param>
             <returns><see cref="T:CipherMode2"/> array of ciphers for the pipe</returns>
         </member>
-        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.ChaChaPoly">
-            <summary>
-            ChachaPoly 
-            </summary>
-        </member>
-        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher">
-            <summary>
-            Ascon Aead Cipher
-            </summary>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher.asconAEADEncrypt(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
-            <summary>
-            asconAEADEncrypt encrypts using obsolete <see cref="T:Org.BouncyCastle.Crypto.Engines.AsconEngine"/> 
-            use <see cref="M:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher.asconAEAD128Encrypt(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])"/> instead
-            </summary>
-            <param name="parameters"></param>
-            <param name="plainData">data to encrypt</param>
-            <returns><see cref="T:byte[]"/> encrypted data</returns>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher.asconAEAD128Encrypt(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
-            <summary>
-            asconAEAD128Encrypt encrypt using <see cref="T:Org.BouncyCastle.Crypto.Modes.AsconAead128"/>
-            </summary>
-            <param name="parameters"></param>
-            <param name="plainData"></param>
-            <returns><see cref="T:byte[]"/> encrypted data</returns>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher.asconAEADDecrypt(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
-            <summary>
-            asconAEADDecrypt decrypts using obsolete <see cref="T:Org.BouncyCastle.Crypto.Engines.AsconEngine"/> 
-            use <see cref="M:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher.asconAEAD128Decrypt(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])"/> instead
-            </summary>
-            <param name="parameters"></param>
-            <param name="cipherData">encrypted cipher data</param>
-            <returns>decrypted data <see cref="T:byte[]"/> </returns>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AsconAeadCipher.asconAEAD128Decrypt(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
-            <summary>
-            asconAEAD128Decrypt decrypt using <see cref="T:Org.BouncyCastle.Crypto.Modes.AsconAead128"/>
-            </summary>
-            <param name="parameters"></param>
-            <param name="cipherData">encrypted cipher data</param>
-            <returns>decrypted data <see cref="T:byte[]"/> </returns>
-        </member>
-        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.CcmGcmAeadCipher">
-            <summary>
-            CcmAeadCipher and GcmAeadCipher 
-            </summary>
-        </member>
         <member name="T:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher">
             <summary>
             Aead generic cipher that reroutes static encrypt / decrypt
             </summary>
         </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.Encrypt(EU.CqrXs.Crypt.Cipher.CipherEnum,Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.#ctor">
             <summary>
-            Encrypt 
+            Obsolete: don't use this parameterless ctor, because it only initializes a totally void entity
             </summary>
-            <param name="cipher"></param>
-            <param name="parameters"></param>
-            <param name="plainTextData"></param>
-            <returns>encrypted bytes</returns>
-            <exception cref="T:System.Exception"></exception>
         </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.Decrypt(EU.CqrXs.Crypt.Cipher.CipherEnum,Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.#ctor(EU.CqrXs.Crypt.Cipher.CipherEnum)">
+            <summary>
+            Standard ctor with one argument needed for proper initialization to set <see cref="T:Org.BouncyCastle.Crypto.Modes.IAeadCipher"/>
+            </summary>
+            <param name="cipher"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum" /></param>
+            <exception cref="T:System.ArgumentException">When any other thenn Aead Cipher</exception>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.#ctor(EU.CqrXs.Crypt.Cipher.CipherEnum,Org.BouncyCastle.Crypto.ICipherParameters,System.Boolean)">
+            <summary>
+            ctor that automatically initializes Cipher Engine for encryption / dectyption with params
+            </summary>
+            <param name="cipher"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum">type of Cipher</see></param>
+            <param name="ciphParams"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters" /> </param>
+            <param name="forEncryption">true for encryption, false for decryption, default to true</param>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.Encrypt(System.Byte[])">
+            <summary>
+            Encrypt encrypts a byte[]
+            </summary>
+            <param name="plainData"><see cref="T:byte[]" /></param>
+            <returns><see cref="T:byte[]">encrypted cipher data</see></returns>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.Decrypt(System.Byte[])">
             <summary>
             Decrypt
             </summary>
-            <param name="cipher"></param>
-            <param name="parameters"></param>
-            <param name="cipherTextData"></param>
-            <returns>plain decrypted bytes</returns>
+            <param name="cipherData"><see cref="T:byte[]">encrypted cipher data</see></param>
+            <returns><see cref="T:byte[]">deccrypted data</see></returns>
             <exception cref="T:System.Exception"></exception>
         </member>
-        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.FF3_1_FPE">
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.Init(System.Boolean,Org.BouncyCastle.Crypto.ICipherParameters)">
             <summary>
-            ff3_1FPE Encrypt / Decrypt functions
+            Init initalizes <see cref="T:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher" /> with <see cref="T:Org.BouncyCastle.Crypto.ICipherParameters" /> 
             </summary>
+            <param name="forEncryption">true for encryption, false for decryptioon</param>
+            <param name="parameters"> <see cref="T:Org.BouncyCastle.Crypto.ICipherParameters" /></param>
         </member>
         <member name="M:EU.CqrXs.Crypt.Cipher.ParamStruct.#ctor">
             <summary>

@@ -47,7 +47,8 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.NETCore.Platforms" Version="7.0.4" />
     <PackageReference Include="Microsoft.NETCore.Targets" Version="5.0.0" />
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.8.0-beta.349" />
+    <PackageReference Include="Newtonsoft.Json" Version="14.0.1-beta2" />
   </ItemGroup>
 
   <ItemGroup>

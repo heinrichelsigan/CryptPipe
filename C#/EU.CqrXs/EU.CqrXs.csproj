@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-	<TargetFramework>net11.0</TargetFramework>
+	<TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
@@ -42,11 +42,7 @@
     <Compile Remove="EnDeCoding\**" />
     <Compile Include="Crypt\Cipher\CipherEnumExtensions.cs" />
     <Compile Include="Crypt\Cipher\CipherModeExtensions.cs" />
-    <Compile Include="Crypt\Cipher\Aead\ChaCha20Poly.cs" />
-    <Compile Include="Crypt\Cipher\Aead\AsconAeadCipher.cs" />
-    <Compile Include="Crypt\Cipher\Aead\CcmGcmAeadCipher.cs" />
     <Compile Include="Crypt\Cipher\Aead\AeadCipher.cs" />
-    <Compile Include="Crypt\Cipher\Aead\FF3_1_FPE.cs" />
     <Compile Include="Crypt\Cipher\ParamStruct.cs" />
     <Compile Include="Crypt\Cipher\Block\BlockCipherBC.cs" />
     <Compile Include="Crypt\Cipher\Block\CryptBounceCastle.cs" />
@@ -161,9 +157,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.8.0-beta.349" />
     <PackageReference Include="Microsoft.Bcl.TimeProvider" Version="11.0.1" />
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="Newtonsoft.Json" Version="14.0.1-beta2" />
     <PackageReference Include="runtime.osx.10.10-x64.CoreCompat.System.Drawing" Version="6.0.5.128" />
     <PackageReference Include="SharpZipLib" Version="1.4.2" />
     <PackageReference Include="System.Configuration.ConfigurationManager" Version="11.0.1" />

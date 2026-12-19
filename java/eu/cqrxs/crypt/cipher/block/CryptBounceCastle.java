@@ -215,8 +215,8 @@ public class CryptBounceCastle  {
 
 	/**
      * switchCipherMode2
-     * @param PaddedBufferedBlockCipher padBufChffre {@link PaddedBufferedBlockCipher} initial
-	 * @param CipherMode2 cMode {@link CipherMode2}
+     * @param padBufChffre {@link PaddedBufferedBlockCipher} initial
+	 * @param cMode {@link CipherMode2}
      * @return PaddedBufferedBlockCipher modified {@link PaddedBufferedBlockCipher}
      */
     private PaddedBufferedBlockCipher switchCipherMode2(

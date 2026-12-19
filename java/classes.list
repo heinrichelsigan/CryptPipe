@@ -4,9 +4,6 @@
 ./META-INF/versions/26/eu/cqrxs/console/CryptConsole.java
 ./META-INF/versions/26/eu/cqrxs/console/OptEnum.java
 ./META-INF/versions/26/eu/cqrxs/crypt/cipher/aead/AeadCipher.java
-./META-INF/versions/26/eu/cqrxs/crypt/cipher/aead/AsconAeadCipher.java
-./META-INF/versions/26/eu/cqrxs/crypt/cipher/aead/CcmGcmAeadCipher.java
-./META-INF/versions/26/eu/cqrxs/crypt/cipher/aead/ChaChaPoly.java
 ./META-INF/versions/26/eu/cqrxs/crypt/cipher/asymmetric/RsaCipher.java
 ./META-INF/versions/26/eu/cqrxs/crypt/cipher/CipherEnum.java
 ./META-INF/versions/26/eu/cqrxs/crypt/cipher/CipherMode2.java
@@ -99,9 +96,7 @@
 ./eu/cqrxs/crypt/cipher/SecureCipherPipe.class
 ./eu/cqrxs/crypt/cipher/ParamStruct.class
 ./eu/cqrxs/crypt/cipher/aead/AeadCipher.class
-./eu/cqrxs/crypt/cipher/aead/AsconAeadCipher.class
-./eu/cqrxs/crypt/cipher/aead/CcmGcmAeadCipher.class
-./eu/cqrxs/crypt/cipher/aead/ChaChaPoly.class
+./eu/cqrxs/crypt/cipher/aead/AeadCipher$1.class
 ./eu/cqrxs/crypt/cipher/wrap/WrapCipher.class
 ./eu/cqrxs/crypt/cipher/block/JAes.class
 ./eu/cqrxs/crypt/cipher/block/CryptBounceCastle.class

@@ -386,8 +386,9 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Ascon:
                 case CipherEnum.AsconAead128:
                 case CipherEnum.ChachaPoly:
-                    cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
-                    encryptBytes = Aead.AeadCipher.Encrypt(cipherAlgo, cpParams.CipherParameters, inBytes);
+                    cpParams = new CryptParams(cipherAlgo, secretKey, hash);
+                    Aead.AeadCipher aeadCipher = new Aead.AeadCipher(cipherAlgo, cpParams.CipherParameters, true);
+                    encryptBytes = aeadCipher.Encrypt(inBytes);
                     break;
 
                 case CipherEnum.AesWrapPad:
@@ -530,8 +531,9 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Ascon:
                 case CipherEnum.AsconAead128:
                 case CipherEnum.ChachaPoly:
-                    cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
-                    decryptBytes = Aead.AeadCipher.Decrypt(cipherAlgo, cpParams.CipherParameters, cipherBytes);
+                    cpParams = new CryptParams(cipherAlgo, secretKey, hash);
+                    Aead.AeadCipher aeadCipher = new Aead.AeadCipher(cipherAlgo, cpParams.CipherParameters, false);
+                    decryptBytes = aeadCipher.Decrypt(cipherBytes);
                     break;
 
                 case CipherEnum.AesWrapPad:
@@ -544,7 +546,7 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Rfc3394Wrap:
                 case CipherEnum.Rfc5649Wrap:
                 case CipherEnum.SeedWrap:
-                    cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
+                    cpParams = new CryptParams(cipherAlgo, secretKey, hash);
                     decryptBytes = (new Wrap.WrapCipher()).Decrypt(cipherAlgo, cpParams.CipherParameters, cipherBytes);
                     break;
 
