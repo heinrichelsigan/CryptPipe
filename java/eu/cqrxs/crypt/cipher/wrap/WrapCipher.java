@@ -17,17 +17,17 @@ import org.bouncycastle.crypto.Wrapper;
 /**
  * WrapCipher is responsible for en-/de-code conccerning all wrap chipher algorithms 
  */
-public class WrapCipher implements org.bouncycastle.crypto.Wrapper {
+public class WrapCipher implements Wrapper {
 
 	protected ParamStruct paramS;
 
-	protected boolean forWrap = true;
+	protected boolean forWrap = true, initialised = false;
 
-	protected int blockSize = 8;
-
-	protected org.bouncycastle.crypto.Wrapper wrapEngine;
+	protected Wrapper wrapEngine;
 
 	protected CipherEnum wrapCipherEnum;
+
+	protected int blockSize = 8;
 
 	public String getAlgorithmName() {
 		if (wrapEngine == null) 
@@ -36,39 +36,32 @@ public class WrapCipher implements org.bouncycastle.crypto.Wrapper {
 		return wrapEngine.getAlgorithmName();		
 	}
 
-	public void init(boolean forWrapping, CipherParameters parameters) {
-		forWrap = forWrapping;
+	/**
+	 * ctor
+	 *
+	 * @param cipher
+	 * @param parameters
+	 * @param forWrapping
+	 */
+	public WrapCipher(CipherEnum cipher, CipherParameters parameters, boolean forWrapping)  {
+		wrapCipherEnum = cipher;
+		setParamStructWrapEngine(cipher, parameters, forWrapping);
+	}
+
+
+	/**
+	 *
+	 * @param cipher
+	 * @param parameters
+	 * @param forWrapping
+	 */
+	protected void setParamStructWrapEngine(CipherEnum cipher, CipherParameters parameters, boolean forWrapping) {
+
+		wrapCipherEnum = cipher;
 		ParamStruct paramSt = CryptHelper.getKeyIvParams(parameters);
 		paramS = paramSt;
-	}
+		blockSize = 8;
 
-	public byte[] wrap(byte[] input, int inOff, int length) {
-		byte[] unwrapped = new byte[0];
-		try {
-			unwrapped = (forWrap) ? wrapEngine.wrap(input, inOff, length)
-						: wrapEngine.unwrap(input, inOff, length);
-		} catch (Exception invalidCipherEx) {
-			DbgWriter.msgInfoEx("wrap failed: ", invalidCipherEx, false);			
-            throw new RuntimeException(invalidCipherEx);
-		}
-		return unwrapped;
-	}
-
-	public byte[] unwrap(byte[] input, int inOff, int length) {
-		byte[]  wrapped = new byte[0];
-		try {
-			wrapped = (!forWrap) ? wrapEngine.unwrap(input, inOff, length)
-						: wrapEngine.wrap(input, inOff, length);
-		} catch (Exception invalidCipherEx) { 
-			DbgWriter.msgInfoEx("unwrap failed: ", invalidCipherEx, false);			
-            throw new RuntimeException(invalidCipherEx);
-		}
-		
-		return wrapped;			
-	}
-
-
-	protected void setParamStructWrapEngine(CipherEnum cipher, CipherParameters parameters) {
 		if (cipher == CipherEnum.AesWrapPad) {
 			paramS = CryptHelper.getKeyIvParams(parameters, 16, 4);
 			wrapEngine = new AESWrapPadEngine();
@@ -101,7 +94,57 @@ public class WrapCipher implements org.bouncycastle.crypto.Wrapper {
 			paramS = CryptHelper.getKeyIvParams(parameters, 16, 8);
 			wrapEngine = new SEEDWrapEngine();
 		}
+
+
+		if (wrapEngine == null) {
+			String cipherDesc = (wrapCipherEnum == null) ? "(null)" : wrapCipherEnum.toString();
+			Exception rte = new RuntimeException("Unsupported wrap cipher: " + cipherDesc);
+			DbgWriter.msgInfoEx("Wrap unknown or null cipher " + wrapCipherEnum,  rte, false);
+			throw new RuntimeException("Unsupported wrap cipher: " + cipherDesc);
+		}
+
+		paramS = paramSt;
+
+		if (cipher == CipherEnum.DstuWrap || (!forWrapping && cipher == CipherEnum.Des3Wrap))
+			wrapEngine.init(forWrapping, paramSt.keyParameter);
+		else
+			wrapEngine.init(forWrapping, paramSt.cipherParameters);
+
 	}
+
+
+	public void init(boolean forWrapping, CipherParameters parameters) {
+		forWrap = forWrapping;
+		ParamStruct paramSt = CryptHelper.getKeyIvParams(parameters);
+		paramS = paramSt;
+		initialised = true;
+	}
+
+	public byte[] wrap(byte[] input, int inOff, int length) {
+		byte[] unwrapped = new byte[0];
+		try {
+			unwrapped = (forWrap) ? wrapEngine.wrap(input, inOff, length)
+						: wrapEngine.unwrap(input, inOff, length);
+		} catch (Exception invalidCipherEx) {
+			DbgWriter.msgInfoEx("wrap failed: ", invalidCipherEx, false);			
+            throw new RuntimeException(invalidCipherEx);
+		}
+		return unwrapped;
+	}
+
+	public byte[] unwrap(byte[] input, int inOff, int length) {
+		byte[]  wrapped = new byte[0];
+		try {
+			wrapped = (!forWrap) ? wrapEngine.unwrap(input, inOff, length)
+						: wrapEngine.wrap(input, inOff, length);
+		} catch (Exception invalidCipherEx) { 
+			DbgWriter.msgInfoEx("unwrap failed: ", invalidCipherEx, false);			
+            throw new RuntimeException(invalidCipherEx);
+		}
+		
+		return wrapped;			
+	}
+
 
     /**
      * encrypt
@@ -110,39 +153,40 @@ public class WrapCipher implements org.bouncycastle.crypto.Wrapper {
      * @param plainData {@link byte[]} data to encrypt
      * @return {@link byte[]} encrypted data
      */
-    public byte[] encrypt(CipherEnum cipher, CipherParameters parameters, byte[] plainData)  
+    public byte[] encrypt(CipherEnum cipher, CipherParameters parameters, byte[] plainData)
 		throws RuntimeException {
 
-		wrapCipherEnum = cipher;
-		ParamStruct paramSt = CryptHelper.getKeyIvParams(parameters);
-		paramS = paramSt;
-		blockSize = 8;
-		setParamStructWrapEngine(cipher, parameters);
+		if (wrapEngine == null || !initialised)
+			setParamStructWrapEngine(cipher, parameters, true);
 
-        if (wrapEngine == null) {
-			String cipherDesc = (cipher == null) ? "(null)" : cipher.toString();
-			Exception rte = new RuntimeException("Unsupported wrap cipher: " + cipherDesc);
-			DbgWriter.msgInfoEx("Wrap unknown or null cipher " + cipher,  rte, false);
-			throw new RuntimeException("Unsupported wrap cipher: " + cipherDesc);
+		return encrypt(plainData);
+	}
+
+	/**
+	 * encrypt bytes with initializied engine
+	 * @param plainData
+	 * @return
+	 */
+	public byte[] encrypt(byte[] plainData)  {
+		if (wrapEngine == null || !initialised)
+			throw new RuntimeException("WrapCipher.Encrypt: wrapEngine not initialized");
+
+		int restlen = (blockSize - (plainData.length % blockSize));
+		int fullLen = (restlen < blockSize) ? (plainData.length + restlen) : plainData.length;
+		byte[] unwrapped = new byte[fullLen];
+		if (fullLen > plainData.length)
+		{
+			unwrapped = CryptHelper.fillWithZeros(plainData, fullLen);
 		}
 
-		int restlen =  (blockSize - (plainData.length % blockSize));
-        int fullLen = plainData.length + restlen;
-        byte[] unwrapped = new byte[fullLen];
-        unwrapped = (restlen > 0) ? CryptHelper.fillWithZeros(plainData, fullLen) : plainData;
-		
-		 if (cipher == CipherEnum.DstuWrap) 
-			wrapEngine.init(true, paramSt.keyParameter);
-		 else 
-			wrapEngine.init(true, paramSt.cipherParameters);
-		
 		byte[] wrapped = wrapEngine.wrap(unwrapped, 0, fullLen);
-		
-        return wrapped;
-    }
+
+		return wrapped;
+	}
 
 
-    /**
+
+	/**
      * decrypt
      * @param cipher {@link CipherEnum} cipher typüe
      * @param parameters {@link CipherParameters}
@@ -151,42 +195,50 @@ public class WrapCipher implements org.bouncycastle.crypto.Wrapper {
      */
     public byte[] decrypt(CipherEnum cipher, CipherParameters parameters, byte[] cipherData) {
 
-		wrapCipherEnum = cipher;
-		ParamStruct paramSt = CryptHelper.getKeyIvParams(parameters);
-		paramS = paramSt;
-		blockSize = 8;
-		setParamStructWrapEngine(cipher, parameters);
+		if (wrapEngine == null || !initialised)
+			setParamStructWrapEngine(cipher, parameters, false);
+		return decrypt(cipherData);
+	}
 
-		int restlen =  (blockSize - (cipherData.length % blockSize));
-        int fullLen = cipherData.length + restlen;
-        byte[] wrapped = new byte[fullLen];
-        wrapped = (restlen > 0) ? CryptHelper.fillWithZeros(cipherData, fullLen) : cipherData;
-		
-		if (cipher == CipherEnum.Des3Wrap || cipher == CipherEnum.DstuWrap) 
-			wrapEngine.init(false, paramS.keyParameter);
-		else
-			wrapEngine.init(false, paramS.cipherParameters);
-		
-		byte[] unwrapped = new byte[0];
 
-        try {
-            unwrapped = wrapEngine.unwrap(cipherData, 0, fullLen);
-        } catch (Exception eUnWrap) {
-			DbgWriter.msgInfoEx("Unwrap failed on cipher " + cipher, eUnWrap, false);
+	/**
+	 * decrypt bytes with initializied engine
+	 * @param cipherData
+	 * @return
+	 */
+	public byte[] decrypt(byte[] cipherData) {
+		if (wrapEngine == null || !initialised)
+			throw new RuntimeException("WrapCipher.Decrypt: wrapEngine not initialized");
+
+		int restlen = (blockSize - (cipherData.length % blockSize));
+		int fullLen = (restlen < blockSize) ? (cipherData.length + restlen) : cipherData.length;
+		byte[] wrappedData = new byte[fullLen];
+		if (fullLen > cipherData.length)
+		{
+			wrappedData = CryptHelper.fillWithZeros(cipherData, fullLen);
+
+		}
+
+		byte[] unwrapped = new byte[fullLen];
+		try
+		{
+			unwrapped = wrapEngine.unwrap(cipherData, 0, cipherData.length);
+		}
+		catch (Exception exWrap)
+		{
+			String infoMsg = "WrapCipher Decrypt / Unwrap for " + wrapCipherEnum + " throwed Exception: " + exWrap.getClass();
+			DbgWriter.msgInfoEx( infoMsg, exWrap, false);
 			try {
-				unwrapped = wrapEngine.unwrap(wrapped, 0, fullLen);            
+				unwrapped = wrapEngine.unwrap(wrappedData, 0, fullLen);
 			} catch (Exception eUnWrap2) {
-				DbgWriter.msgInfoEx("Unwrap failed on cipher " + cipher, eUnWrap2, false);
-				Exception runtimex = new RuntimeException("wrapEngine.unwrap failed twice on wrap cipher: " + cipher, eUnWrap2);
-				DbgWriter.msgInfoEx("wrapEngine.unwrap failed twice on wrap cipher: " + cipher,runtimex, false);
-				throw new RuntimeException("wrapEngine.unwrap failed 2x on wrap cipher: " + cipher, eUnWrap2);
+				DbgWriter.msgInfoEx("WrapCipher Decrypt / Unwrap failed on cipher " + wrapCipherEnum, eUnWrap2, false);
+				Exception runtimex = new RuntimeException("WrapCipher Decrypt / Unwrap failed twice on wrap cipher: " + wrapCipherEnum, eUnWrap2);
+				DbgWriter.msgInfoEx("WrapCipher Decrypt / Unwrap failed twice on wrap cipher: " + wrapCipherEnum, runtimex, false);
+				throw new RuntimeException("WrapCipher Decrypt / Unwrap failed 2x on wrap cipher: " + wrapCipherEnum, eUnWrap2);
 			}
-        }
+		}
 
-        return EnDeCodeHelper.getBytesTrimNulls(unwrapped);
-
-    }
-	
-	
+		return EnDeCodeHelper.getBytesTrimNulls(unwrapped);
+	}
 	
 }

@@ -352,9 +352,16 @@ public class CipherPipe {
             case AesWrapPad:
             case Des3Wrap:
             case SeedWrap:
+            case Rfc3211Wrap:
             case Rfc3394Wrap:
+            case Rfc5649Wrap:
+            case CamelliaWrap:
+            case AriaWrapPad:
+            case DstuWrap:
+            case RC2Wrap:
                 cpParams = new CryptParams(cipherAlgo, secretKey, hashedKey, cmode2);
-                encryptBytes = (new WrapCipher()).encrypt(cipherAlgo, cpParams.cipherParameters, inBytes);
+                WrapCipher wrapCipher = new WrapCipher(cipherAlgo, cpParams.cipherParameters, true);
+                encryptBytes = wrapCipher.encrypt(inBytes);
                 break;
 
 
@@ -474,9 +481,16 @@ public class CipherPipe {
             case AesWrapPad:
             case Des3Wrap:
             case SeedWrap:
+            case Rfc3211Wrap:
             case Rfc3394Wrap:
+            case Rfc5649Wrap:
+            case CamelliaWrap:
+            case AriaWrapPad:
+            case DstuWrap:
+            case RC2Wrap:
                 cpParams = new CryptParams(cipherAlgo, secretKey, hash, cmode2);
-                decryptBytes = (new WrapCipher()).decrypt(cipherAlgo,  cpParams.cipherParameters, cipherBytes);
+                WrapCipher wrapCipher = new WrapCipher(cipherAlgo, cpParams.cipherParameters, true);
+                decryptBytes = wrapCipher.decrypt(cipherBytes);
                 break;
 
             case Aes:
