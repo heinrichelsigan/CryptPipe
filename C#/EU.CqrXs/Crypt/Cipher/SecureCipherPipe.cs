@@ -10,6 +10,7 @@ using EU.CqrXs.Zip;
 using Newtonsoft.Json;
 using Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Crypto.Parameters;
+using Org.BouncyCastle.Tls;
 using System.Text;
 
 namespace EU.CqrXs.Crypt.Cipher
@@ -189,6 +190,8 @@ namespace EU.CqrXs.Crypt.Cipher
                     CipherEnum cipherEnm = CipherEnumExtensions.ByteCipherDict[cb];
                     pipeList.Add(cipherEnm);
 
+                    Area23Log.LogOriginMsg("SecureCipherPipe",
+                        "keybyts[" + i + "]=" + keyBytes[i] + " byte cb = " + (int)cb + " CipherEnum: " + cipherEnm, 2);
                     if (!Constants.NOLog)
                         Console.Out.WriteLine("keybyts[" + i + "]=" + keyBytes[i] + " byte cb = " + (int)cb + " CipherEnum: " + cipherEnm);
                     j++;
@@ -374,7 +377,8 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Rfc5649Wrap:
                 case CipherEnum.SeedWrap:
                     cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
-                    encryptBytes = (new Wrap.WrapCipher()).Encrypt(cipherAlgo, cpParams.CipherParameters, inBytes);
+                    Wrap.WrapCipher wrapCipher = new Wrap.WrapCipher(cipherAlgo, cpParams.CipherParameters, true);
+                    encryptBytes = wrapCipher.Encrypt(inBytes);
                     break;
 
                 default:
@@ -472,7 +476,8 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Rfc5649Wrap:
                 case CipherEnum.SeedWrap:
                     cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
-                    decryptBytes = (new Wrap.WrapCipher()).Decrypt(cipherAlgo, cpParams.CipherParameters, cipherBytes);
+                    Wrap.WrapCipher wrapCipher = new Wrap.WrapCipher(cipherAlgo, cpParams.CipherParameters, false);
+                    decryptBytes = wrapCipher.Decrypt(cipherBytes);                    
                     break;
 
                 default:

@@ -106,6 +106,35 @@ namespace EU.CqrXs.Crypt.Cipher
             }
         }
 
+        public virtual string CipherBytesString
+        {
+            get
+            {
+                string byteString = "";
+                int ii = 0;
+                foreach (byte b in PipeCipherBytes)
+                {
+                    byteString += ((++ii) > 1) ? ":" : "";
+                    byteString += String.Format("{0:x2}", b);
+                }
+
+                return byteString;
+            }
+        }
+
+        public virtual byte[] PipeCipherBytes
+        {
+            get
+            {
+                byte[] hexBytes = new byte[8];
+                for (int wc = 0; wc < InPipe.Length; wc++)
+                {
+                    hexBytes[wc] = (byte)(InPipe[wc]);
+                }
+                return hexBytes.FillWithZeros(8);
+            }
+        }
+
 #if STAGE_DICT_PIPE_DBG
             public Dictionary<CipherEnum, byte[]> stageDictionary = new Dictionary<CipherEnum, byte[]>();
 
@@ -253,6 +282,8 @@ namespace EU.CqrXs.Crypt.Cipher
                     CipherEnum cipherEnm = CipherEnumExtensions.ByteCipherDict[cb];
                     pipeList.Add(cipherEnm);
 
+                    Area23Log.LogOriginMsg("SecureCipherPipe",
+                        "keybyts[" + i + "]=" + keyBytes[i] + " byte cb = " + (int)cb + " CipherEnum: " + cipherEnm, 2);
                     if (!Constants.NOLog)
                         Console.Out.WriteLine("keybyts[" + i + "]=" + keyBytes[i] + " byte cb = " + (int)cb + " CipherEnum: " + cipherEnm);
                 }
@@ -402,7 +433,8 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Rfc5649Wrap:
                 case CipherEnum.SeedWrap:
                     cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
-                    encryptBytes = (new Wrap.WrapCipher()).Encrypt(cipherAlgo, cpParams.CipherParameters, inBytes);
+                    Wrap.WrapCipher wrapCipher = new Wrap.WrapCipher(cipherAlgo, cpParams.CipherParameters, true);
+                    encryptBytes = wrapCipher.Encrypt(inBytes);
                     break;
 
 
@@ -547,7 +579,8 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Rfc5649Wrap:
                 case CipherEnum.SeedWrap:
                     cpParams = new CryptParams(cipherAlgo, secretKey, hash);
-                    decryptBytes = (new Wrap.WrapCipher()).Decrypt(cipherAlgo, cpParams.CipherParameters, cipherBytes);
+                    Wrap.WrapCipher wrapCipher = new Wrap.WrapCipher(cipherAlgo, cpParams.CipherParameters, false);
+                    decryptBytes = wrapCipher.Decrypt(cipherBytes);
                     break;
 
 
@@ -581,16 +614,16 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.XTea:
                 // case CipherEnum.ZenMatrix:
                 // case CipherEnum.ZenMatrix2:
-                default:               
+                default:
                     //if (cipherAlgo == CipherEnum.XTea)
                     //{
-                    CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
-                    decryptBytes = cryptBounceCastle.Decrypt(cipherBytes);
+                    // CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
+                    // decryptBytes = cryptBounceCastle.Decrypt(cipherBytes);
                     //}
                     //else
                     //{
-                    //    BlockCipherBC bbc = new BlockCipherBC(cpParams, false);
-                    //    decryptBytes = bbc.Decrypt(cipherBytes);
+                        BlockCipherBC bbc = new BlockCipherBC(cpParams, false);
+                        decryptBytes = bbc.Decrypt(cipherBytes);
                     //}decryptBytes = cryptBounceCastle.Decrypt(cipherBytes);
                     break;
             }
@@ -1094,7 +1127,7 @@ namespace EU.CqrXs.Crypt.Cipher
                     Font drawFont = new Font("Microsoft Sans Serif", 12, FontStyle.Bold);
                     SolidBrush drawBrush = new SolidBrush(ColorTranslator.FromHtml("#df0fef"));
                     float x = offset + 1.0F;
-                    float y = 82.5F;
+                    float y = 2.5F;
                     StringFormat drawFormat = new StringFormat();
                     drawFormat.FormatFlags = StringFormatFlags.FitBlackBox;
                     g.DrawString(drawString, drawFont, drawBrush, x, y, drawFormat);
@@ -1146,16 +1179,14 @@ namespace EU.CqrXs.Crypt.Cipher
                     float y = 2F + ((i % 4) * 23.0F);
                     switch (i)
                     {
-                        case 0: y = 1F; break;
-                        case 1: x = offset - 1.0F; y = 84F; break;
-                        case 2: x = offset - 1.5F; y = 1F; break;
-                        case 3: x = offset - 2.0F; y = 86F; break;
-                        case 4: x = offset - 2.5F; y = 2F; break;
-                        case 5: x = offset - 3.0F; y = 84F; break;
-                        case 6: x = offset - 3.5F; y = 2F; break;
-                        case 7:
-                            x = offset - 4.0F; y = 76F;
-                            drawFont = new Font("Microsoft Sans Serif", 12, FontStyle.Bold); break;
+                        case 0: y = 0.5F; break;
+                        case 1: x = offset - 1.0F; y = 79F; break;
+                        case 2: x = offset - 1.5F; y = 2F; break;
+                        case 3: x = offset - 2.0F; y = 80F; break;
+                        case 4: x = offset - 2.5F; y = 4F; break;
+                        case 5: x = offset - 3.0F; y = 80F; break;
+                        case 6: x = offset - 3.5F; y = 0.5F; break;
+                        case 7: x = offset - 4.0F; y = 79F; break;
                         default: y = 1F + ((i % 4) * 23.0F); break;
                     }
                     StringFormat drawFormat = new StringFormat();
@@ -1164,9 +1195,6 @@ namespace EU.CqrXs.Crypt.Cipher
                     offset += w;
                 }
             }
-            bitmaps.Add(new Bitmap(mergeimg, Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT));
-
-            gifStartImage = new Bitmap(mergeimg, Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT);
 
             if (this.EncodeType != EU.CqrXs.Crypt.EnDeCoding.EncodingType.None)
             {
@@ -1183,18 +1211,36 @@ namespace EU.CqrXs.Crypt.Cipher
                     StringFormat drawFormat = new StringFormat();
                     drawFormat.FormatFlags = StringFormatFlags.FitBlackBox;
                     g.DrawString(drawString, drawFont, drawBrush, x, y, drawFormat);
-                }
-                bitmaps.Add(new Bitmap(mergeimg, Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT));
-                gifStartImage = new Bitmap(mergeimg, Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT);
+                }                
             }
 
+            bitmaps.Add(new Bitmap(mergeimg, Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT));
+            gifStartImage = new Bitmap(mergeimg, Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT);
+
             #region commented out animated gif encoder
-            //TimeSpan ts = new TimeSpan(0, 0, 0, 0, 125);
-            //GifEncoder gifAnimEncoder = new GifEncoder(bitmaps.ToArray(), 1, ts);
-            //Bitmap animGif = new Bitmap(gifAnimEncoder._memoryStream, false);
-            //return animGif;
-            // animGif.Save("H:\\tmp\\" + DateTime.Now.ToString("yyyy-MM-DD_hhmmss") + ".gif");
-            // gifAnimEncoder.Dispose();
+            using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(gifStartImage))
+            {
+                Color gcol = ColorTranslator.FromHtml("#90b0a0");
+                string gString = this.CipherBytesString;
+                Font gFont = new Font("Microsoft Sans Serif", 10, FontStyle.Regular);
+                SolidBrush gBrush = new SolidBrush(gcol);
+                float gx = 0.0F;
+                float gy = 93.0F;
+                StringFormat gFormat = new StringFormat();
+                gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                g.DrawString(gString, gFont, gBrush, gx, gy, gFormat);
+
+
+                Color scol = ColorTranslator.FromHtml("#809070");
+                string sString = this.PipeString;
+                Font sFont = new Font("Microsoft Sans Serif", 11, FontStyle.Regular);
+                SolidBrush sBrush = new SolidBrush(scol);
+                float sx = 570.0F;
+                float sy = 70.5F;
+                StringFormat sFormat = new StringFormat();
+                sFormat.FormatFlags = StringFormatFlags.DisplayFormatControl;
+                g.DrawString(sString, sFont, sBrush, sx, sy, sFormat);
+            }
             #endregion commented out animated gif encoder
 
             return gifStartImage;
@@ -1220,8 +1266,8 @@ namespace EU.CqrXs.Crypt.Cipher
                     string drawString = this.EncodeType.ToString();
                     Font drawFont = new Font("Microsoft Sans Serif", 12, FontStyle.Regular);
                     SolidBrush drawBrush = new SolidBrush(ColorTranslator.FromHtml("#fa0ade"));
-                    float x = offset + 1F;
-                    float y = 86F;
+                    float x = offset + 0.5F;
+                    float y = 2.5F;
                     StringFormat drawFormat = new StringFormat();
                     drawFormat.FormatFlags = StringFormatFlags.FitBlackBox;
                     g.DrawString(drawString, drawFont, drawBrush, x, y, drawFormat);
@@ -1263,16 +1309,14 @@ namespace EU.CqrXs.Crypt.Cipher
                     float y = 1.5F + ((i % 4) * 23.0F);
                     switch (i)
                     {
-                        case 0: y = 1F; break;
-                        case 1: x = offset - 1.0F; y = 84F; break;
+                        case 0: y = 1.5F; y = 2.5F; break;
+                        case 1: x = offset - 1.0F; y = 79F; break;
                         case 2: x = offset - 1.5F; y = 1F; break;
-                        case 3: x = offset - 2.0F; y = 86F; break;
+                        case 3: x = offset - 2.0F; y = 81F; break;
                         case 4: x = offset - 2.5F; y = 2F; break;
-                        case 5: x = offset - 3.0F; y = 84F; break;
-                        case 6: x = offset - 3.5F; y = 2F; break;
-                        case 7:
-                            x = offset - 4.0F; y = 76F;
-                            drawFont = new Font("Microsoft Sans Serif", 12, FontStyle.Bold); break;
+                        case 5: x = offset - 3.0F; y = 80F; break;
+                        case 6: x = offset - 3.5F; y = 1.0F; break;
+                        case 7: x = offset - 4.0F; y = 79F; break;
                         default: y = 1F + ((i % 4) * 23.0F); break;
                     }
                     StringFormat drawFormat = new StringFormat();
@@ -1296,6 +1340,29 @@ namespace EU.CqrXs.Crypt.Cipher
                     g.DrawString(drawString, drawFont, drawBrush, x, y, drawFormat);
                     offset += w;
                 }
+
+                #region comment
+                Color gcol = ColorTranslator.FromHtml("#90b0a0");
+                string gString = this.CipherBytesString;
+                Font gFont = new Font("Microsoft Sans Serif", 10, FontStyle.Regular);
+                SolidBrush gBrush = new SolidBrush(gcol);
+                float gx = 0.0F;
+                float gy = 93.0F;
+                StringFormat gFormat = new StringFormat();
+                gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                g.DrawString(gString, gFont, gBrush, gx, gy, gFormat);
+
+                Color scol = ColorTranslator.FromHtml("#809070");
+                string sString = this.PipeString;
+                Font sFont = new Font("Microsoft Sans Serif", 11, FontStyle.Regular);
+                SolidBrush sBrush = new SolidBrush(scol);
+                float sx = 570.0F;
+                float sy = 70.5F;
+                StringFormat sFormat = new StringFormat();
+                sFormat.FormatFlags = StringFormatFlags.DisplayFormatControl;
+                g.DrawString(sString, sFont, sBrush, sx, sy, sFormat);
+                #endregion comment
+
             }
 
             return mergeimg;

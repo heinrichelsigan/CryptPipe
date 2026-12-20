@@ -81,7 +81,7 @@
         </member>
         <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.#ctor(EU.CqrXs.Crypt.Cipher.CipherEnum,Org.BouncyCastle.Crypto.ICipherParameters,System.Boolean)">
             <summary>
-            ctor that automatically initializes Cipher Engine for encryption / dectyption with params
+            ctor that automatically initializes Cipher Engine for encryption / decryption with params
             </summary>
             <param name="cipher"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum">type of Cipher</see></param>
             <param name="ciphParams"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters" /> </param>
@@ -106,8 +106,24 @@
             <summary>
             Init initalizes <see cref="T:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher" /> with <see cref="T:Org.BouncyCastle.Crypto.ICipherParameters" /> 
             </summary>
-            <param name="forEncryption">true for encryption, false for decryptioon</param>
-            <param name="parameters"> <see cref="T:Org.BouncyCastle.Crypto.ICipherParameters" /></param>
+            <param name="forEncryption"> true if we are setting up for encryption, false otherwise.</param>
+            <param name="parameters"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters">the necessary parameters for the underlying cipher</see> to be initialised.</param>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.ProcessAadByte(System.Byte)">
+            <summary>
+            Add a single byte to the associated data check.
+            If the implementation supports it, this will be an online operation and will not retain the associated data.
+            </summary>
+            <param name="input">the byte to be processed.</param>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.ProcessAadBytes(System.Byte[],System.Int32,System.Int32)">
+            <summary>
+            Add a sequence of bytes to the associated data check.
+            If the implementation supports it, this will be an online operation and will not retain the associated 
+            </summary>
+            <param name="inBytes">the input byte array.</param>
+            <param name="inOff">the offset into the in array where the data to be processed starts.</param>
+            <param name="len">the number of bytes to be processed.</param>
         </member>
         <member name="M:EU.CqrXs.Crypt.Cipher.ParamStruct.#ctor">
             <summary>

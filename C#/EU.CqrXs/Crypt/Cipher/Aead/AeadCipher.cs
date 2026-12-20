@@ -8,6 +8,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Org.BouncyCastle.Crypto.Engines;
 using ChaCha20Poly1305 = Org.BouncyCastle.Crypto.Modes.ChaCha20Poly1305;
+using System.Diagnostics;
 
 namespace EU.CqrXs.Crypt.Cipher.Aead
 {
@@ -97,7 +98,7 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
                     throw new ArgumentException($"CipherEnum {cipher} isn't an AEAD Cipher", "cipher");
             }
 
-            Nonce = new byte[IvSize];
+            Nonce = new byte[IvSize];            
             AssociatedText = Constants.GCM_MAC_BYTES;
 
         }
@@ -121,6 +122,8 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
         /// <returns><see cref="T:byte[]">encrypted cipher data</see></returns>
         public byte[] Encrypt(byte[] plainData)
         {
+            byte[] macBytes = aeadCiph.GetMac();
+
             int outputSize = aeadCiph.GetOutputSize(plainData.Length);
             byte[] cipherData = new byte[outputSize];
             result = aeadCiph.ProcessBytes(plainData, 0, plainData.Length, cipherData, 0);
@@ -137,6 +140,8 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
         /// <exception cref="Exception"></exception>
         public  byte[] Decrypt(byte[] cipherData)
         {
+            byte[] macBytes = aeadCiph.GetMac();
+
             int outputSize = aeadCiph.GetOutputSize(cipherData.Length);
             byte[] plainData = new byte[outputSize];
             int result = aeadCiph.ProcessBytes(cipherData, 0, cipherData.Length, plainData, 0);
@@ -154,11 +159,11 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             encryption = forEncryption; 
             paramS = CryptHelper.GetKeyIvParams(parameters);
              // init nonce with <see cref="AeadCipher.IvSize" />
-             Nonce = new byte[IvSize];
-             Array.Copy(Constants.CCM_MAC_BYTES, Nonce, IvSize);
+            Nonce = new byte[IvSize];
+            Array.Copy(Constants.CCM_MAC_BYTES, 0, Nonce, 0, IvSize);
              
-             aeadParams = new AeadParameters(paramS.keyParameter, MacSize, Nonce, AssociatedText);
-             aeadCiph.Init(forEncryption, aeadParams);
+            aeadParams = new AeadParameters(paramS.keyParameter, MacSize, Nonce, AssociatedText);
+            aeadCiph.Init(forEncryption, aeadParams);
              
         }
 

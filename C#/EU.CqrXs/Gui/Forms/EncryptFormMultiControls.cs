@@ -585,7 +585,8 @@ namespace EU.CqrXs.Gui.Forms
         protected internal void pictureBoxAddAlgo_Click(object sender, EventArgs e)
         {
             CipherEnum[] cipherAlgos = CipherEnumExtensions.ParsePipeText(this.textBoxPipe.Text);
-            if (!string.IsNullOrEmpty(comboBoxAlgo.SelectedItem.ToString()) && Enum.TryParse<CipherEnum>(comboBoxAlgo.SelectedItem.ToString(), out CipherEnum cipherEnum))
+            if (comboBoxAlgo.SelectedItem != null && !string.IsNullOrEmpty(comboBoxAlgo.SelectedItem.ToString()) && 
+                Enum.TryParse<CipherEnum>(comboBoxAlgo.SelectedItem.ToString(), out CipherEnum cipherEnum))
             {
                 if (cipherAlgos.Length < Constants.PIPE_MAX_LEN)
                 {
