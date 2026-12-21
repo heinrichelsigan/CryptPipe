@@ -170,19 +170,28 @@ public class SimpleActivity extends BaseActivity{
             return insets;
         });
 
-        Intent intent = this.getIntent();
-        String action = intent.getAction();
-        String type = intent.getType();
-        if (Intent.ACTION_SEND.equals(action) && type != null) {
-            if ("text/plain".equals(type)) {
 
-                String sharedText = intent.getStringExtra(Intent.EXTRA_TEXT);
+        Intent requestFileIntent = this.getIntent();
+        String action = requestFileIntent.getAction();
+        String type = requestFileIntent.getType();
+        if (((Intent.ACTION_SEND.equals(action) ||
+                Intent.ACTION_PICK.equals(action)) &&
+                type != null)) {
+
+            if ("text/plain".equals(type)) {
+                String sharedText = requestFileIntent.getStringExtra(Intent.EXTRA_TEXT);
                 editTextSource.setText(sharedText);
             } else {
-                byte[] sharedBytes = intent.getByteArrayExtra(Intent.EXTRA_CHOOSER_RESULT);
-                String byteInfo = sharedBytes.length + " bytes read. " +
-                        "sha255 sum: " + Sha256.hashBytes(sharedBytes);
-                editTextSource.setText(byteInfo);
+                byte[] sharedBytes = requestFileIntent.getByteArrayExtra(Intent.EXTRA_CHOOSER_RESULT);
+                if (sharedBytes == null)
+                    sharedBytes =  requestFileIntent.getByteArrayExtra(Intent.ACTION_SEND);
+                if (sharedBytes == null)
+                    sharedBytes =  requestFileIntent.getByteArrayExtra(Intent.ACTION_PICK);
+                if (sharedBytes != null) {
+                    String byteInfo = sharedBytes.length + " bytes read. " +
+                            "sha255 sum: " + Sha256.hashBytes(sharedBytes);
+                    editTextSource.setText(byteInfo);
+                }
             }
         }
     }
