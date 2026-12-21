@@ -91,7 +91,7 @@ public class GZ  {
         if ((compressed == null) || (compressed.length == 0)) {
             throw new IllegalArgumentException("Cannot unzip null or empty bytes");
         }
-        if (!isZipped(compressed)) {
+        if (!isGZipped(compressed)) {
             return new String(compressed);
         }
 
@@ -114,7 +114,7 @@ public class GZ  {
     }
 
 
-    public static boolean isZipped(final byte[] compressed) {
+    public static boolean isGZipped(final byte[] compressed) {
         return (compressed[0] == (byte) (GZIPInputStream.GZIP_MAGIC))
                 && (compressed[1] == (byte) (GZIPInputStream.GZIP_MAGIC >> 8));
     }

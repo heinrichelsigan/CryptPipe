@@ -35,6 +35,8 @@ import eu.cqrxs.crypt.cipher.CipherMode2;
 import eu.cqrxs.crypt.cipher.SecureCipherPipe;
 import eu.cqrxs.crypt.encoding.EncodeEnum;
 import eu.cqrxs.crypt.hash.KeyHash;
+import eu.cqrxs.crypt.hash.Sha256;
+import eu.cqrxs.crypt.hash.Sha512;
 import eu.cqrxs.zip.ZipType;
 
 
@@ -178,7 +180,9 @@ public class SimpleActivity extends BaseActivity{
                 editTextSource.setText(sharedText);
             } else {
                 byte[] sharedBytes = intent.getByteArrayExtra(Intent.EXTRA_CHOOSER_RESULT);
-
+                String byteInfo = sharedBytes.length + " bytes read. " +
+                        "sha255 sum: " + Sha256.hashBytes(sharedBytes);
+                editTextSource.setText(byteInfo);
             }
         }
     }

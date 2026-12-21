@@ -32,6 +32,8 @@ public class DbgWriter {
             System.out.println(daTime + " \t" + s);
         }
 	}
+
+
 	public static void msgex(Exception ex, boolean ignoreDbg) {
 		if (ex != null && !ex.getMessage().isEmpty()) {
 			DbgWriter.msg(ex.toString(), ignoreDbg);
@@ -46,6 +48,5 @@ public class DbgWriter {
 			DbgWriter.msg(info + ":\t" + ex.toString(), ignoreDbg);
 		}
 	}
-
 
 }

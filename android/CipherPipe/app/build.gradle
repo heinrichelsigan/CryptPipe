@@ -11,9 +11,9 @@ android {
     defaultConfig {
         applicationId "eu.cqrxs.cipherpipe"
         minSdk 30
-        targetSdk 30
+        targetSdk 38
         versionCode 1
-        versionName "2.26.1206"
+        versionName "2.26.1221"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -28,7 +28,7 @@ android {
         sourceCompatibility JavaVersion.VERSION_24
         targetCompatibility JavaVersion.VERSION_24
     }
-    buildToolsVersion '37.0.0'
+    buildToolsVersion '38.0.0-rc2'
 
     packaging {
         dex {

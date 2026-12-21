@@ -207,6 +207,7 @@ public class SecureCipherPipe extends CipherPipe {
                 encryptBytes = (new ZenMatrix2(hashKey, hashKey, false)).encrypt(inBytes, true);
                 break;
 
+
             case ChaCha:
             case ChaCha7539:
             case Salsa20:
@@ -226,25 +227,38 @@ public class SecureCipherPipe extends CipherPipe {
             case AesCcm:
             case AesGcm:
             case Ascon:
+            case AsconAead128:
             case ChachaPoly:
                 // case Ff3_1Fpe:
                 cpParams = new CryptParams(cipherAlgo, hashKey, hashKey, cmode2);
-                encryptBytes = AeadCipher.encrypt(cipherAlgo, cpParams.cipherParameters, inBytes);
+                AeadCipher aeadCipher = new AeadCipher(cipherAlgo, cpParams.cipherParameters, true);
+                encryptBytes = aeadCipher.encrypt(inBytes);
                 break;
 
             case AesWrapPad:
             case Des3Wrap:
             case SeedWrap:
+            case Rfc3211Wrap:
             case Rfc3394Wrap:
+            case Rfc5649Wrap:
+            case CamelliaWrap:
+            case AriaWrapPad:
+            case DstuWrap:
+            case RC2Wrap:
                 cpParams = new CryptParams(cipherAlgo, hashKey, hashKey, cmode2);
-                encryptBytes = WrapCipher.encrypt(cipherAlgo, cpParams.cipherParameters, inBytes);
+                WrapCipher wrapCipher = new WrapCipher(cipherAlgo, cpParams.cipherParameters, true);
+                encryptBytes = wrapCipher.encrypt(inBytes);
                 break;
 
             default:
-                CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
-                encryptBytes = cryptBounceCastle.encrypt(inBytes);
-                // BlockCipherBC bcbc = new BlockCipherBC(cpParams, true);
-                // encryptBytes = bcbc.encrypt(inBytes);
+                if (cipherAlgo == CipherEnum.XTea) {
+                    BlockCipherBC bcbc = new BlockCipherBC(cpParams, true);
+                    encryptBytes = bcbc.encrypt(inBytes);
+                }
+                else {
+                    CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
+                    encryptBytes = cryptBounceCastle.encrypt(inBytes);
+                }
                 break;
         }
 
@@ -285,6 +299,7 @@ public class SecureCipherPipe extends CipherPipe {
                 decryptBytes = (new ZenMatrix2(hashKey, hashKey, false)).decrypt(cipherBytes);
                 break;
 
+
             case ChaCha:
             case ChaCha7539:
             case Salsa20:
@@ -304,25 +319,38 @@ public class SecureCipherPipe extends CipherPipe {
             case AesCcm:
             case AesGcm:
             case Ascon:
+            case AsconAead128:
             case ChachaPoly:
                 // case Ff3_1Fpe:
                 cpParams = new CryptParams(cipherAlgo, hashKey, hashKey, cmode2);
-                decryptBytes = AeadCipher.decrypt(cipherAlgo,  cpParams.cipherParameters, cipherBytes);
+                AeadCipher aeadCipher = new AeadCipher(cipherAlgo, cpParams.cipherParameters, false);
+                decryptBytes = aeadCipher.decrypt(cipherBytes);
                 break;
 
             case AesWrapPad:
             case Des3Wrap:
             case SeedWrap:
+            case Rfc3211Wrap:
             case Rfc3394Wrap:
+            case Rfc5649Wrap:
+            case CamelliaWrap:
+            case AriaWrapPad:
+            case DstuWrap:
+            case RC2Wrap:
                 cpParams = new CryptParams(cipherAlgo, hashKey, hashKey, cmode2);
-                decryptBytes = WrapCipher.decrypt(cipherAlgo,  cpParams.cipherParameters, cipherBytes);
+                WrapCipher wrapCipher = new WrapCipher(cipherAlgo, cpParams.cipherParameters, true);
+                decryptBytes = wrapCipher.decrypt(cipherBytes);
                 break;
 
             default:
-                CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
-                decryptBytes = cryptBounceCastle.decrypt(cipherBytes);
-                // BlockCipherBC bcbc = new BlockCipherBC(cpParams, false);
-                // decryptBytes = bcbc.decrypt(cipherBytes);
+                if (cipherAlgo == CipherEnum.XTea) {
+                    BlockCipherBC bcbc = new BlockCipherBC(cpParams, false);
+                    decryptBytes = bcbc.decrypt(cipherBytes);
+                }
+                else {
+                    CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
+                    decryptBytes = cryptBounceCastle.decrypt(cipherBytes);
+                }
                 break;
         }
 

@@ -41,4 +41,23 @@ public class Sha512 {
         return hexString;
     }
 
+    public static String hashBytes(byte[] inBytes) {
+        if (inBytes == null || inBytes.length == 0)
+            throw new IllegalArgumentException("public static string hash(String instr) inBytes from instr is null!");
+
+        String hexString = "";
+        Digest digest = new org.bouncycastle.crypto.digests.SHA512Digest();
+        byte[] resBuf = new byte[digest.getDigestSize()];
+        // digest.update(inBytes);
+        digest.update(inBytes, 0, inBytes.length);
+        digest.doFinal(resBuf, 0);
+        HexFormat hex = HexFormat.of();
+        hexString = hex.formatHex(resBuf);
+        // for (int wc = 0; wc < inBytes.length; wc++)
+        //     hexString += String.format("%2x", inBytes[wc]);
+
+        // string strUtf8 = System.Text.Encoding.UTF8.GetString(inBytes);
+        return hexString;
+    }
+
 }

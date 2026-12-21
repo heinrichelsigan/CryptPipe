@@ -13,7 +13,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.net.Uri;
 import android.os.Bundle;
+import android.os.ParcelFileDescriptor;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
@@ -36,6 +38,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.io.FileDescriptor;
+import java.io.FileNotFoundException;
 import java.util.SortedMap;
 
 import eu.cqrxs.crypt.cipher.CipherEnum;
@@ -83,8 +87,10 @@ public class MainActivity extends BaseActivity{
     EditText editEncryptKey, showCipherPipe, editTextSource, showTextDestination, editKeyHash;
     Spinner spinnerAlgos; // spinnerHash, spinnerZip,  spinnerEncode;
     ArrayAdapter adapterAlgos = null; //  adapterHash = null, adapterEndoding = null, adapterZip = null,
-
     CipherEnum cipher;
+
+    //  Intent requestFileIntent;
+    private ParcelFileDescriptor inputPFD;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -228,21 +234,72 @@ public class MainActivity extends BaseActivity{
             return insets;
         });
 
-        Intent intent = this.getIntent();
-        String action = intent.getAction();
-        String type = intent.getType();
-        if (Intent.ACTION_SEND.equals(action) && type != null) {
-            if ("text/plain".equals(type)) {
+        // requestFileIntent = new Intent(Intent.ACTION_PICK);
+        // requestFileIntent.setType("image/jpg");
+        requestFileIntent = this.getIntent();
+        String action = requestFileIntent.getAction();
+        String type = requestFileIntent.getType();
+        if (((Intent.ACTION_SEND.equals(action) ||
+            Intent.ACTION_PICK.equals(action)) &&
+            type != null)) {
 
-                String sharedText = intent.getStringExtra(Intent.EXTRA_TEXT);
+            if ("text/plain".equals(type)) {
+                String sharedText = requestFileIntent.getStringExtra(Intent.EXTRA_TEXT);
                 editTextSource.setText(sharedText);
             } else {
-                byte[] sharedBytes = intent.getByteArrayExtra(Intent.EXTRA_CHOOSER_RESULT);
-
+                byte[] sharedBytes = requestFileIntent.getByteArrayExtra(Intent.EXTRA_CHOOSER_RESULT);
+                if (sharedBytes == null)
+                    sharedBytes =  requestFileIntent.getByteArrayExtra(Intent.ACTION_SEND);
+                if (sharedBytes == null)
+                    sharedBytes =  requestFileIntent.getByteArrayExtra(Intent.ACTION_PICK);
+                if (sharedBytes != null) {
+                    String byteInfo = sharedBytes.length + " bytes read. " +
+                            "sha255 sum: " + Sha256.hashBytes(sharedBytes);
+                    editTextSource.setText(byteInfo);
+                }
             }
         }
     }
 
+
+
+    /*
+     * When the Activity of the app that hosts files sets a result and calls
+     * finish(), this method is invoked. The returned Intent contains the
+     * content URI of a selected file. The result code indicates if the
+     * selection worked or not.
+     */
+    @Override
+    public void onActivityResult(int requestCode, int resultCode,
+                                 Intent returnIntent) {
+        // If the selection didn't work
+        if (resultCode != RESULT_OK) {
+            // Exit without doing anything else
+            return;
+        } else {
+            // Get the file's content URI from the incoming Intent
+            Uri returnUri = returnIntent.getData();
+            /*
+             * Try to open the file for "read" access using the
+             * returned URI. If the file isn't found, write to the
+             * error log and return.
+             */
+            try {
+                /*
+                 * Get the content resolver instance for this context, and use it
+                 * to get a ParcelFileDescriptor for the file.
+                 */
+                inputPFD = getContentResolver().openFileDescriptor(returnUri, "r");
+            } catch (FileNotFoundException e) {
+                e.printStackTrace();
+                Log.e("MainActivity", "File not found.");
+                return;
+            }
+            // Get a regular file descriptor for the file
+            FileDescriptor fd = inputPFD.getFileDescriptor();
+
+        }
+    }
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {

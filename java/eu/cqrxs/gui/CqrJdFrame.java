@@ -68,7 +68,7 @@ public class CqrJdFrame extends CqrBaseFrame {
 
 	eu.cqrxs.gui.DropPanel dropPanel;
 
-	
+	/*
 	JMenuBar jBar = new JMenuBar();
 	// JMenuBar jMenuBar = new JMenuBar();
 	JMenu menuMain, menuZip, menuEncoding, menuHash, menuCMode2, menuOptions,
@@ -93,7 +93,8 @@ public class CqrJdFrame extends CqrBaseFrame {
 
 	JMenuItem menuOptions_otherCiphers, menuOptions_menuWarnings_itemWarnOnEmptyPipe, menuOptions_menuWarnings_itemWarnOnDoubleZipping;
 	
-	JMenuItem menuHelp_itemAbout = new JMenuItem(), menuHelp_itemHelp = new JMenuItem();		
+	JMenuItem menuHelp_itemAbout = new JMenuItem(), menuHelp_itemHelp = new JMenuItem();
+	*/
 	//}}
 
     /**
@@ -257,14 +258,6 @@ public class CqrJdFrame extends CqrBaseFrame {
 		menuMain_itemReset.setFont(menuFont);
 		menuMain_itemReset.addActionListener(aSymAction);
 		menuMain.add(menuMain_itemReset);
-		
-        menuMain_itemShowSimple = new JMenuItem();
-		menuMain_itemShowSimple.setHorizontalTextPosition(SwingConstants.RIGHT);
-		menuMain_itemShowSimple.setText("Simple Form");
-		menuMain_itemShowSimple.setActionCommand("Simple Form");
-		menuMain_itemShowSimple.setFont(menuFont);
-		menuMain_itemShowSimple.addActionListener(aSymAction);
-		menuMain.add(menuMain_itemShowSimple);
 
 		menuMain_itemExit.setText("Exit");
 		menuMain_itemExit.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_X, MenuKeyEvent.ALT_DOWN_MASK));
@@ -273,7 +266,33 @@ public class CqrJdFrame extends CqrBaseFrame {
 		menuMain_itemExit.setFont(menuFont);
 		menuMain_itemExit.addActionListener(aSymAction);
 		menuMain.add(menuMain_itemExit);
-		
+
+
+		menuForms = new JMenu();
+		menuForms.setText("Forms");
+		menuForms.setActionCommand("Forms");
+		menuForms.setFont(menuFont);
+		menuForms.setMnemonic((int)'F');
+		jBar.add(menuMain);
+
+		menuForms_itemShowComplex = new JMenuItem();
+		menuForms_itemShowComplex.setHorizontalTextPosition(SwingConstants.RIGHT);
+		menuForms_itemShowComplex.setText("Complex Form");
+		menuForms_itemShowComplex.setEnabled(false);
+		menuForms_itemShowComplex.setActionCommand("Complex Form");
+		menuForms_itemShowComplex.setFont(menuFont);
+		menuForms_itemShowComplex.addActionListener(aSymAction);
+		menuForms.add(menuForms_itemShowComplex);
+
+		menuForms_itemShowSimple = new JMenuItem();
+		menuForms_itemShowSimple.setHorizontalTextPosition(SwingConstants.RIGHT);
+		menuForms_itemShowSimple.setText("Simple Form");
+		menuForms_itemShowSimple.setActionCommand("Simple Form");
+		menuForms_itemShowSimple.setFont(menuFont);
+		menuForms_itemShowSimple.addActionListener(aSymAction);
+		menuForms.add(menuForms_itemShowSimple);
+
+
 		/* Menu Compression */
 		menuZip =  new JMenu();
 		menuZip.setFont(menuFont);
