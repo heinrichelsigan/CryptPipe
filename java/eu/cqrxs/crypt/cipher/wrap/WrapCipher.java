@@ -113,11 +113,11 @@ public class WrapCipher implements Wrapper {
 			BlockCipher blockCipher = new AESEngine();
 			wrapEngine = new RFC3211WrapEngine(blockCipher);
 		} else if (wrapCipher == CipherEnum.Rfc3394Wrap) {
-			cipherParams = cparams.SetKeyIvLen(16, 8, false);
+			cipherParams = cryptParams.setKeyIvLen(16, 8, false);
 			BlockCipher blockCipher = new SkipjackEngine();
 			wrapEngine = new RFC3394WrapEngine(blockCipher);
 		} else if (wrapCipher == CipherEnum.Rfc5649Wrap) {
-			cipherParams = cparams.SetKeyIvLen(16, 4, false);
+			cipherParams = cryptParams.setKeyIvLen(16, 4, false);
 			BlockCipher blockCipher = new AESEngine();
 			wrapEngine = new RFC5649WrapEngine(blockCipher);
 		} else if (wrapCipher == CipherEnum.SeedWrap) {
