@@ -245,10 +245,10 @@ public class BlockCipherBC implements BlockCipher {
 
         int ssize = cparams.size;
         switch (cparams.cipher) {
-            // case CipherEnum.Aes:
-            //     cipherParameters = cparams.setCipherParameters(true);
-            //     cryptoBlockCipher = new AESEngine();
-            //     break;
+            case CipherEnum.Aes:
+				cipherParameters = cparams.setCipherParameters(true);
+				cryptoBlockCipher = new AESEngine();
+			break;
             // case CipherEnum.JAes:
             //     cryptoBlockCipher = new JAes(size);
             //     size = 128;
@@ -269,7 +269,7 @@ public class BlockCipherBC implements BlockCipher {
                 break;
             case CipherEnum.Fish2:
                 ssize = 128;
-                cipherParameters = cparams.setSizeKeyIvLen(ssize, 16, 16, false);
+                cipherParameters = cparams.setSizeKeyIvLen(ssize, 16, 16, true);
                 cryptoBlockCipher = new TwofishEngine();
                 break;
             case CipherEnum.Fish3:
@@ -279,12 +279,12 @@ public class BlockCipherBC implements BlockCipher {
                 break;
             case CipherEnum.Camellia:
                 ssize = 128;
-                cipherParameters = cparams.setSizeKeyIvLen(ssize, 16, 16, false);
+                cipherParameters = cparams.setSizeKeyIvLen(ssize, 16, 16, true);
                 cryptoBlockCipher = new CamelliaEngine();
                 break;
             case CipherEnum.CamelliaLight:
                 ssize = 128;
-                cipherParameters = cparams.setSizeKeyIvLen(ssize, 16, 16, false);
+                cipherParameters = cparams.setSizeKeyIvLen(ssize, 16, 16, true);
                 cryptoBlockCipher = new CamelliaLightEngine();
                 break;
             case CipherEnum.Cast5:
@@ -353,7 +353,7 @@ public class BlockCipherBC implements BlockCipher {
                 break;
             case CipherEnum.Seed:
                 ssize = 128;
-                cipherParameters = cparams.setSizeKeyIvLen(ssize, 16, 16, false);
+                cipherParameters = cparams.setSizeKeyIvLen(ssize, 16, 16, true);
                 cryptoBlockCipher = new SEEDEngine();
                 break;
             case CipherEnum.Serpent:

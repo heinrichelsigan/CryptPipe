@@ -37,7 +37,7 @@ namespace EU.CqrXs.Crypt.Cipher.Stream
                 throw new ArgumentException("only KeyParameter or ParametersWithIV expected.", nameof(parameters));
             
             encryption = forEncryption;
-            CryptoStreamCipher.Init(forEncryption, StreamCipherParameters);
+            CryptoStreamCipher.Init(forEncryption, parameters);
             initialised = true;
         }
 
@@ -115,11 +115,12 @@ namespace EU.CqrXs.Crypt.Cipher.Stream
                     CryptoStreamCipher = new XSalsa20Engine();                    
                     break;
                 case CipherEnum.Vmpc: // VmpcK 
-                    cryptParams.SetCipherParameters(false);
+                    StreamCipherParameters = cryptParams.SetCipherParameters(false);
                     CryptoStreamCipher = new VmpcEngine();
                     break;
                 case CipherEnum.VmpcKsa3: // VmpcK 
-                    cryptParams.SetCipherParameters(false);
+                    StreamCipherParameters = cryptParams.SetKeyIvLen(64, 16, false);
+                    // StreamCipherParameters = cryptParams.SetCipherParameters(false);
                     CryptoStreamCipher = new VmpcKsa3Engine();
                     break;
                 default:
@@ -177,4 +178,5 @@ namespace EU.CqrXs.Crypt.Cipher.Stream
             return plainData;
         }
     }
+
 }
