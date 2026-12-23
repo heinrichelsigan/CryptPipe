@@ -346,8 +346,8 @@ public class SecureCipherPipe extends CipherPipe {
                 break;
         }
 
-        return EnDeCodeHelper.getBytesTrimNulls(decryptBytes);
-        // return decryptBytes; // TODO: EnDeCodeHelper.GetBytesTrimNulls(decryptBytes);
+        // return EnDeCodeHelper.getBytesTrimNulls(decryptBytes);
+        return decryptBytes; // TODO: EnDeCodeHelper.GetBytesTrimNulls(decryptBytes);
     }
 
 
