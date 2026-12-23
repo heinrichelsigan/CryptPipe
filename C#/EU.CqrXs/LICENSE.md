@@ -4,7 +4,7 @@ https://opensource.org/license/lgpl-3-0
 
 bouncycastle is under Apache2 license
 org.apache is under Apache2 license
-https://opensource.org/license/apache-2.0
+https://opensource.org/license/apache-2.0 
 
  
 Copyright 2026 cqrxs.eu
