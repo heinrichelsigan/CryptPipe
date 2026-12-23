@@ -48,11 +48,11 @@ import eu.cqrxs.crypt.cipher.SecureCipherPipe;
 import eu.cqrxs.crypt.cipher.CryptParams;
 import eu.cqrxs.crypt.cipher.CryptHelper;
 import eu.cqrxs.crypt.cipher.CipherMode2;
-import eu.cqrxs.crypt.cipher.symmetric.CryptBounceCastle;
-import eu.cqrxs.crypt.cipher.symmetric.JAes;
-import eu.cqrxs.crypt.cipher.symmetric.ZenMatrix;
-import eu.cqrxs.crypt.cipher.symmetric.ZenMatrix2;
-import eu.cqrxs.crypt.cipher.symmetric.ZenMatrix3;
+import eu.cqrxs.crypt.cipher.block.CryptBounceCastle;
+import eu.cqrxs.crypt.cipher.block.JAes;
+import eu.cqrxs.crypt.cipher.block.ZenMatrix;
+import eu.cqrxs.crypt.cipher.block.ZenMatrix2;
+import eu.cqrxs.crypt.cipher.block.ZenMatrix3;
 
 
 import eu.cqrxs.crypt.hash.KeyHash;

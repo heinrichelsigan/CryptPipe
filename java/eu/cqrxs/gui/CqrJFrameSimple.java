@@ -268,7 +268,7 @@ public class CqrJFrameSimple extends CqrBaseFrame {
 		menuForms.setActionCommand("Forms");
 		menuForms.setFont(menuFont);
 		menuForms.setMnemonic((int)'F');
-		jBar.add(menuMain);
+		jBar.add(menuForms);
 
 		menuForms_itemShowComplex = new JMenuItem();
 		menuForms_itemShowComplex.setHorizontalTextPosition(SwingConstants.RIGHT);
@@ -897,7 +897,7 @@ public class CqrJFrameSimple extends CqrBaseFrame {
 					randomText_action(event);
 				else if (object.equals(jButton_resetForm) || object.equals(menuMain_itemReset))
 					resetForm_action(event);
-				else if (object.equals(menuMain_itemShowComplex))
+				else if (object.equals(menuForms_itemShowComplex))
 					showComplex_action(event);
 			}
 		}
@@ -1260,16 +1260,16 @@ public class CqrJFrameSimple extends CqrBaseFrame {
 				setInfoMsg("source text decrypted");
             }
             if (openFileBytes != null && openFileBytes.length > 0) {
-                saveFileBytes = pipe.decodeDecrpytBytes(openFileBytes, key, cmode2);
-                int ptCnt = 0;
-                for (int ix = 0; ix < openFileName.length(); ix++) {
-                    if (openFileName.charAt(ix) == '.') {
-                        if (++ptCnt == 2) {
-                            saveFileName = openFileName.substring(0, ix);
-                            break;
-                        }
-                    }
-                }
+				saveFileBytes = pipe.decodeDecrpytBytes(openFileBytes, key, cmode2);
+				int ptCnt = 0;
+				for (int ix = 0; ix < openFileName.length(); ix++) {
+					if (openFileName.charAt(ix) == '.') {
+						if (++ptCnt == 2) {
+							saveFileName = openFileName.substring(0, ix);
+							break;
+						}
+					}
+				}
 				saveFileName = saveFileToTemp(saveFileName, saveFileBytes);
 
 				dropPanel.jLabelFileOut.setText(saveFileName);
@@ -1278,7 +1278,7 @@ public class CqrJFrameSimple extends CqrBaseFrame {
 
 				jLabel_statusDestination.setText(Constants.getFileBytesLabel(saveFileBytes.length));
 				save_action();
-            } 
+			}
 		} catch (Exception ex) {
 			// jTextAreaDestination.setText(ex.toString());
 			DbgWriter.msgex(ex, true);

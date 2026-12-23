@@ -91,6 +91,7 @@ public class CryptHelper {
         return CryptHelper.fillWithZeros(bytes, length);
     }
 
+
 	/**
      * isNullByteArray
      * @param bytes
@@ -286,15 +287,15 @@ public class CryptHelper {
         * @param keyLen total length of new generated key bytes
         * @return user key hash bytes
         */
-        public static byte[] getUserKeyBytes(String key, String keyHash, int keyLen)  {
-            if (key == null || key.length() == 0)
-                throw new IllegalArgumentException("key");
+    public static byte[] getUserKeyBytes(String key, String keyHash, int keyLen)  {
+        if (key == null || key.length() == 0)
+            throw new IllegalArgumentException("key");
 
-            byte[] keyBytes = key.getBytes(Charset.forName("UTF-8"));
-            byte[] hashBytes  = keyHash.getBytes(Charset.forName("UTF-8"));
+        byte[] keyBytes = key.getBytes(Charset.forName("UTF-8"));
+        byte[] hashBytes  = keyHash.getBytes(Charset.forName("UTF-8"));
 
-			return getKeyHashBytes(keyBytes, hashBytes, keyLen);
-		}
+        return getKeyHashBytes(keyBytes, hashBytes, keyLen);
+    }
 
 		/**
 		 * getKeyHashBytes
@@ -359,12 +360,14 @@ public class CryptHelper {
 
         // #endregion GetUserKeyBytes
 
-
+    //region old ParamStruct
+    /*
     public static ParamStruct getKeyIvParams(CipherParameters cipherParams) {
 
         ParamStruct paramS = getKeyIvParams(cipherParams, 0, 0);
         return paramS;
     }
+
 
     public static ParamStruct getKeyIvParams(CipherParameters cipherParams, int keyLen, int ivLen) {
         byte[] keyBytes = new byte[0];
@@ -394,10 +397,50 @@ public class CryptHelper {
             throw new IllegalArgumentException("cipherParams",
                     new Throwable("KeyParameter and/or ParametersWithIV contain a null or empty key or iv."));
 
-
         return paramS;
     }
+    */
+    //endregion old ParamStruct
 
+    /**
+     * isSymmBlockCipher
+     * @param cipher
+     * @return true, if it's a symmetric block cipher
+     */
+    public static boolean isSymmBlockCipher(CipherEnum cipher)
+    {
+        return ((int)cipher.getValue() < 0x1d);
+    }
+
+    /**
+     * isStreamCipher
+     * @param cipher
+     * @return true, if it's a stream cioher
+     */
+    public static boolean isStreamCipher(CipherEnum cipher) {
+        return (cipher == CipherEnum.ChaCha || cipher == CipherEnum.ChaCha7539 ||
+            cipher == CipherEnum.Salsa20 || cipher == CipherEnum.XChaCha20 ||
+            cipher == CipherEnum.XSalsa20 || cipher == CipherEnum.HC128 ||
+            cipher == CipherEnum.HC256 || cipher == CipherEnum.Isaac ||
+            cipher == CipherEnum.RC4 || cipher == CipherEnum.Vmpc ||
+            cipher == CipherEnum.VmpcKsa3);
+    }
+
+
+    public static boolean isAeadCipher(CipherEnum cipher) {
+        return (cipher == CipherEnum.AesCcm || cipher == CipherEnum.AesGcm ||
+                cipher == CipherEnum.Ascon || cipher == CipherEnum.AsconAead128 ||
+                cipher == CipherEnum.ChachaPoly);
+    }
+
+    public static boolean isWrapCipher(CipherEnum cipher) {
+
+        return (cipher == CipherEnum.AesWrapPad || cipher == CipherEnum.AriaWrapPad ||
+                cipher == CipherEnum.CamelliaWrap || cipher == CipherEnum.Des3Wrap ||
+                cipher == CipherEnum.DstuWrap || cipher == CipherEnum.RC2Wrap ||
+                cipher == CipherEnum.Rfc3211Wrap || cipher == CipherEnum.Rfc3394Wrap ||
+                cipher == CipherEnum.Rfc5649Wrap || cipher == CipherEnum.SeedWrap);
+    }
 
 
 }

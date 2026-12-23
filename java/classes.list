@@ -101,6 +101,7 @@
 ./eu/cqrxs/crypt/cipher/block/JAes.class
 ./eu/cqrxs/crypt/cipher/block/CryptBounceCastle.class
 ./eu/cqrxs/crypt/cipher/block/BlockCipherBC.class
+./eu/cqrxs/crypt/cipher/block/BlockCipherBC$1.class
 ./eu/cqrxs/crypt/cipher/block/ZenMatrix.class
 ./eu/cqrxs/crypt/cipher/block/ZenMatrix2.class
 ./eu/cqrxs/crypt/cipher/stream/StreamCipherBC.class

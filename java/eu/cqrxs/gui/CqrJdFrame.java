@@ -273,7 +273,7 @@ public class CqrJdFrame extends CqrBaseFrame {
 		menuForms.setActionCommand("Forms");
 		menuForms.setFont(menuFont);
 		menuForms.setMnemonic((int)'F');
-		jBar.add(menuMain);
+		jBar.add(menuForms);
 
 		menuForms_itemShowComplex = new JMenuItem();
 		menuForms_itemShowComplex.setHorizontalTextPosition(SwingConstants.RIGHT);
@@ -1159,7 +1159,7 @@ public class CqrJdFrame extends CqrBaseFrame {
 					randomText_action(event);
 				else if (object.equals(jButton_resetForm) || object.equals(menuMain_itemReset))
 					resetForm_action(event);
-				else if (object.equals(menuMain_itemShowSimple))
+				else if (object.equals(menuForms_itemShowSimple))
 					showSimple_action(event);
 			}
 		}

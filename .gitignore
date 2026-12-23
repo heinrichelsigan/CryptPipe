@@ -470,3 +470,5 @@ Deploy/console/*.7z
 # java temp
 /java/temp/
 /Builds
+
+/android/CipherPipe/kotlin-profile/*
