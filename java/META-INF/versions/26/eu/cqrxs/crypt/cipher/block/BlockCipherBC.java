@@ -72,11 +72,16 @@ public class BlockCipherBC implements BlockCipher {
      */
     public void init(boolean forEncryption, CipherParameters parameters) {
 
-        if (!(parameters instanceof KeyParameter) && !(parameters instanceof ParametersWithIV))
+        if (!(parameters instanceof KeyParameter) && !(parameters instanceof ParametersWithIV) &&
+                !(parameters instanceof RC5Parameters))
             throw new IllegalArgumentException("only KeyParameter or ParametersWithIV expected.");
 
         if (parameters instanceof KeyParameter) {
             key = ((KeyParameter)parameters).getKey();
+        }
+
+        if (parameters instanceof RC5Parameters) {
+            key = ((RC5Parameters)parameters).getKey();
         }
 
         if (parameters instanceof ParametersWithIV) {
@@ -84,6 +89,9 @@ public class BlockCipherBC implements BlockCipher {
             CipherParameters ivParams = ((ParametersWithIV)parameters).getParameters();
             if (ivParams instanceof KeyParameter)
                 key = ((KeyParameter)ivParams).getKey();
+            if (parameters instanceof RC5Parameters) {
+                key = ((RC5Parameters)parameters).getKey();
+            }
             iv = ((ParametersWithIV)parameters).getIV();
         }
 
@@ -108,23 +116,25 @@ public class BlockCipherBC implements BlockCipher {
         cipherParameters = keyParamIV;
 
          */
-        CipherParameters ciphParams = cipherParameters;
+
+        KeyParameter ciphKeyParams =  new KeyParameter(key);
         try  {
-            cryptoBlockCipher.init(forEncryption, ciphParams);
+            cryptoBlockCipher.init(forEncryption, cipherParameters);
         }
         catch (Exception exInit) {
             DbgWriter.msgInfoEx("BlockCiphherBC CryptoBlockCipher {CryptoBlockCipher.AlgorithmName}:"  +
                             "Exceptíon on cipherMode.Init with IV, trying without IV", exInit, false);
             if (cipherParameters instanceof KeyParameter)
-                ciphParams = ((KeyParameter)cipherParameters);
+                ciphKeyParams = ((KeyParameter)cipherParameters);
             if (cipherParameters instanceof ParametersWithIV)
-                ciphParams = ((KeyParameter) ((ParametersWithIV) cipherParameters).getParameters());
+                ciphKeyParams = ((KeyParameter) ((ParametersWithIV) cipherParameters).getParameters());
             try {
-                cryptoBlockCipher.init(forEncryption, ((KeyParameter)ciphParams));
+                if (ciphKeyParams != null)
+                    cryptoBlockCipher.init(forEncryption, ((KeyParameter)ciphKeyParams));
             }
             catch (Exception exInit2) {
                 DbgWriter.msgInfoEx("BlockCipherBC CryptoBlockCipher {CryptoBlockCipher.AlgorithmName}: Exceptíon on " +
-                        "cipherMode.Init with IV, trying without IV", exInit2, false);
+                        "cipherMode.Init with keyOnly, without IV failed!", exInit2, false);
             }
         }
 		
@@ -149,24 +159,24 @@ public class BlockCipherBC implements BlockCipher {
 
 
         // cipherMode init with initialization vector only when Mode isn't ECB and Algo is IV init capable
-        CipherParameters kCiphParams = ciphParams;
+        CipherParameters kCiphParams = cipherParameters;
         if (cmode2 == CipherMode2.ECB || !canAlgoKeyIV(cryptoBlockCipher)) {
-             if (ciphParams instanceof KeyParameter)
-                 kCiphParams = ((KeyParameter) ciphParams);
-             if (ciphParams instanceof ParametersWithIV)
-                 kCiphParams = ((KeyParameter) ((ParametersWithIV) ciphParams).getParameters());
+             if (cipherParameters instanceof KeyParameter)
+                 kCiphParams = ((KeyParameter) cipherParameters);
+             if (cipherParameters instanceof ParametersWithIV)
+                 kCiphParams = ((KeyParameter) ((ParametersWithIV) cipherParameters).getParameters());
         }
 
         try {
-            padBufBlockChiph.init(forEncryption, kCiphParams);
+            padBufBlockChiph.init(forEncryption, cipherParameters);
         }
         catch (Exception exInit) {
             DbgWriter.msgInfoEx("CryptBounceCastle " + padBufBlockChiph.getUnderlyingCipher().getAlgorithmName() +
                             "Exceptíon on cipherMode.Init with IV, trying without IV", exInit, false);
-            if (ciphParams instanceof KeyParameter)
-                kCiphParams = ((KeyParameter)ciphParams);
-            if (ciphParams instanceof ParametersWithIV)
-                kCiphParams = ((KeyParameter) ((ParametersWithIV) ciphParams).getParameters());
+            if (cipherParameters instanceof KeyParameter)
+                kCiphParams = ((KeyParameter)cipherParameters);
+            if (cipherParameters instanceof ParametersWithIV)
+                kCiphParams = ((KeyParameter) ((ParametersWithIV) cipherParameters).getParameters());
             try {
                 padBufBlockChiph.init(forEncryption, kCiphParams);
             }
@@ -236,9 +246,9 @@ public class BlockCipherBC implements BlockCipher {
         int ssize = cparams.size;
         switch (cparams.cipher) {
             case CipherEnum.Aes:
-                cipherParameters = cparams.setCipherParameters(true);
-                cryptoBlockCipher = new AESEngine();
-                break;
+				cipherParameters = cparams.setCipherParameters(true);
+				cryptoBlockCipher = new AESEngine();
+			break;
             // case CipherEnum.JAes:
             //     cryptoBlockCipher = new JAes(size);
             //     size = 128;
@@ -259,7 +269,7 @@ public class BlockCipherBC implements BlockCipher {
                 break;
             case CipherEnum.Fish2:
                 ssize = 128;
-                cipherParameters = cparams.setSizeKeyIvLen(ssize, 16, 16, false);
+                cipherParameters = cparams.setSizeKeyIvLen(ssize, 16, 16, true);
                 cryptoBlockCipher = new TwofishEngine();
                 break;
             case CipherEnum.Fish3:
@@ -269,12 +279,12 @@ public class BlockCipherBC implements BlockCipher {
                 break;
             case CipherEnum.Camellia:
                 ssize = 128;
-                cipherParameters = cparams.setSizeKeyIvLen(ssize, 16, 16, false);
+                cipherParameters = cparams.setSizeKeyIvLen(ssize, 16, 16, true);
                 cryptoBlockCipher = new CamelliaEngine();
                 break;
             case CipherEnum.CamelliaLight:
                 ssize = 128;
-                cipherParameters = cparams.setSizeKeyIvLen(ssize, 16, 16, false);
+                cipherParameters = cparams.setSizeKeyIvLen(ssize, 16, 16, true);
                 cryptoBlockCipher = new CamelliaLightEngine();
                 break;
             case CipherEnum.Cast5:
@@ -343,7 +353,7 @@ public class BlockCipherBC implements BlockCipher {
                 break;
             case CipherEnum.Seed:
                 ssize = 128;
-                cipherParameters = cparams.setSizeKeyIvLen(ssize, 16, 16, false);
+                cipherParameters = cparams.setSizeKeyIvLen(ssize, 16, 16, true);
                 cryptoBlockCipher = new SEEDEngine();
                 break;
             case CipherEnum.Serpent:

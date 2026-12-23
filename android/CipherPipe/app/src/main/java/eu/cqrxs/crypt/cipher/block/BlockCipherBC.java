@@ -46,7 +46,7 @@ public class BlockCipherBC implements BlockCipher {
     public CipherParameters cipherParameters;
     public BlockCipherPadding cryptoBlockCipherPadding;
     protected BufferedBlockCipher bufBChipher;
-    protected PaddedBufferedBlockCipher padBufBlockChiph;
+	protected PaddedBufferedBlockCipher padBufBlockChiph;
 
     public CipherMode2 cmode2;
 
@@ -123,7 +123,7 @@ public class BlockCipherBC implements BlockCipher {
         }
         catch (Exception exInit) {
             DbgWriter.msgInfoEx("BlockCiphherBC CryptoBlockCipher {CryptoBlockCipher.AlgorithmName}:"  +
-                    "Exceptíon on cipherMode.Init with IV, trying without IV", exInit, false);
+                            "Exceptíon on cipherMode.Init with IV, trying without IV", exInit, false);
             if (cipherParameters instanceof KeyParameter)
                 ciphKeyParams = ((KeyParameter)cipherParameters);
             if (cipherParameters instanceof ParametersWithIV)
@@ -137,12 +137,12 @@ public class BlockCipherBC implements BlockCipher {
                         "cipherMode.Init with keyOnly, without IV failed!", exInit2, false);
             }
         }
-
-        if (CryptHelper.isNullByteArray(iv)) {
-            cmode2 = CipherMode2.ECB;
-        }
+		
+		if (CryptHelper.isNullByteArray(iv)) {
+			cmode2 = CipherMode2.ECB; 
+		}
         padBufBlockChiph = new PaddedBufferedBlockCipher(cryptoBlockCipher, cryptoBlockCipherPadding);
-        // Set PaddedBufferedBlockCipher by CipherMode
+		// Set PaddedBufferedBlockCipher by CipherMode
         padBufBlockChiph = BlockCipherBC.switchPadBufCiphByCipherMode2(
                 padBufBlockChiph,
                 cryptoBlockCipher,
@@ -161,10 +161,10 @@ public class BlockCipherBC implements BlockCipher {
         // cipherMode init with initialization vector only when Mode isn't ECB and Algo is IV init capable
         CipherParameters kCiphParams = cipherParameters;
         if (cmode2 == CipherMode2.ECB || !canAlgoKeyIV(cryptoBlockCipher)) {
-            if (cipherParameters instanceof KeyParameter)
-                kCiphParams = ((KeyParameter) cipherParameters);
-            if (cipherParameters instanceof ParametersWithIV)
-                kCiphParams = ((KeyParameter) ((ParametersWithIV) cipherParameters).getParameters());
+             if (cipherParameters instanceof KeyParameter)
+                 kCiphParams = ((KeyParameter) cipherParameters);
+             if (cipherParameters instanceof ParametersWithIV)
+                 kCiphParams = ((KeyParameter) ((ParametersWithIV) cipherParameters).getParameters());
         }
 
         try {
@@ -172,7 +172,7 @@ public class BlockCipherBC implements BlockCipher {
         }
         catch (Exception exInit) {
             DbgWriter.msgInfoEx("CryptBounceCastle " + padBufBlockChiph.getUnderlyingCipher().getAlgorithmName() +
-                    "Exceptíon on cipherMode.Init with IV, trying without IV", exInit, false);
+                            "Exceptíon on cipherMode.Init with IV, trying without IV", exInit, false);
             if (cipherParameters instanceof KeyParameter)
                 kCiphParams = ((KeyParameter)cipherParameters);
             if (cipherParameters instanceof ParametersWithIV)
@@ -182,9 +182,9 @@ public class BlockCipherBC implements BlockCipher {
             }
             catch (Exception exInit2) {
                 DbgWriter.msgInfoEx("BlockCipherBC " +
-                                padBufBlockChiph.getUnderlyingCipher().getAlgorithmName() +
-                                " Exceptíon on cipherMode.Init with IV, trying without IV",
-                        exInit2, false);
+                    padBufBlockChiph.getUnderlyingCipher().getAlgorithmName() +
+                    " Exceptíon on cipherMode.Init with IV, trying without IV", 
+					exInit2, false);
                 bufBChipher.init(forEncryption, kCiphParams);
                 // throw new RuntimeException("§xception in BlockCipherBC init", exInit2);
             }
@@ -245,10 +245,10 @@ public class BlockCipherBC implements BlockCipher {
 
         int ssize = cparams.size;
         switch (cparams.cipher) {
-            // case CipherEnum.Aes:
-            //     cipherParameters = cparams.setCipherParameters(true);
-            //     cryptoBlockCipher = new AESEngine();
-            //     break;
+            case CipherEnum.Aes:
+				cipherParameters = cparams.setCipherParameters(true);
+				cryptoBlockCipher = new AESEngine();
+			break;
             // case CipherEnum.JAes:
             //     cryptoBlockCipher = new JAes(size);
             //     size = 128;
@@ -269,7 +269,7 @@ public class BlockCipherBC implements BlockCipher {
                 break;
             case CipherEnum.Fish2:
                 ssize = 128;
-                cipherParameters = cparams.setSizeKeyIvLen(ssize, 16, 16, false);
+                cipherParameters = cparams.setSizeKeyIvLen(ssize, 16, 16, true);
                 cryptoBlockCipher = new TwofishEngine();
                 break;
             case CipherEnum.Fish3:
@@ -279,12 +279,12 @@ public class BlockCipherBC implements BlockCipher {
                 break;
             case CipherEnum.Camellia:
                 ssize = 128;
-                cipherParameters = cparams.setSizeKeyIvLen(ssize, 16, 16, false);
+                cipherParameters = cparams.setSizeKeyIvLen(ssize, 16, 16, true);
                 cryptoBlockCipher = new CamelliaEngine();
                 break;
             case CipherEnum.CamelliaLight:
                 ssize = 128;
-                cipherParameters = cparams.setSizeKeyIvLen(ssize, 16, 16, false);
+                cipherParameters = cparams.setSizeKeyIvLen(ssize, 16, 16, true);
                 cryptoBlockCipher = new CamelliaLightEngine();
                 break;
             case CipherEnum.Cast5:
@@ -353,7 +353,7 @@ public class BlockCipherBC implements BlockCipher {
                 break;
             case CipherEnum.Seed:
                 ssize = 128;
-                cipherParameters = cparams.setSizeKeyIvLen(ssize, 16, 16, false);
+                cipherParameters = cparams.setSizeKeyIvLen(ssize, 16, 16, true);
                 cryptoBlockCipher = new SEEDEngine();
                 break;
             case CipherEnum.Serpent:
@@ -442,39 +442,39 @@ public class BlockCipherBC implements BlockCipher {
             return false;
         return true;
     }
-
-
-
-    /**
+	
+	
+	
+	/**
      * switchPadBufCiphByCipherMode2
      * @param padBufChiph {@link PaddedBufferedBlockCipher} initial
-     * @param blockCiph {@link BlockCipher} initial
-     * @param blockPad {@link BlockCipherPadding} padding of BlockCipher
-     * @param cMode2 {@link CipherMode2}
-     * @param bsize block size
+	 * @param blockCiph {@link BlockCipher} initial
+	 * @param blockPad {@link BlockCipherPadding} padding of BlockCipher
+	 * @param cMode2 {@link CipherMode2}
+	 * @param bsize block size 
      * @return PaddedBufferedBlockCipher modified {@link PaddedBufferedBlockCipher}
      */
     public static PaddedBufferedBlockCipher switchPadBufCiphByCipherMode2(
-            PaddedBufferedBlockCipher padBufChiph,
-            BlockCipher blockCiph,
-            BlockCipherPadding blockPad,
-            CipherMode2 cMode2,
-            int bsize) {
-
-        padBufChiph = new PaddedBufferedBlockCipher(blockCiph, blockPad);
+                    PaddedBufferedBlockCipher padBufChiph,
+					BlockCipher blockCiph,
+					BlockCipherPadding blockPad,
+					CipherMode2 cMode2,
+					int bsize) {
+				
+		padBufChiph = new PaddedBufferedBlockCipher(blockCiph, blockPad);				
         if (cMode2 == CipherMode2.CBC) {
-
-            CBCBlockCipher cbcCiph = new CBCBlockCipher(blockCiph);
+			
+			CBCBlockCipher cbcCiph = new CBCBlockCipher(blockCiph);
             padBufChiph = new PaddedBufferedBlockCipher((BlockCipher) cbcCiph, blockPad);
-        }
+		}
         else if (cMode2 == CipherMode2.CFB) {
-            CFBBlockCipher cfbCiph = new CFBBlockCipher(blockCiph, bsize);
+			CFBBlockCipher cfbCiph = new CFBBlockCipher(blockCiph, bsize);
             padBufChiph = new PaddedBufferedBlockCipher((BlockCipher) cfbCiph, blockPad);
-        }
-        else if (cMode2 == CipherMode2.CCM) {
-            CCMBlockCipher ccmCiph = new CCMBlockCipher(blockCiph);
-            padBufChiph = new PaddedBufferedBlockCipher((BlockCipher) ccmCiph, blockPad);
-        }
+		}
+		else if (cMode2 == CipherMode2.CCM) {
+		     CCMBlockCipher ccmCiph = new CCMBlockCipher(blockCiph);
+		     padBufChiph = new PaddedBufferedBlockCipher((BlockCipher) ccmCiph, blockPad);
+		}
         else if (cMode2 == CipherMode2.CTS) {
             CTSBlockCipher ctsCiph = new CTSBlockCipher(blockCiph);
             padBufChiph = new PaddedBufferedBlockCipher((BlockCipher) ctsCiph, blockPad);
@@ -487,14 +487,14 @@ public class BlockCipherBC implements BlockCipher {
             GOFBBlockCipher gOfbCiph = new GOFBBlockCipher(blockCiph);
             padBufChiph = new PaddedBufferedBlockCipher((BlockCipher) gOfbCiph, blockPad);
         }
-        else if (cMode2 == CipherMode2.ECB) {
+		else if (cMode2 == CipherMode2.ECB) {
             padBufChiph = new PaddedBufferedBlockCipher(blockCiph, blockPad);
-        }
-
+		}
+        
         return padBufChiph;
     }
 
-
+	
     /**
      * Generic CryptBounceCastle encrypt member function
      * @param plainData plain data byte[] array

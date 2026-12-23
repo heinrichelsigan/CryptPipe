@@ -975,9 +975,9 @@ public class CipherPipe {
         // String path = "eu/cqrxs/gui/img/";
         Bitmap imgPipeBlank = BitmapFactory.decodeResource(context.getResources(), R.drawable.cipherpipeblank);
 
-        int width = Constants.PIPE_IMG_WIDTH;
-        int h = Constants.PIPE_IMG_HEIGHT, w = Constants.PIPE_IMG_WIDTH_OFFSET;
-        int xoffset = 0, zoffset = Constants.PIPE_IMG_WIDTH_OFFSET;
+        int width = Constants.ANDROID_IMG_WIDTH;
+        int h = Constants.ANDROID_IMG_HEIGHT, w = Constants.ANDROID_IMG_WIDTH_OFFSET;
+        int xoffset = 0, zoffset = Constants.ANDROID_IMG_WIDTH_OFFSET;
         Paint paint = new Paint();
 
         Bitmap combined = Bitmap.createBitmap(width, h, Bitmap.Config.ARGB_8888);
@@ -1029,7 +1029,7 @@ public class CipherPipe {
                     Rect rectDest = new Rect(xoffset, 0, xoffset + w, h);
                     cv.drawBitmap(imgAes, rectSrc, rectDest, paint);
                     // cv.saveLayer(xoffset , 0, xoffset + w, h, paint);
-                    xoffset += h;
+                    xoffset += w;
                 } catch (Exception exStage) {
                     DbgWriter.msgex(exStage, true);
                 }

@@ -30,10 +30,10 @@ public class WrapCipher implements Wrapper {
 
 	//region Wrapper interface
 	public String getAlgorithmName() {
-		if (wrapEngine == null)
+		if (wrapEngine == null) 
 			return "(engine not initialized!";
-
-		return wrapEngine.getAlgorithmName();
+		
+		return wrapEngine.getAlgorithmName();		
 	}
 
 	public void init(boolean forWrapping, CipherParameters parameters) {
@@ -113,11 +113,11 @@ public class WrapCipher implements Wrapper {
 			BlockCipher blockCipher = new AESEngine();
 			wrapEngine = new RFC3211WrapEngine(blockCipher);
 		} else if (wrapCipher == CipherEnum.Rfc3394Wrap) {
-			cipherParams = cryptParams.setCipherParameters(false);
+			cipherParams = cryptParams.setKeyIvLen(16, 8, false);
 			BlockCipher blockCipher = new SkipjackEngine();
 			wrapEngine = new RFC3394WrapEngine(blockCipher);
 		} else if (wrapCipher == CipherEnum.Rfc5649Wrap) {
-			cipherParams = cryptParams.setCipherParameters(false);
+			cipherParams = cryptParams.setKeyIvLen(16, 4, false);
 			BlockCipher blockCipher = new AESEngine();
 			wrapEngine = new RFC5649WrapEngine(blockCipher);
 		} else if (wrapCipher == CipherEnum.SeedWrap) {
@@ -131,7 +131,7 @@ public class WrapCipher implements Wrapper {
 			IllegalArgumentException argEx = new IllegalArgumentException("cryptParams.cipher");
 			DbgWriter.msgInfoEx("Wrap unknown or null cipher " + wrapCipher,  argEx, false);
 			throw argEx;
-			// new IllegalArgumentException("cryptParams.cipher");
+					// new IllegalArgumentException("cryptParams.cipher");
 		}
 
 
@@ -139,14 +139,14 @@ public class WrapCipher implements Wrapper {
 
 	}
 
-	/**
-	 * encrypt
-	 * @param cparams {@link CryptParams}
+    /**
+     * encrypt
+     * @param cparams {@link CryptParams}
 	 * @param plainData plain data {@link byte[]}
 	 * @return {@link byte[]} encrypted cipher data
-	 */
-	public byte[] encrypt(CryptParams cparams, byte[] plainData)
-			throws RuntimeException {
+     */
+    public byte[] encrypt(CryptParams cparams, byte[] plainData)
+		throws RuntimeException {
 
 		if (wrapEngine == null || !initialised)
 			setEngineParamsForWrapping(cparams, true);
@@ -179,12 +179,12 @@ public class WrapCipher implements Wrapper {
 
 
 	/**
-	 * decrypt
-	 * @param cparams {@link CryptParams}
-	 * @param cipherData {@link byte[]} encrypted cipher data
-	 * @return plain data {@link byte[]} decrypted data
-	 */
-	public byte[] decrypt(CryptParams cparams, byte[] cipherData) {
+     * decrypt
+     * @param cparams {@link CryptParams}
+     * @param cipherData {@link byte[]} encrypted cipher data
+     * @return plain data {@link byte[]} decrypted data
+     */
+    public byte[] decrypt(CryptParams cparams, byte[] cipherData) {
 
 		if (wrapEngine == null || !initialised)
 			setEngineParamsForWrapping(cparams, false);
@@ -230,5 +230,5 @@ public class WrapCipher implements Wrapper {
 
 		return EnDeCodeHelper.getBytesTrimNulls(unwrapped);
 	}
-
+	
 }
