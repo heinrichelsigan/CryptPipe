@@ -67,40 +67,14 @@
             Aead generic cipher that reroutes static encrypt / decrypt
             </summary>
         </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.#ctor">
-            <summary>
-            Obsolete: don't use this parameterless ctor, because it only initializes a totally void entity
-            </summary>
+        <member name="P:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.MacSize">
+            <summary>MacSize for Mac</summary>
         </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.#ctor(EU.CqrXs.Crypt.Cipher.CipherEnum)">
-            <summary>
-            Standard ctor with one argument needed for proper initialization to set <see cref="T:Org.BouncyCastle.Crypto.Modes.IAeadCipher"/>
-            </summary>
-            <param name="cipher"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum" /></param>
-            <exception cref="T:System.ArgumentException">When any other thenn Aead Cipher</exception>
+        <member name="P:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.IvSize">
+            <summary>IvSize for length of initialization vector</summary>
         </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.#ctor(EU.CqrXs.Crypt.Cipher.CipherEnum,Org.BouncyCastle.Crypto.ICipherParameters,System.Boolean)">
-            <summary>
-            ctor that automatically initializes Cipher Engine for encryption / decryption with params
-            </summary>
-            <param name="cipher"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum">type of Cipher</see></param>
-            <param name="ciphParams"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters" /> </param>
-            <param name="forEncryption">true for encryption, false for decryption, default to true</param>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.Encrypt(System.Byte[])">
-            <summary>
-            Encrypt encrypts a byte[]
-            </summary>
-            <param name="plainData"><see cref="T:byte[]" /></param>
-            <returns><see cref="T:byte[]">encrypted cipher data</see></returns>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.Decrypt(System.Byte[])">
-            <summary>
-            Decrypt
-            </summary>
-            <param name="cipherData"><see cref="T:byte[]">encrypted cipher data</see></param>
-            <returns><see cref="T:byte[]">deccrypted data</see></returns>
-            <exception cref="T:System.Exception"></exception>
+        <member name="P:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.AlgorithmName">
+            <summary>The name of the algorithm this cipher implements.</summary>
         </member>
         <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.Init(System.Boolean,Org.BouncyCastle.Crypto.ICipherParameters)">
             <summary>
@@ -125,10 +99,107 @@
             <param name="inOff">the offset into the in array where the data to be processed starts.</param>
             <param name="len">the number of bytes to be processed.</param>
         </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.ParamStruct.#ctor">
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.ProcessAadBytes(System.ReadOnlySpan{System.Byte})">
+            <summary>Add a span of bytes to the associated data check.</summary>
+            <remarks>If the implementation supports it, this will be an online operation and will not retain the associated data.</remarks>
+            <param name="input">the span containing the data.</param>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.ProcessByte(System.Byte,System.Byte[],System.Int32)">
+            <summary>Process a single byte of data.</summary>
+            <param name="input">The byte to be processed.</param>
+            <param name="outBytes">The output buffer.</param>
+            <param name="outOff">The offset into the output buffer.</param>
+            <returns>The number of bytes written to the output buffer.</returns>
+            <exception cref="T:Org.BouncyCastle.Crypto.DataLengthException">If the output buffer is too small.</exception>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.ProcessByte(System.Byte,System.Span{System.Byte})">
+            <summary>Process a single byte of data using Spans.</summary>
+            <param name="input">The byte to be processed.</param>
+            <param name="output">The output span.</param>
+            <returns>The number of bytes written to the output span.</returns>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.ProcessBytes(System.Byte[],System.Int32,System.Int32,System.Byte[],System.Int32)">
+            <summary>Process a sequence of bytes from the input buffer.</summary>
+            <param name="inBytes">The input buffer.</param>
+            <param name="inOff">The offset into the input buffer.</param>
+            <param name="len">The length of data to process.</param>
+            <param name="outBytes">The output buffer.</param>
+            <param name="outOff">The offset into the output buffer.</param>
+            <returns>The number of bytes written to the output buffer.</returns>
+            <exception cref="T:Org.BouncyCastle.Crypto.DataLengthException">If the output buffer is too small.</exception>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.ProcessBytes(System.ReadOnlySpan{System.Byte},System.Span{System.Byte})">
+            <summary>Process a span of bytes from the input.</summary>
+            <param name="input">The input span.</param>
+            <param name="output">The output span.</param>
+            <returns>The number of bytes written to the output span.</returns>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.DoFinal(System.Byte[],System.Int32)">
+            <summary>Finish the operation, generating or verifying the MAC.</summary>
+            <param name="outBytes">The output buffer for remaining data and/or MAC.</param>
+            <param name="outOff">The offset into the output buffer.</param>
+            <returns>Number of bytes written to the output buffer.</returns>
+            <exception cref="T:System.InvalidOperationException">If the cipher is in an inappropriate state.</exception>
+            <exception cref="T:Org.BouncyCastle.Crypto.InvalidCipherTextException">If the MAC check fails.</exception>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.DoFinal(System.Span{System.Byte})">
+            <summary>Finish the operation using Spans, generating or verifying the MAC.</summary>
+            <param name="output">The output span for remaining data and/or MAC.</param>
+            <returns>Number of bytes written to the output span.</returns>
+            <exception cref="T:Org.BouncyCastle.Crypto.InvalidCipherTextException">If the MAC check fails.</exception>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.GetMac">
+            <summary>Return the Message Authentication Code (MAC) generated or verified by the cipher.</summary>
+            <returns>A byte array containing the MAC Block.</returns>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.GetUpdateOutputSize(System.Int32)">
+            <summary>Return the size of the output buffer required for a ProcessBytes call with <paramref name="len"/> bytes.</summary>
+            <param name="len">Input length.</param>
+            <returns>The space required for ProcessBytes with len bytes of input.</returns>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.GetOutputSize(System.Int32)">
+            <summary>Return the size of the output buffer required for a ProcessBytes plus a DoFinal call with <paramref name="len"/> bytes.</summary>
+            <param name="len">Input length.</param>
+            <returns>The space required for ProcessBytes and DoFinal with len bytes of input.</returns>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.Reset">
             <summary>
-            parameterless standard ctor default
+            Reset the cipher to the same state as it was after the last init (if there was one).
             </summary>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.#ctor">
+            <summary>
+            Obsolete: don't use this parameterless ctor, because it only initializes a totally void entity
+            </summary>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.#ctor(EU.CqrXs.Crypt.Cipher.CryptParams)">
+            <summary>
+            Standard ctor with one argument needed for proper initialization to set <see cref="T:Org.BouncyCastle.Crypto.Modes.IAeadCipher"/>
+            </summary>
+            <param name="cparams"><see cref="T:EU.CqrXs.Crypt.Cipher.CryptParams" /></param>
+            <exception cref="T:System.ArgumentException">When any other thenn Aead Cipher</exception>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.#ctor(EU.CqrXs.Crypt.Cipher.CryptParams,System.Boolean)">
+            <summary>
+            ctor that automatically initializes Cipher Engine for encryption / decryption with params
+            </summary>
+            <param name="cryptParameters"><see cref="T:EU.CqrXs.Crypt.Cipher.CryptParams" /> </param>
+            <param name="forEncryption">true for encryption, false for decryption, default to true</param>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.Encrypt(System.Byte[])">
+            <summary>
+            Encrypt encrypts a byte[]
+            </summary>
+            <param name="plainData"><see cref="T:byte[]" /></param>
+            <returns><see cref="T:byte[]">encrypted cipher data</see></returns>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.Decrypt(System.Byte[])">
+            <summary>
+            Decrypt
+            </summary>
+            <param name="cipherData"><see cref="T:byte[]">encrypted cipher data</see></param>
+            <returns><see cref="T:byte[]">deccrypted data</see></returns>
+            <exception cref="T:System.Exception"></exception>
         </member>
         <member name="T:EU.CqrXs.Crypt.Cipher.Block.BlockCipherBC">
             <summary>
@@ -192,10 +263,48 @@
             CipherMode2
             </summary>
         </member>
+        <member name="P:EU.CqrXs.Crypt.Cipher.Block.BlockCipherBC.AlgorithmName">
+            <summary>The name of the algorithm this cipher implements.</summary>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Block.BlockCipherBC.Init(System.Boolean,Org.BouncyCastle.Crypto.ICipherParameters)">
+            <summary>Initialise the cipher.</summary>
+            <param name="forEncryption">Initialise for encryption if true, for decryption if false.</param>
+            <param name="parameters">The key or other data required by the cipher.</param>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Block.BlockCipherBC.GetBlockSize">
+            <summary>
+            Return the block size for this cipher (in bytes).
+            </summary>
+            <returns>The block size for this cipher, in bytes.</returns>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Block.BlockCipherBC.ProcessBlock(System.Byte[],System.Int32,System.Byte[],System.Int32)">
+            <summary>Process a block.</summary>
+            <param name="inBuf">The input buffer.</param>
+            <param name="inOff">The offset into <paramref>inBuf</paramref> that the input block begins.</param>
+            <param name="outBuf">The output buffer.</param>
+            <param name="outOff">The offset into <paramref>outBuf</paramref> to write the output block.</param>
+            <exception cref="T:Org.BouncyCastle.Crypto.DataLengthException">If input block is wrong size, or outBuf too small.</exception>
+            <returns>The number of bytes processed and produced.</returns>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Block.BlockCipherBC.ProcessBlock(System.ReadOnlySpan{System.Byte},System.Span{System.Byte})">
+            <summary>Process a block.</summary>
+            <param name="input">The input block as a span.</param>
+            <param name="output">The output span.</param>
+            <exception cref="T:Org.BouncyCastle.Crypto.DataLengthException">If input block is wrong size, or output span too small.</exception>
+            <returns>The number of bytes processed and produced.</returns>
+        </member>
         <member name="M:EU.CqrXs.Crypt.Cipher.Block.BlockCipherBC.#ctor">
             <summary>
             parameterless default constructor
             </summary>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Block.BlockCipherBC.#ctor(EU.CqrXs.Crypt.Cipher.CryptParams)">
+            <summary>
+            BlockCipherBC constructor with <see cref="T:EU.CqrXs.Crypt.Cipher.CryptParams"/> as argument
+            set <see cref="T:Org.BouncyCastle.Crypto.ICipherParameters">CipherParameters</see>
+            and <see cref="T:Org.BouncyCastle.Crypto.IBlockCipher">CryptoBlockCipher</see>
+            </summary>
+            <param name="cryptParams"><see cref="T:EU.CqrXs.Crypt.Cipher.CryptParams"/></param>
         </member>
         <member name="M:EU.CqrXs.Crypt.Cipher.Block.BlockCipherBC.#ctor(EU.CqrXs.Crypt.Cipher.CryptParams,System.Boolean)">
             <summary>
@@ -231,7 +340,7 @@
         </member>
         <member name="M:EU.CqrXs.Crypt.Cipher.Block.BlockCipherBC.Decrypt(System.Byte[])">
             <summary>
-            Generic CryptBounceCastle Decrypt member function
+            Generic BlockCipherBC Decrypt member function
             difference between out parameter decryptedData and return value, are 2 different decryption methods, but with the same result at the end
             </summary>
             <param name="cipherData">encrypted <see cref="T:byte[]">bytes</see></param>
@@ -863,9 +972,21 @@
             Base symmetric key block cipher interface, contains at runtime block cipher instance to constructor
             </summary>
         </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Stream.StreamCipherBC.ReturnByte(System.Byte)">
+            <summary>encrypt/decrypt a single byte returning the result.</summary>
+            <param name="input">the byte to be processed.</param>
+            <returns>the result of processing the input byte.</returns>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Stream.StreamCipherBC.#ctor(EU.CqrXs.Crypt.Cipher.CryptParams)">
+            <summary>
+            StreamCipherBC constructor with <see cref="T:EU.CqrXs.Crypt.Cipher.CryptParams"/> as argument
+            </summary>
+            <param name="cryptParams"><see cref="T:EU.CqrXs.Crypt.Cipher.CryptParams"/></param>
+            <exception cref="T:System.ArgumentException"></exception>
+        </member>
         <member name="M:EU.CqrXs.Crypt.Cipher.Stream.StreamCipherBC.#ctor(EU.CqrXs.Crypt.Cipher.CryptParams,System.Boolean)">
             <summary>
-            vtor og <see cref="T:EU.CqrXs.Crypt.Cipher.Stream.StreamCipherBC"/>
+            StreamCipherBC constructor <see cref="T:EU.CqrXs.Crypt.Cipher.Stream.StreamCipherBC"/>
             </summary>
             <param name="cparams">CryptParams</param>
             <param name="encrytion">true for encrytion, false for decrytion</param>
@@ -889,25 +1010,47 @@
             Wrap Cipher reroutes static en- / decrypt
             </summary>
         </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher.Encrypt(EU.CqrXs.Crypt.Cipher.CipherEnum,Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher.SetEngineParamsForWrapping(EU.CqrXs.Crypt.Cipher.CryptParams,System.Boolean)">
+            <summary>
+            SetEngineParamsForWrapping sets wrap engine and key iv parameters
+            </summary>
+            <param name="cparams"><see cref="T:EU.CqrXs.Crypt.Cipher.CryptParams" /></param>
+            <param name="forWrapping"></param>
+            <exception cref="T:System.ArgumentException"></exception>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher.Encrypt(EU.CqrXs.Crypt.Cipher.CryptParams,System.Byte[])">
             <summary>
             Wraps plainData to wrapped data
             </summary>
-            <param name="cipher"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum" /></param>
-            <param name="parameters"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters" /></param>
+            <param name="cryptParams"><see cref="T:EU.CqrXs.Crypt.Cipher.CryptParams" /></param>
             <param name="plainData">plain bytes data</param>
             <returns>wrapped data</returns>
             <exception cref="T:System.Exception"></exception>
         </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher.Decrypt(EU.CqrXs.Crypt.Cipher.CipherEnum,Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[])">
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher.Decrypt(EU.CqrXs.Crypt.Cipher.CryptParams,System.Byte[])">
             <summary>
             Unwraps wrapped data to plain data
             </summary>
-            <param name="cipher"></param>
-            <param name="parameters"></param>
-            <param name="wrappedData"></param>
-            <returns></returns>
+            <param name="cryptParams"><see cref="T:EU.CqrXs.Crypt.Cipher.CryptParams" /></param>
+            <param name="cipherData"></param>
+            <returns>unwrapped data</returns>
             <exception cref="T:System.Exception"></exception>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher.Encrypt(System.Byte[])">
+            <summary>
+            Wraps plainData to wrapped data with initialized engine
+            </summary>
+            <param name="plainData">plain bytes data</param>
+            <returns>wrapped data</returns>
+            <exception cref="T:System.Exception"></exception>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher.Decrypt(System.Byte[])">
+            <summary>
+            Unwraps wrapped data to plain data with initialized engine
+            </summary>
+            <param name="cipherData">wrapped data</param>
+            <returns>Unwrapped wrapped data as plain data</returns>
+            <exception cref="T:EU.CqrXs.Crypt.CException"></exception>
         </member>
         <member name="T:EU.CqrXs.Crypt.Cipher.Asymmetric.DH">
             <summary>
@@ -1431,12 +1574,6 @@
             Constructs instance via another object instance
             </summary>
             <param name="cryptParams">another instance</param>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.CryptParams.SetCioherEngine(EU.CqrXs.Crypt.Cipher.CipherEnum)">
-            <summary>
-            SetCioherEngine sets bouncycastle SteeamCipher or BlockCipher-Engne
-            </summary>
-            <param name="cipher"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum"/></param>
         </member>
         <member name="T:EU.CqrXs.Crypt.Cipher.SecureCipherPipe">
             <summary>

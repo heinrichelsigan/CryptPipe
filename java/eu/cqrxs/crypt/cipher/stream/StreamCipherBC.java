@@ -10,9 +10,12 @@
 
 package eu.cqrxs.crypt.cipher.stream;
 
+import eu.cqrxs.crypt.cipher.CipherEnum;
+import eu.cqrxs.crypt.cipher.CryptHelper;
 import eu.cqrxs.crypt.cipher.CryptParams;
+import eu.cqrxs.util.DbgWriter;
 import org.bouncycastle.crypto.*;
-import org.bouncycastle.crypto.engines.ChaChaEngine;
+import org.bouncycastle.crypto.engines.*;
 import org.bouncycastle.crypto.modes.*;
 
 /**
@@ -21,26 +24,59 @@ import org.bouncycastle.crypto.modes.*;
  */
 public class StreamCipherBC implements StreamCipher {
 
-    private boolean initialised = false, encryption;
+    private boolean initialized = false, encryption;
 
     public StreamCipher cryptoStreamCipher;
-    public CipherParameters streamCipherParameters;
+    public CipherParameters streamCParamS;
 
 
-    public void init(boolean forEncryption, CipherParameters params) {
-        encryption = forEncryption;
-        cryptoStreamCipher.init(forEncryption, params);
-        initialised = true;
-    }
+    //region StreamCipher interface
 
+    /**
+     * Return the name of the algorithm the cipher implements.
+     *
+     * @return the name of the algorithm the cipher implements.
+     */
     public String getAlgorithmName() {
         return cryptoStreamCipher.getAlgorithmName();
     }
 
+    /**
+     * Initialize the cipher.
+     *
+     * @param forEncryption if true the cipher is initialised for
+     *  encryption, if false for decryption.
+     * @param ciphParams the key and other data required by the cipher.
+     * @exception IllegalArgumentException if the params argument is
+     * inappropriate.
+     */
+    public void init(boolean forEncryption, CipherParameters ciphParams) {
+        encryption = forEncryption;
+        cryptoStreamCipher.init(forEncryption, ciphParams);
+        initialized = true;
+    }
+
+    /**
+     * encrypt/decrypt a single byte returning the result.
+     *
+     * @param in the byte to be processed.
+     * @return the result of processing the input byte.
+     */
     public byte returnByte(byte in) {
         return cryptoStreamCipher.returnByte(in);
     }
 
+    /**
+     * process a block of bytes from in putting the result into out.
+     *
+     * @param in the input byte array.
+     * @param inOff the offset into the in array where the data to be processed starts.
+     * @param len the number of bytes to be processed.
+     * @param out the output buffer the processed bytes go into.
+     * @param outOff the offset into the output byte array the processed data starts at.
+     * @return the number of bytes produced - should always be len.
+     * @exception DataLengthException if the output buffer is too small.
+     */
     public int processBytes(byte[] in, int inOff, int len, byte[] out, int outOff) {
 
         out = new byte[in.length];
@@ -52,29 +88,77 @@ public class StreamCipherBC implements StreamCipher {
         return  l;
     }
 
+    /**
+     * reset the cipher. This leaves it in the same state
+     * it was at after the last init (if there was one).
+     */
     public void reset() {
         cryptoStreamCipher.reset();
     }
 
+    //endregion StreamCipher interface
 
     /**
      * parameterless default constructor
      */
     public StreamCipherBC()  {
         cryptoStreamCipher = null;
-        streamCipherParameters = null;
+        streamCParamS = null;
     }
 
+    public StreamCipherBC(CryptParams params) {
+
+        if (params.cipher == CipherEnum.ChaCha) {
+            streamCParamS = params.setKeyIvLen(32, 8, false);
+            cryptoStreamCipher = new ChaChaEngine();
+        } else if (params.cipher == CipherEnum.ChaCha7539) {
+            streamCParamS = params.setKeyIvLen(32, 12, false);
+            cryptoStreamCipher = new ChaCha7539Engine();
+        } else if (params.cipher == CipherEnum.XChaCha20) {
+            streamCParamS = params.setKeyIvLen(32, 24, false);
+            cryptoStreamCipher = new XChaCha20Engine();
+        } else if (params.cipher == CipherEnum.HC128) {
+            streamCParamS = params.setKeyIvLen(16, 16, false);
+            cryptoStreamCipher = new HC128Engine();
+        } else if (params.cipher == CipherEnum.HC256) {
+            streamCParamS = params.setKeyIvLen(32, 16, false);
+            cryptoStreamCipher = new HC256Engine();
+        } else if (params.cipher == CipherEnum.Isaac) {
+            streamCParamS = params.setCipherParameters(true);
+            cryptoStreamCipher = new ISAACEngine();
+        } else if (params.cipher == CipherEnum.RC4) {
+            streamCParamS = params.setCipherParameters(true);
+            cryptoStreamCipher = new RC4Engine();
+        } else if (params.cipher == CipherEnum.Salsa20) {
+            streamCParamS = params.setKeyIvLen(32, 8, false);
+            cryptoStreamCipher = new Salsa20Engine();
+        } else if (params.cipher == CipherEnum.XSalsa20) {
+            streamCParamS = params.setKeyIvLen(32, 24, false);
+            cryptoStreamCipher = new XSalsa20Engine();
+        } else if (params.cipher == CipherEnum.Vmpc) {
+            streamCParamS = params.setCipherParameters(false);
+            cryptoStreamCipher = new VMPCEngine();
+        } else if (params.cipher == CipherEnum.VmpcKsa3) {
+            streamCParamS = params.setCipherParameters(false);
+            cryptoStreamCipher = new VMPCKSA3Engine();
+        }
+
+        if (!CryptHelper.isStreamCipher(params.cipher)) {
+            IllegalArgumentException argEx = new IllegalArgumentException("params.cipher");
+            DbgWriter.msgInfoEx("CipherEnum " + params.cipher + "isn't an StreamCipher", argEx, false);
+            throw argEx;
+        }
+    }
+
+
     /**
-     * Generic StreamCipherBC constructor
+     * StreamCipherBC constructor
      * @param cparams parameters to crypt
      * @param init init first time with a new key
      */
     public StreamCipherBC(CryptParams cparams, boolean init)  {
-
-        cryptoStreamCipher = (cparams.streamCipher== null) ? new ChaChaEngine() : cparams.streamCipher;
-        streamCipherParameters = cparams.cipherParameters;
-        init(init, streamCipherParameters);
+        this(cparams);
+        init(init, streamCParamS);
     }
 
 

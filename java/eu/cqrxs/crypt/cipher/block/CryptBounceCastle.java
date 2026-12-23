@@ -18,7 +18,6 @@ import eu.cqrxs.crypt.cipher.CipherEnum;
 import eu.cqrxs.crypt.cipher.CipherMode2;
 import eu.cqrxs.crypt.cipher.CryptHelper;
 import eu.cqrxs.crypt.cipher.CryptParams;
-import eu.cqrxs.crypt.cipher.ParamStruct;
 import eu.cqrxs.crypt.cipher.block.BlockCipherBC;
 import eu.cqrxs.crypt.encoding.EncodeEnum;
 import eu.cqrxs.crypt.encoding.EnDeCodeHelper;
@@ -56,8 +55,8 @@ public class CryptBounceCastle  {
 
     public CipherMode2 cmode2;
 
-    public BlockCipher CryptoBlockCipher;
-
+    public BlockCipher cryptoBlockCipher;
+    public CipherParameters cipherParameters;
     public BlockCipherPadding CryptoBlockCipherPadding;
 	
 	protected BufferedBlockCipher bufBlockChiph;
@@ -69,7 +68,7 @@ public class CryptBounceCastle  {
      * parameterless default constructor
      */
     public CryptBounceCastle()  {
-        CryptoBlockCipher = null;
+        cryptoBlockCipher = null;
         CryptoBlockCipherPadding = null;
         keyLen = 32;
         ivLen = 32;
@@ -101,6 +100,140 @@ public class CryptBounceCastle  {
 		*/
     }
 
+    public CryptBounceCastle(CryptParams cparams) {
+
+
+        switch (cparams.cipher) {
+            case CipherEnum.Aes:
+                cryptoBlockCipher = new AESEngine();
+                break;
+            // case CipherEnum.JAes:
+            //     cryptoBlockCipher = new JAes(size);
+            //     size = 128;
+            //     break;
+            case CipherEnum.AesLight:
+                cipherParameters = cparams.setSizeKeyIvLen(128, 32, 32, false);
+                cryptoBlockCipher = new AESLightEngine();
+                break;
+            case CipherEnum.Aria:
+                cipherParameters = cparams.setSizeKeyIvLen(128, 32, 32, false);
+                cryptoBlockCipher = new ARIAEngine();
+                break;
+            case CipherEnum.BlowFish:
+                cipherParameters = cparams.setSizeKeyIvLen(64, 8, 8, false);
+                cryptoBlockCipher = new BlowfishEngine();
+                break;
+            case CipherEnum.Fish2:
+                cipherParameters = cparams.setSizeKeyIvLen(128, 16, 16, false);
+                cryptoBlockCipher = new TwofishEngine();
+                break;
+            case CipherEnum.Fish3:
+                cipherParameters = cparams.setSizeKeyIvLen(256, 32, 32, false);
+                cryptoBlockCipher = new ThreefishEngine(size);
+                break;
+            case CipherEnum.Camellia:
+                cipherParameters = cparams.setSizeKeyIvLen(128, 16, 16, false);
+                cryptoBlockCipher = new CamelliaEngine();
+                break;
+            case CipherEnum.CamelliaLight:
+                cipherParameters = cparams.setSizeKeyIvLen(128, 16, 16, false);
+                cryptoBlockCipher = new CamelliaLightEngine();
+                break;
+            case CipherEnum.Cast5:
+                cipherParameters = cparams.setSizeKeyIvLen(128, 16, 16, false);
+                cryptoBlockCipher = new CAST5Engine();
+                break;
+            case CipherEnum.Cast6:
+                cipherParameters = cparams.setSizeKeyIvLen(256, 32, 32, false);
+                cryptoBlockCipher = new CAST6Engine();
+                break;
+            case CipherEnum.Des:
+                cryptoBlockCipher = new DESEngine();
+                cipherParameters = cparams.setSizeKeyIvLen(64, 8, 8, false);
+                break;
+            case CipherEnum.Des3:
+                cipherParameters = cparams.setSizeKeyIvLen(128, 16, 8, false);
+                cryptoBlockCipher = new DESedeEngine();
+                break;
+            case CipherEnum.Dstu7624:
+                cipherParameters = cparams.setSizeKeyIvLen(128, 16, 16, false);
+                cryptoBlockCipher = new DSTU7624Engine(size);
+                break;
+            case CipherEnum.Gost28147:
+                cipherParameters = cparams.setCipherParameters(false);
+                cryptoBlockCipher = new GOST28147Engine();
+                break;
+            case CipherEnum.Idea:
+                cipherParameters = cparams.setCipherParameters(false);
+                cryptoBlockCipher = new IDEAEngine();
+                break;
+            case CipherEnum.Noekeon:
+                cipherParameters = cparams.setSizeKeyIvLen(128, 16, 16, false);
+                cryptoBlockCipher = new NoekeonEngine();
+                break;
+            case CipherEnum.RC2:
+                cipherParameters = cparams.setSizeKeyIvLen(128, 32, 32, false);
+                cryptoBlockCipher = new RC2Engine();
+                break;
+            case CipherEnum.RC532:
+                cipherParameters = cparams.setCipherParameters(false);
+                cryptoBlockCipher = new RC532Engine();
+                break;
+            case CipherEnum.RC564:
+                cipherParameters = cparams.setSizeKeyIvLen(64, 32, 32, false);
+                cryptoBlockCipher = new RC564Engine();
+                break;
+            case CipherEnum.RC6:
+                // size = 128;
+                cipherParameters = cparams.setCipherParameters(false);
+                cryptoBlockCipher = new RC6Engine();
+                break;
+            case CipherEnum.Rijndael:
+                cipherParameters = cparams.setCipherParameters(false);
+                cryptoBlockCipher = new RijndaelEngine();
+                break;
+            case CipherEnum.Seed:
+                cipherParameters = cparams.setSizeKeyIvLen(128, 16, 16, false);
+                cryptoBlockCipher = new SEEDEngine();
+                break;
+            case CipherEnum.Serpent:
+                cipherParameters = cparams.setSizeKeyIvLen(128, 16, 16, false);
+                cryptoBlockCipher = new SerpentEngine();
+                break;
+            case CipherEnum.SM4:
+                cipherParameters = cparams.setSizeKeyIvLen(128, 16, 16, false);
+                cryptoBlockCipher = new SM4Engine();
+                break;
+            case CipherEnum.SkipJack:
+                cipherParameters = cparams.setCipherParameters(false);
+                cryptoBlockCipher = new SkipjackEngine();
+                break;
+            case CipherEnum.Tea:
+                cipherParameters = cparams.setSizeKeyIvLen(128, 16, 16, false);
+                cryptoBlockCipher = new TEAEngine();
+                break;
+            case CipherEnum.Tnepres:
+                cipherParameters = cparams.setSizeKeyIvLen(128, 32, 32, false);
+                cryptoBlockCipher = new TnepresEngine();
+                break;
+            case CipherEnum.XTea:
+                size = 128;
+                cipherParameters = cparams.setSizeKeyIvLen(128, 16, 16, false);
+                cryptoBlockCipher = new XTEAEngine();
+                break;
+            // case CipherEnum.ZenMatrix:
+            //     cipherParameters = cparams.setSizeKeyIvLen(16, 16, 16, false);
+            //     // TODO: port it to java
+            //     cryptoBlockCipher = new ZenMatrix(size);
+            //     break;
+            default:
+                cipherParameters = cparams.setCipherParameters(false);
+                cryptoBlockCipher = new AESEngine();
+                break;
+        }
+        size = Math.min(cparams.size, cryptoBlockCipher.getBlockSize());
+    }
+
     /**
      * Generic CryptBounceCastle constructor
      * @param cparams parameters to crypt
@@ -109,14 +242,14 @@ public class CryptBounceCastle  {
     @SuppressWarnings("deprecation")
     public CryptBounceCastle(CryptParams cparams, boolean init)  {
 
-        CryptoBlockCipher = (cparams.blockCipher == null) ? new AESEngine() : cparams.blockCipher;
-        if (CryptoBlockCipher.getAlgorithmName() == "RC564" || CryptoBlockCipher.getAlgorithmName() == "RC5-64")
-            CryptoBlockCipher = new RC564Engine();
+        this(cparams);
+        if (cryptoBlockCipher.getAlgorithmName() == "RC564" || cryptoBlockCipher.getAlgorithmName() == "RC5-64")
+            cryptoBlockCipher = new RC564Engine();
 
         CryptoBlockCipherPadding = new org.bouncycastle.crypto.paddings.ZeroBytePadding();
         keyLen = cparams.keyLen;
         ivLen = cparams.ivLen;
-        size = Math.min(cparams.size, CryptoBlockCipher.getBlockSize());
+        size = Math.min(cparams.size, cryptoBlockCipher.getBlockSize());
         // size = cparams.size;
         mode = cparams.getMode();
         cmode2 = cparams.cmode2;
@@ -194,9 +327,9 @@ public class CryptBounceCastle  {
      * @param cryptoBlockCipher {@link BlockCipher}
      * @return true, if algo handles initialization with key and initialization vector
      */
-    protected boolean canAlgoKeyIV(BlockCipher cryptoBlockCipher) {
-        if (cryptoBlockCipher == null)
-            cryptoBlockCipher = CryptoBlockCipher;
+    protected boolean canAlgoKeyIV(BlockCipher cryptBlockCipher) {
+        if (cryptBlockCipher == null)
+            cryptBlockCipher = cryptoBlockCipher;
         String algoName = cryptoBlockCipher.getAlgorithmName().toUpperCase();
         if (algoName.startsWith("AES") || algoName.startsWith("RIJNDAEL"))
             return false;
@@ -225,7 +358,7 @@ public class CryptBounceCastle  {
 						
 		return BlockCipherBC.switchPadBufCiphByCipherMode2(
 						padBufChffre, 
-						CryptoBlockCipher, 
+						cryptoBlockCipher,
 						CryptoBlockCipherPadding, 
 						cMode,
 						size);
@@ -239,20 +372,20 @@ public class CryptBounceCastle  {
      */
     @SuppressWarnings("deprecation")
     public byte[] encrypt(byte[] plainData)  throws InvalidCipherTextException {
-        var cipher = CryptoBlockCipher;
-        plainData = (CryptoBlockCipher.getAlgorithmName() == "RC564" || 
-					CryptoBlockCipher.getAlgorithmName() == "RC5-64") ?
+        var cipher = cryptoBlockCipher;
+        plainData = (cryptoBlockCipher.getAlgorithmName() == "RC564" ||
+					cryptoBlockCipher.getAlgorithmName() == "RC5-64") ?
 						EnDeCodeHelper.getBytesFromBytes(plainData, 64, true) : plainData;
 
 		
 		padBufBlockCiph = new PaddedBufferedBlockCipher(
-								CryptoBlockCipher, CryptoBlockCipherPadding);        	
+								cryptoBlockCipher, CryptoBlockCipherPadding);
 		if (CryptHelper.isNullByteArray(iv)) {
 			cmode2 = CipherMode2.ECB; 
 		}
 		padBufBlockCiph = BlockCipherBC.switchPadBufCiphByCipherMode2(
 							padBufBlockCiph, 
-							CryptoBlockCipher, 
+							cryptoBlockCipher,
 							CryptoBlockCipherPadding, 
 							cmode2,
 							size);
@@ -260,15 +393,15 @@ public class CryptBounceCastle  {
 		bufBlockChiph = (BufferedBlockCipher)padBufBlockCiph;
 
         CipherParameters keyParam;
-        if (CryptoBlockCipher.getAlgorithmName() == "RC564" || 
-			CryptoBlockCipher.getAlgorithmName() == "RC5-64")
+        if (cryptoBlockCipher.getAlgorithmName() == "RC564" ||
+			cryptoBlockCipher.getAlgorithmName() == "RC5-64")
 			keyParam = new org.bouncycastle.crypto.params.RC5Parameters(key, 2);
         else
             keyParam = new org.bouncycastle.crypto.params.KeyParameter(key);
         
 		CipherParameters keyParamIV = new org.bouncycastle.crypto.params.ParametersWithIV(keyParam, iv);
 
-        if (cmode2 == CipherMode2.ECB || !canAlgoKeyIV(CryptoBlockCipher))
+        if (cmode2 == CipherMode2.ECB || !canAlgoKeyIV(cryptoBlockCipher))
             bufBlockChiph.init(true, keyParam);
         else
             bufBlockChiph.init(true, keyParamIV);
@@ -291,16 +424,16 @@ public class CryptBounceCastle  {
      */
     @SuppressWarnings("deprecation")
     public byte[] decrypt(byte[] cipherData) throws InvalidCipherTextException {
-        var cipher = CryptoBlockCipher;
+        var cipher = cryptoBlockCipher;
        
 		padBufBlockCiph = new PaddedBufferedBlockCipher(
-								CryptoBlockCipher, CryptoBlockCipherPadding);
+                        cryptoBlockCipher, CryptoBlockCipherPadding);
 		if (CryptHelper.isNullByteArray(iv)) {
 			cmode2 = CipherMode2.ECB; 
 		}
 		padBufBlockCiph = BlockCipherBC.switchPadBufCiphByCipherMode2(
-							padBufBlockCiph, 
-							CryptoBlockCipher, 
+							padBufBlockCiph,
+                            cryptoBlockCipher,
 							CryptoBlockCipherPadding, 
 							cmode2,
 							size);
@@ -309,7 +442,7 @@ public class CryptBounceCastle  {
 		bufBlockChiph = (BufferedBlockCipher)padBufBlockCiph;
 
         CipherParameters keyParam;
-        if (CryptoBlockCipher.getAlgorithmName() == "RC564" || CryptoBlockCipher.getAlgorithmName() == "RC5-64")
+        if (cryptoBlockCipher.getAlgorithmName() == "RC564" || cryptoBlockCipher.getAlgorithmName() == "RC5-64")
             keyParam = new org.bouncycastle.crypto.params.RC5Parameters(key, 2);
         else
             keyParam = new org.bouncycastle.crypto.params.KeyParameter(key);
@@ -318,7 +451,7 @@ public class CryptBounceCastle  {
 
         // Decrypt with initialization vector only when !ECB + algorithm is IV capable
 
-        if (cmode2 == CipherMode2.ECB || !canAlgoKeyIV(CryptoBlockCipher))
+        if (cmode2 == CipherMode2.ECB || !canAlgoKeyIV(cryptoBlockCipher))
             bufBlockChiph.init(false, keyParam);
         else
             bufBlockChiph.init(false, keyParamIV);
@@ -336,7 +469,7 @@ public class CryptBounceCastle  {
         }
         catch (Exception exDecrypt)
         {
-            DbgWriter.msg("CryptBounceCastle " + CryptoBlockCipher.getAlgorithmName() + ": Exceptíon on decrypting final block" + exDecrypt.toString(), false);
+            DbgWriter.msg("CryptBounceCastle " + cryptoBlockCipher.getAlgorithmName() + ": Exceptíon on decrypting final block" + exDecrypt.toString(), false);
             try
             {
                 plainData = new byte[outputSize];
@@ -344,13 +477,13 @@ public class CryptBounceCastle  {
             }
             catch (Exception exDecrypt2)
             {
-                DbgWriter.msg("CryptBounceCastle " + CryptoBlockCipher.getAlgorithmName() + ": Exceptíon on 2x decrypting final block: " + exDecrypt2.toString(), false);
+                DbgWriter.msg("CryptBounceCastle " + cryptoBlockCipher.getAlgorithmName() + ": Exceptíon on 2x decrypting final block: " + exDecrypt2.toString(), false);
                 // plainData = new byte[outputSize];
                 bs = bufBlockChiph.doFinal(plainData, result);
             }
         }
 
-        if (CryptoBlockCipher.getAlgorithmName() == "RC564" || CryptoBlockCipher.getAlgorithmName() == "RC5-64")
+        if (cryptoBlockCipher.getAlgorithmName() == "RC564" || cryptoBlockCipher.getAlgorithmName() == "RC5-64")
             return EnDeCodeHelper.getBytesTrimNulls(plainData);
 
         return plainData;

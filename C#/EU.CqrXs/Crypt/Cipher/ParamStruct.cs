@@ -4,7 +4,7 @@ using Org.BouncyCastle.Crypto.Parameters;
 
 namespace EU.CqrXs.Crypt.Cipher
 {
-
+    /*
     public struct ParamStruct
     {
         public byte[] keyBytes = new byte[32];
@@ -66,5 +66,5 @@ namespace EU.CqrXs.Crypt.Cipher
         }
 
     }
-    
+    */
 }

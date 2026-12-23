@@ -218,6 +218,7 @@ namespace EU.CqrXs.Crypt.Cipher
         
         #endregion GetUserKeyBytes
 
+        /*
         public static ParamStruct GetKeyIvParams(ICipherParameters cipherParams) => GetKeyIvParams(cipherParams, 0, 0);
         
         public static ParamStruct GetKeyIvParams(ICipherParameters cipherParams, int keyLen, int ivLen)
@@ -252,7 +253,7 @@ namespace EU.CqrXs.Crypt.Cipher
 
             return paramS;
         }
-
+        */
     }
 
 }

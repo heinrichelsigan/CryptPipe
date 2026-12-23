@@ -293,6 +293,7 @@ public class CipherPipe {
             byte[] inBytes,
             CipherEnum cipherAlgo,
             String secretKey, String hashedKey,
+            KeyHash keyHash,
             CipherMode2 cmode2)
         throws InvalidCipherTextException {
 
@@ -303,17 +304,15 @@ public class CipherPipe {
             // throw new IllegalArgumentException("hashedKey");
 
         byte[] encryptBytes = inBytes;
-        CryptParams cpParams = new CryptParams(cipherAlgo, secretKey, hashedKey, cmode2);
+        CryptParams cpParams = new CryptParams(cipherAlgo, secretKey, hashedKey, keyHash, cmode2);
         DbgWriter.msg(String.format("Now algo is %s ", cipherAlgo.toString()), false);
 
         switch (cipherAlgo) {
             case CipherEnum.JAes:
-                JAes jAes = new JAes(128, secretKey);
-                encryptBytes = jAes.encrypt(inBytes);
+                encryptBytes = new JAes(128, secretKey).encrypt(inBytes);
 				break;
             case Rsa:
-                RsaCipher rsa = new RsaCipher(Constants.RSA_PUB, Constants.RSA_PRV);
-                encryptBytes = rsa.encrypt(inBytes);
+                encryptBytes = new RsaCipher(Constants.RSA_PUB, Constants.RSA_PRV).encrypt(inBytes);
                 break;
             case ZenMatrix:
                 encryptBytes = (new ZenMatrix(secretKey, hashedKey, false, KeyHash.Hex)).encrypt(inBytes, true);
@@ -321,6 +320,29 @@ public class CipherPipe {
             case ZenMatrix3:
                 encryptBytes = (new ZenMatrix3(secretKey, hashedKey, false)).encrypt(inBytes, true);
                 break;
+
+            case AesCcm:
+            case AesGcm:
+            case Ascon:
+            case AsconAead128:
+            case ChachaPoly:
+            // case Ff3_1Fpe:
+                encryptBytes = new AeadCipher(cpParams, true).encrypt(inBytes);
+                break;
+
+            case AesWrapPad:
+            case AriaWrapPad:
+            case CamelliaWrap:
+            case Des3Wrap:
+            case DstuWrap:
+            case RC2Wrap:
+            case Rfc3211Wrap:
+            case Rfc3394Wrap:
+            case Rfc5649Wrap:
+            case SeedWrap:
+                encryptBytes = new WrapCipher(cpParams, true).encrypt(inBytes);
+                break;
+
 
             case ChaCha:
             case ChaCha7539:
@@ -333,37 +355,8 @@ public class CipherPipe {
             case RC4:
             case Vmpc:
             case VmpcKsa3:
-                cpParams = new CryptParams(cipherAlgo, secretKey, hashedKey, cmode2);
-                StreamCipherBC sbc = new StreamCipherBC(cpParams, true);
-                encryptBytes = sbc.encrypt(inBytes);
+                encryptBytes = new StreamCipherBC(cpParams, true).encrypt(inBytes);
                 break;
-
-            case AesCcm:
-            case AesGcm:
-            case Ascon:
-            case AsconAead128:
-            case ChachaPoly:
-            // case Ff3_1Fpe:
-                cpParams = new CryptParams(cipherAlgo, secretKey, hashedKey, cmode2);
-                AeadCipher aeadCipher = new AeadCipher(cipherAlgo, cpParams.cipherParameters, true);
-                encryptBytes = aeadCipher.encrypt(inBytes);
-                break;
-
-            case AesWrapPad:
-            case Des3Wrap:
-            case SeedWrap:
-            case Rfc3211Wrap:
-            case Rfc3394Wrap:
-            case Rfc5649Wrap:
-            case CamelliaWrap:
-            case AriaWrapPad:
-            case DstuWrap:
-            case RC2Wrap:
-                cpParams = new CryptParams(cipherAlgo, secretKey, hashedKey, cmode2);
-                WrapCipher wrapCipher = new WrapCipher(cipherAlgo, cpParams.cipherParameters, true);
-                encryptBytes = wrapCipher.encrypt(inBytes);
-                break;
-
 
             case Aes:
             case AesLight:
@@ -395,12 +388,11 @@ public class CipherPipe {
             case ZenMatrix2:
             default:
                 // if (cipherAlgo != CipherEnum.XTea) {
-                //     BlockCipherBC bcbc = new BlockCipherBC(cpParams, true);
-                //     encryptBytes = bcbc.encrypt(inBytes);
+                     encryptBytes = new BlockCipherBC(cpParams, true).encrypt(inBytes);
                 // }
                 // else {
-                    CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
-                    encryptBytes = cryptBounceCastle.encrypt(inBytes);
+                //     CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
+                //     encryptBytes = cryptBounceCastle.encrypt(inBytes);
                 // }
                 break;
         }
@@ -423,6 +415,7 @@ public class CipherPipe {
             CipherEnum cipherAlgo,
             String secretKey,
             String hash,
+            KeyHash keyHash,
             CipherMode2 cmode2)
             throws InvalidCipherTextException {
         if (secretKey == null || secretKey.length() == 0)
@@ -431,14 +424,13 @@ public class CipherPipe {
             hash = "";
             // throw new IllegalArgumentException("hash");
 
-        byte[] decryptBytes = cipherBytes; 
-        CryptParams cpParams = new CryptParams(cipherAlgo, secretKey, hash, cmode2);
+        byte[] decryptBytes = cipherBytes;
+        CryptParams cpParams = new CryptParams(cipherAlgo, secretKey, hash, keyHash, cmode2);
         DbgWriter.msg(String.format("Now algo is %s ", cipherAlgo.toString()), false);
 
         switch (cipherAlgo) {
             case CipherEnum.JAes:
-                JAes jAes = new JAes(128, secretKey);
-                decryptBytes = jAes.decrypt(cipherBytes);
+                decryptBytes = new JAes(128, secretKey).decrypt(cipherBytes);
                 break;            
             case ZenMatrix:
                 decryptBytes = (new ZenMatrix(secretKey, hash, false, KeyHash.Hex)).decrypt(cipherBytes);
@@ -447,25 +439,9 @@ public class CipherPipe {
                  decryptBytes = (new ZenMatrix3(secretKey, hash, false)).decrypt(cipherBytes);
                  break;
             case Rsa:
-                RsaCipher rsa = new RsaCipher(Constants.RSA_PUB, Constants.RSA_PRV);
-                decryptBytes = rsa.decrypt(cipherBytes);
+                decryptBytes = new RsaCipher(Constants.RSA_PUB, Constants.RSA_PRV).decrypt(cipherBytes);
                 break;
 
-            case ChaCha:
-            case ChaCha7539:
-            case Salsa20:
-            case XChaCha20:
-            case XSalsa20:
-            case HC128:
-            case HC256:
-            case Isaac:
-            case RC4:
-            case Vmpc:
-            case VmpcKsa3:
-                cpParams = new CryptParams(cipherAlgo, secretKey, hash, cmode2);
-                StreamCipherBC sbc = new StreamCipherBC(cpParams, false);
-                decryptBytes = sbc.decrypt(cipherBytes);
-                break;
 
             case AesCcm:
             case AesGcm:
@@ -473,24 +449,35 @@ public class CipherPipe {
             case AsconAead128:
             case ChachaPoly:
             // case Ff3_1Fpe:
-                cpParams = new CryptParams(cipherAlgo, secretKey, hash, cmode2);
-                AeadCipher aeadCipher = new AeadCipher(cipherAlgo, cpParams.cipherParameters, false);
-                decryptBytes = aeadCipher.decrypt(cipherBytes);
+                decryptBytes = new AeadCipher(cpParams, false).decrypt(cipherBytes);
                 break;
 
             case AesWrapPad:
+            case AriaWrapPad:
+            case CamelliaWrap:
             case Des3Wrap:
-            case SeedWrap:
+            case DstuWrap:
+            case RC2Wrap:
             case Rfc3211Wrap:
             case Rfc3394Wrap:
             case Rfc5649Wrap:
-            case CamelliaWrap:
-            case AriaWrapPad:
-            case DstuWrap:
-            case RC2Wrap:
-                cpParams = new CryptParams(cipherAlgo, secretKey, hash, cmode2);
-                WrapCipher wrapCipher = new WrapCipher(cipherAlgo, cpParams.cipherParameters, true);
-                decryptBytes = wrapCipher.decrypt(cipherBytes);
+            case SeedWrap:
+                decryptBytes = new WrapCipher(cpParams, false).decrypt(cipherBytes);
+                break;
+
+
+            case ChaCha:
+            case ChaCha7539:
+            case HC128:
+            case HC256:
+            case Isaac:
+            case RC4:
+            case Salsa20:
+            case Vmpc:
+            case VmpcKsa3:
+            case XChaCha20:
+            case XSalsa20:
+                decryptBytes = new StreamCipherBC(cpParams, false).decrypt(cipherBytes);
                 break;
 
             case Aes:
@@ -523,14 +510,13 @@ public class CipherPipe {
             // case ZenMatrix:
             case ZenMatrix2:
             default:
-                // if (cipherAlgo != CipherEnum.XTea) {
-                //     BlockCipherBC bcbc = new BlockCipherBC(cpParams, false);
-                //     decryptBytes = bcbc.decrypt(cipherBytes);
-                // }
-                // else {
-                    CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
-                    decryptBytes = cryptBounceCastle.decrypt(cipherBytes);
-                // }
+                //if (cipherAlgo == CipherEnum.XTea)
+                    decryptBytes =  new BlockCipherBC(cpParams, false).decrypt(cipherBytes);
+                //}
+                //else {
+                //    CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
+                //    decryptBytes = cryptBounceCastle.decrypt(cipherBytes);
+                //  }
                 break;
         }
 
@@ -570,7 +556,7 @@ public class CipherPipe {
 
         for (CipherEnum cipher : inPipe)
         {
-            encryptedBytes = encryptBytesFast(inBytes, cipher, cipherKey, cipherHash, cmode2);
+            encryptedBytes = encryptBytesFast(inBytes, cipher, cipherKey, cipherHash, getKeyHash(), cmode2);
             inBytes = encryptedBytes;
         }
 
@@ -605,9 +591,8 @@ public class CipherPipe {
 		cMode2 = cmode2;
 
         byte[] decryptedBytes = new byte[cipherBytes.length];
-        for (CipherEnum cipher : getOutPipe())
-        {
-            decryptedBytes = decryptBytesFast(cipherBytes, cipher, cipherKey, cipherHash, cmode2);
+        for (CipherEnum cipher : getOutPipe()) {
+            decryptedBytes = decryptBytesFast(cipherBytes, cipher, cipherKey, cipherHash, getKeyHash(), cmode2);
             cipherBytes = decryptedBytes;
         }
 

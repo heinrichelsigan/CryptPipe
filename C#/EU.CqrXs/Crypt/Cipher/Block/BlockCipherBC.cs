@@ -87,6 +87,12 @@ namespace EU.CqrXs.Crypt.Cipher.Block
         
         #region IBlockCipher Interface
         
+        /// <summary>The name of the algorithm this cipher implements.</summary>
+        public string AlgorithmName => CryptoBlockCipher.AlgorithmName;
+        
+        /// <summary>Initialise the cipher.</summary>
+        /// <param name="forEncryption">Initialise for encryption if true, for decryption if false.</param>
+        /// <param name="parameters">The key or other data required by the cipher.</param>
         public void Init(bool forEncryption, ICipherParameters parameters)
         {
             if (!(parameters is KeyParameter) && !(parameters is ParametersWithIV))
@@ -113,25 +119,30 @@ namespace EU.CqrXs.Crypt.Cipher.Block
             CipherParameters = parameters; 
             encryption = forEncryption;
             
+            /*
             ICipherParameters keyParam = CryptoBlockCipher.AlgorithmName == "RC564" || CryptoBlockCipher.AlgorithmName == "RC5-64" ?
                 new RC5Parameters(key, 2) : // RC5-64 with 2 rounds key initialization
                 new KeyParameter(key);      // default KeyParameter
             ICipherParameters keyParamIV = new ParametersWithIV(keyParam, iv);  // KeyParameter with init vector
+            */
             
-            CipherParameters = keyParamIV;
-            
+            ICipherParameters ciphParams = CipherParameters;
             try
             {
-                CryptoBlockCipher.Init(forEncryption, CipherParameters);
+                CryptoBlockCipher.Init(forEncryption, ciphParams);
             }
             catch (Exception exInit)
             {
-                Area23Log.LogOriginMsgEx("CryptBounceCastle",
-                    $"CryptBounceCastle CryptoBlockCipher {CryptoBlockCipher.AlgorithmName}: Exceptíon on cipherMode.Init with IV, trying without IV",
+                Area23Log.LogOriginMsgEx("BlockCipherBC",
+                    $"BlockCipherBC CryptoBlockCipher {CryptoBlockCipher.AlgorithmName}: Exceptíon on cipherMode.Init with IV, trying without IV",
                     exInit);
+                if (CipherParameters is KeyParameter)
+                    ciphParams = (KeyParameter)CipherParameters;
+                if (CipherParameters is ParametersWithIV)
+                    ciphParams = ((KeyParameter)((ParametersWithIV)CipherParameters).Parameters);
                 try
                 {
-                    CryptoBlockCipher.Init(forEncryption, keyParam);
+                    CryptoBlockCipher.Init(forEncryption, ((KeyParameter)ciphParams));
                 }
                 catch (Exception exInit2)
                 {
@@ -149,38 +160,58 @@ namespace EU.CqrXs.Crypt.Cipher.Block
             BufBlockCiffre = (BufferedBlockCipher)PadBufBlockCiph;
             Mode = CMode.ToString();
 
+            ICipherParameters kCiphParams = ciphParams;
             // cipherMode init with initialization vector only when Mode isn't ECB and Algo is IV init capable
             if (CMode == CipherMode2.ECB || !CanAlgoKeyIV(CryptoBlockCipher))
-                CipherParameters = keyParam;
+            {
+                if (ciphParams is KeyParameter)
+                    kCiphParams = (KeyParameter)ciphParams;
+                if (ciphParams is ParametersWithIV)
+                    kCiphParams = ((KeyParameter)((ParametersWithIV)ciphParams).Parameters);
+            }
             
             try
             {
-                PadBufBlockCiph.Init(forEncryption, CipherParameters);
+                PadBufBlockCiph.Init(forEncryption, kCiphParams);
             }
             catch (Exception exInit)
             {
                 Area23Log.LogOriginMsgEx("CryptBounceCastle",
                     $"CryptBounceCastle {PadBufBlockCiph.AlgorithmName}: Exceptíon on cipherMode.Init with IV, trying without IV",
                     exInit);
-                CipherParameters = keyParam;
+                if (ciphParams is KeyParameter)
+                    kCiphParams = (KeyParameter)ciphParams;
+                if (ciphParams is ParametersWithIV)
+                    kCiphParams = ((KeyParameter)((ParametersWithIV)ciphParams).Parameters);
                 try
                 {
-                    PadBufBlockCiph.Init(forEncryption, CipherParameters);
+                    PadBufBlockCiph.Init(forEncryption, kCiphParams);
                 }
                 catch (Exception exInit2)
                 {
                     Area23Log.LogOriginMsgEx("CryptBounceCastle",
                         $"BlockCipherBC {PadBufBlockCiph.AlgorithmName}: Exceptíon on cipherMode.Init with IV, trying without IV",
                         exInit2);
+                    BufBlockCiffre.Init(forEncryption, kCiphParams);
                 }
             }
             
             initialised = true;
         }
         
-        
+        /// <summary>
+        /// Return the block size for this cipher (in bytes).
+        /// </summary>
+        /// <returns>The block size for this cipher, in bytes.</returns>
         public int GetBlockSize() => CryptoBlockCipher.GetBlockSize();
 
+        /// <summary>Process a block.</summary>
+        /// <param name="inBuf">The input buffer.</param>
+        /// <param name="inOff">The offset into <paramref>inBuf</paramref> that the input block begins.</param>
+        /// <param name="outBuf">The output buffer.</param>
+        /// <param name="outOff">The offset into <paramref>outBuf</paramref> to write the output block.</param>
+        /// <exception cref="DataLengthException">If input block is wrong size, or outBuf too small.</exception>
+        /// <returns>The number of bytes processed and produced.</returns>
         public int ProcessBlock(byte[] inBuf, int inOff, byte[] outBuf, int outOff)
         {
             int len = inBuf.Length + (Size - (inBuf.Length % Size));
@@ -188,10 +219,13 @@ namespace EU.CqrXs.Crypt.Cipher.Block
             return CryptoBlockCipher.ProcessBlock(inBuf, inOff, outBuf, outOff);
         }
 
+        /// <summary>Process a block.</summary>
+        /// <param name="input">The input block as a span.</param>
+        /// <param name="output">The output span.</param>
+        /// <exception cref="DataLengthException">If input block is wrong size, or output span too small.</exception>
+        /// <returns>The number of bytes processed and produced.</returns>
         public int ProcessBlock(ReadOnlySpan<byte> input, Span<byte> output) => 
             CryptoBlockCipher.ProcessBlock(input, output);
-
-        public string AlgorithmName => CryptoBlockCipher.AlgorithmName;
         
         #endregion IBlockCipher Interface
         
@@ -210,21 +244,191 @@ namespace EU.CqrXs.Crypt.Cipher.Block
             Mode = CMode.ToString();
         }
 
+        /// <summary>
+        /// BlockCipherBC constructor with <see cref="CryptParams"/> as argument
+        /// set <see cref="ICipherParameters">CipherParameters</see>
+        /// and <see cref="IBlockCipher">CryptoBlockCipher</see>
+        /// </summary>
+        /// <param name="cryptParams"><see cref="CryptParams"/></param>
+        public BlockCipherBC(CryptParams cparams)
+        {
+            int ssize = cparams.Size;
+            switch (cparams.Cipher)
+            {
+                case CipherEnum.Aes:
+                    CipherParameters = cparams.SetCipherParameters(true);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.AesEngine();
+                    break;
+                case CipherEnum.AesLight:
+                    ssize = 128;
+                    CipherParameters = cparams.SetBlockSizeKeyIvLen(ssize, 32, 32, true);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.AesLightEngine();
+                    break;
+                // case CipherEnum.AesNet: // TODO: Implement interface IBlockCipher in AesNet                    
+                //      CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.AesEngine();
+                //      break;
+                case CipherEnum.Aria:
+                    CipherParameters = cparams.SetBlockSizeKeyIvLen(256, 32, 32, true);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.AriaEngine();
+                    break;
+                case CipherEnum.BlowFish:
+                    ssize = 64;
+                    CipherParameters = cparams.SetBlockSizeKeyIvLen(ssize, 8, 8, false);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.BlowfishEngine();
+                    break;
+                case CipherEnum.Fish2:
+                    ssize = 128;
+                    CipherParameters = cparams.SetBlockSizeKeyIvLen(ssize, 16, 16, false);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.TwofishEngine();
+                    break;
+                case CipherEnum.Fish3:
+                    ssize = 512;
+                    CipherParameters = cparams.SetBlockSizeKeyIvLen(ssize, 32, 32, false);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.ThreefishEngine(ssize);
+                    break;
+                case CipherEnum.Camellia:
+                    ssize = 128;
+                    CipherParameters = cparams.SetBlockSizeKeyIvLen(ssize, 16, 16, false);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.CamelliaEngine();
+                    break;
+                case CipherEnum.CamelliaLight:
+                    ssize = 128;
+                    CipherParameters = cparams.SetBlockSizeKeyIvLen(ssize, 16, 16, false);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.CamelliaLightEngine();
+                    break;
+                case CipherEnum.Cast5:
+                    ssize = 128;
+                    CipherParameters = cparams.SetBlockSizeKeyIvLen(ssize, 16, 16, true);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.Cast5Engine();
+                    break;
+                case CipherEnum.Cast6:
+                    ssize = 128;
+                    CipherParameters = cparams.SetBlockSizeKeyIvLen(ssize, 32, 32, true);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.Cast6Engine();
+                    break;
+                case CipherEnum.Des:
+                    ssize = 64;
+                    CipherParameters = cparams.SetBlockSizeKeyIvLen(ssize, 8, 8, true);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.DesEngine();
+                    break;
+                case CipherEnum.Des3:
+                    ssize = 128;
+                    CipherParameters = cparams.SetBlockSizeKeyIvLen(ssize, 16, 8, true);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.DesEdeEngine();
+                    break;
+                // case CipherEnum.Des3Net: // TODO: implement IBlockCipher in Des3Net
+                //  CipherParameters = cparams.SetBlockSizeKeyIvLen(128, 16, 8);
+                //  ryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.DesEdeEngine();
+                //  break;
+                case CipherEnum.Dstu7624:
+                    ssize = 128;
+                    CipherParameters = cparams.SetBlockSizeKeyIvLen(ssize, 16, 16, false);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.Dstu7624Engine(ssize);
+                    break;
+                case CipherEnum.Gost28147:
+                    CipherParameters = cparams.SetCipherParameters(true);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.Gost28147Engine();
+                    break;
+                case CipherEnum.Idea:
+                    CipherParameters = cparams.SetCipherParameters(true);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.IdeaEngine();
+                    break;
+                case CipherEnum.Noekeon:
+                    ssize = 128;
+                    CipherParameters = cparams.SetBlockSizeKeyIvLen(ssize, 16, 16, false);
+                    CipherParameters = cparams.SetBlockSizeKeyIvLen();
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.NoekeonEngine();
+                    break;
+                case CipherEnum.RC2:
+                    CipherParameters = cparams.SetCipherParameters(true);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.RC2Engine();
+                    break;
+                case CipherEnum.RC532:
+                    cparams.SetCipherParameters(true);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.RC532Engine();
+                    break;
+                case CipherEnum.RC564:
+                    ssize = 64;
+                    CipherParameters = cparams.SetCipherParameters(true);
+                    byte[] keyd = ((KeyParameter)CipherParameters).GetKey();
+                    RC5Parameters rcParams = new RC5Parameters(keyd, 2);
+                    CipherParameters = rcParams;
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.RC564Engine();
+                    break;
+                case CipherEnum.RC6:
+                    CipherParameters = cparams.SetCipherParameters(true);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.RC6Engine();
+                    break;
+                case CipherEnum.Rijndael:
+                    ssize = 128;
+                    CipherParameters = cparams.SetBlockSizeKeyIvLen(ssize, 16, 16, true);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.RijndaelEngine();
+                    break;
+                case CipherEnum.Seed:
+                    ssize = 128;
+                    CipherParameters = cparams.SetBlockSizeKeyIvLen(ssize, 16, 16, false);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.SeedEngine();
+                    break;
+                case CipherEnum.Serpent:
+                    ssize = 128;
+                    CipherParameters = cparams.SetBlockSizeKeyIvLen(ssize, 16, 16, false);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.SerpentEngine();
+                    break;
+                case CipherEnum.SM4:
+                    ssize = 128;
+                    CipherParameters = cparams.SetBlockSizeKeyIvLen(ssize, 16, 16, false);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.SM4Engine();
+                    break;
+                case CipherEnum.SkipJack:
+                    CipherParameters = cparams.SetCipherParameters(true);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.SkipjackEngine();
+                    break;
+                case CipherEnum.Tea:
+                    ssize = 128;
+                    CipherParameters = cparams.SetBlockSizeKeyIvLen(ssize, 16, 16, true);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.TeaEngine();
+                    break;
+                case CipherEnum.Tnepres:
+                    ssize = 128;
+                    CipherParameters = cparams.SetBlockSizeKeyIvLen(ssize, 32, 32, false);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.TnepresEngine();
+                    break;
+                case CipherEnum.XTea:
+                    ssize = 128;
+                    CipherParameters = cparams.SetBlockSizeKeyIvLen(ssize, 16, 16, true);
+                    CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.XteaEngine();
+                    break;
+                // case CipherEnum.ZenMatrix:
+                //     CipherParameters = cparams.SetBlockSizeKeyIvLen(16, 16, 16);
+                //     CryptoBlockCipher = new ZenMatrix(Size);
+                //     break;
+                // case CipherEnum.ZenMatrix2:
+                //     // throw new NotImplementedException("ZenMatrix2 IBlockCipher interface not implemented");)
+                //     CipherParameters = cparams.SetBlockSizeKeyIvLen(256, 256, 256);
+                //     CryptoBlockCipher = new ZenMatrix2();
+                //     break;
+                default:
+                    CipherParameters = cparams.SetCipherParameters(false);
+                    CryptoBlockCipher = new AesEngine();
+                    break;
+            }
+
+            if (cparams.Cipher == CipherEnum.Fish3)
+                Size = ssize;
+            else
+                Size  = Math.Min(ssize, CryptoBlockCipher.GetBlockSize());
+        }
        
         /// <summary>
         /// Generic BlockCipherBC constructor
         /// </summary>
         /// <param name="cparams">parameters to crypt</param>
         /// <param name="init">init <see cref="BlockCipherBC"/> first time with a new key</param>
-        public BlockCipherBC(CryptParams cparams, bool init = true)
+        public BlockCipherBC(CryptParams cparams, bool init = true) : this(cparams)
         {
-            CryptoBlockCipher = cparams.BlockCipher == null ? new AesEngine() : cparams.BlockCipher;
             if (CryptoBlockCipher.AlgorithmName == "RC564" || CryptoBlockCipher.AlgorithmName == "RC5-64")
                 CryptoBlockCipher = new RC564Engine();
             CryptoBlockCipherPadding = new ZeroBytePadding();
-            CipherParameters = cparams.CipherParameters; 
-            Size = Math.Min(cparams.Size, CryptoBlockCipher.GetBlockSize());
-            
             CMode = cparams.CMode2;
             Mode = CMode.ToString();
 
@@ -351,18 +555,40 @@ namespace EU.CqrXs.Crypt.Cipher.Block
         public byte[] Encrypt(byte[] plainData)
         {
             plainData = CryptoBlockCipher.AlgorithmName == "RC564" || CryptoBlockCipher.AlgorithmName == "RC5-64" ? 
-                EnDeCodeHelper.GetBytesFromBytes(plainData) : plainData;
-            
+                EnDeCodeHelper.GetBytesFromBytes(plainData, 6,  true) : plainData;
+          
+            int result = 0;
             int outputSize = PadBufBlockCiph.GetOutputSize(plainData.Length);
             byte[] cipherData = new byte[outputSize];
-            int result = PadBufBlockCiph.ProcessBytes(plainData, 0, plainData.Length, cipherData, 0);
-            PadBufBlockCiph.DoFinal(cipherData, result);
+            try
+            {
+                result = PadBufBlockCiph.ProcessBytes(plainData, 0, plainData.Length, cipherData, 0);
+                PadBufBlockCiph.DoFinal(cipherData, result);
+            }
+            catch (Exception exEncrypt)
+            {
+                Area23Log.LogOriginMsgEx("BlockCipherBC",  
+                    $"{PadBufBlockCiph.AlgorithmName}: Exceptíon on encrypt", exEncrypt, 2);
+                try
+                {
+                    cipherData = new byte[outputSize];
+                    cipherData = PadBufBlockCiph.ProcessBytes(plainData, 0, plainData.Length);
+                }
+                catch (Exception exEncrypt2)
+                {
+                    Area23Log.LogOriginMsgEx("BlockCipherBC",  
+                        $"{BufBlockCiffre.AlgorithmName}: Exceptíon on encrypt", exEncrypt2, 2);
+                    throw new CException($"{BufBlockCiffre.AlgorithmName}: Exceptíon on encrypt",
+                        exEncrypt2);
+
+                }
+            }
 
             return cipherData;
         }
 
         /// <summary>
-        /// Generic CryptBounceCastle Decrypt member function
+        /// Generic BlockCipherBC Decrypt member function
         /// difference between out parameter decryptedData and return value, are 2 different decryption methods, but with the same result at the end
         /// </summary>
         /// <param name="cipherData">encrypted <see cref="T:byte[]">bytes</see></param>
@@ -371,15 +597,18 @@ namespace EU.CqrXs.Crypt.Cipher.Block
         {
             int outputSize = PadBufBlockCiph.GetOutputSize(cipherData.Length);
             byte[] plainData = new byte[outputSize];
+            int result = 0;
+            
             byte[] decryptedData = new byte[outputSize];
             try
             {
-                int result = PadBufBlockCiph.ProcessBytes(cipherData, 0, cipherData.Length, plainData, 0);
+                result = PadBufBlockCiph.ProcessBytes(cipherData, 0, cipherData.Length, plainData, 0);
                 PadBufBlockCiph.DoFinal(plainData, result);
             }
             catch (Exception exDecrypt)
             {
-                Area23Log.LogOriginMsgEx("CryptBounceCastle", $"CryptBounceCastle {BufBlockCiffre.AlgorithmName}: Exceptíon on decrypting final block", exDecrypt);
+                Area23Log.LogOriginMsgEx("BlockCipherBC", 
+                    $"BlockCipherBC {PadBufBlockCiph.AlgorithmName}: Exceptíon on decrypt", exDecrypt);
                 try
                 {
                     plainData = new byte[outputSize];
@@ -387,9 +616,11 @@ namespace EU.CqrXs.Crypt.Cipher.Block
                 }
                 catch (Exception exDecrypt2)
                 {
-                    Area23Log.LogOriginMsgEx("CryptBounceCastle", $"CryptBounceCastle {BufBlockCiffre.AlgorithmName}: Exceptíon on 2x decrypting final block", exDecrypt2);
+                    Area23Log.LogOriginMsgEx("CryptBounceCastle", 
+                        $"CryptBounceCastle {BufBlockCiffre.AlgorithmName}: Exceptíon on 2x decrypting", exDecrypt2);
                     plainData = new byte[outputSize];
-                    plainData = PadBufBlockCiph.ProcessBytes(cipherData);
+                    throw new CException($"CryptBounceCastle {BufBlockCiffre.AlgorithmName}: Exceptíon on 2x decrypting", 
+                        exDecrypt2);
                 }
             }
 

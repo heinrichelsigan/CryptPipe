@@ -388,22 +388,20 @@ namespace EU.CqrXs.Crypt.Cipher
                 hash = "";
 
             CryptParams cpParams = new CryptParams(cipherAlgo, secretKey, hash, keyHash, cmode2);
+            Area23Log.LogOriginMsg("CipherPipe", $"Encrypt algo is {cipherAlgo} ", 2);
             byte[] encryptBytes = inBytes;
 
             switch (cipherAlgo)
             {
                 case CipherEnum.AesNet:
-                    AesNet aesNet = new Block.AesNet(cpParams);
-                    encryptBytes = aesNet.Encrypt(inBytes);
+                    encryptBytes = new Block.AesNet(cpParams).Encrypt(inBytes);
                     break;
                 case CipherEnum.Des3Net:
-                    Des3Net des3 = new Block.Des3Net(cpParams);
-                    encryptBytes = des3.Encrypt(inBytes);
+                    encryptBytes = new Block.Des3Net(cpParams).Encrypt(inBytes);
                     break;
                 case CipherEnum.Rsa:
-                    AsymmetricCipherKeyPair keyPair = Asymmetric.Rsa.GetRsaKeyPair(Constants.RSA_PUB, Constants.RSA_PRV);
-                    // encryptBytes = Asymmetric.Rsa.Encrypt(inBytes, keyPair);
-                    encryptBytes = Asymmetric.Rsa.EncryptWithPrivate(inBytes, keyPair);
+                    encryptBytes = Asymmetric.Rsa.EncryptWithPrivate(inBytes, 
+                        Asymmetric.Rsa.GetRsaKeyPair(Constants.RSA_PUB, Constants.RSA_PRV));
                     break;
                 case CipherEnum.ZenMatrix:
                     encryptBytes = (new Block.ZenMatrix(secretKey, hash, false)).Encrypt(inBytes, true);
@@ -417,9 +415,7 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Ascon:
                 case CipherEnum.AsconAead128:
                 case CipherEnum.ChachaPoly:
-                    cpParams = new CryptParams(cipherAlgo, secretKey, hash);
-                    Aead.AeadCipher aeadCipher = new Aead.AeadCipher(cipherAlgo, cpParams.CipherParameters, true);
-                    encryptBytes = aeadCipher.Encrypt(inBytes);
+                    encryptBytes = new Aead.AeadCipher(cpParams, true).Encrypt(inBytes);
                     break;
 
                 case CipherEnum.AesWrapPad:
@@ -432,25 +428,20 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Rfc3394Wrap:
                 case CipherEnum.Rfc5649Wrap:
                 case CipherEnum.SeedWrap:
-                    cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
-                    Wrap.WrapCipher wrapCipher = new Wrap.WrapCipher(cipherAlgo, cpParams.CipherParameters, true);
-                    encryptBytes = wrapCipher.Encrypt(inBytes);
+                    encryptBytes = new Wrap.WrapCipher(cpParams, true).Encrypt(inBytes);
                     break;
-
-
-
+                
                 case CipherEnum.ChaCha:
                 case CipherEnum.ChaCha7539:
-                case CipherEnum.Salsa20:
-                case CipherEnum.XChaCha20:
-                case CipherEnum.XSalsa20:
                 case CipherEnum.HC128:
                 case CipherEnum.HC256:
                 case CipherEnum.Isaac:
                 case CipherEnum.RC4:
+                case CipherEnum.Salsa20:
                 case CipherEnum.Vmpc:
                 case CipherEnum.VmpcKsa3:
-                    cpParams = new CryptParams(cipherAlgo, secretKey, hash);
+                case CipherEnum.XChaCha20:
+                case CipherEnum.XSalsa20:
                     encryptBytes = new Stream.StreamCipherBC(cpParams, true).Encrypt(inBytes);
                     break;
 
@@ -491,8 +482,7 @@ namespace EU.CqrXs.Crypt.Cipher
                     //}
                     //else
                     //{
-                    BlockCipherBC bbc = new BlockCipherBC(cpParams, true);
-                    encryptBytes = bbc.Encrypt(inBytes);
+                        encryptBytes = new BlockCipherBC(cpParams, true).Encrypt(inBytes);
                     //}
                     break;
             }
@@ -519,21 +509,19 @@ namespace EU.CqrXs.Crypt.Cipher
             // bool sameKey = true;
             CryptParams cpParams = new CryptParams(cipherAlgo, secretKey, hash, keyHash, cmode2);
             byte[] decryptBytes = cipherBytes;
+            Area23Log.LogOriginMsg("CipherPipe", $"Decrypt algo is {cipherAlgo} ", 2);
 
             switch (cipherAlgo)
             {
                 case CipherEnum.AesNet:
-                    AesNet aesNet = new Block.AesNet(cpParams);
-                    decryptBytes = aesNet.Decrypt(cipherBytes);
+                    decryptBytes = new Block.AesNet(cpParams).Decrypt(cipherBytes);
                     break;
                 case CipherEnum.Des3Net:
-                    Des3Net des3 = new Block.Des3Net(cpParams);
-                    decryptBytes = des3.Decrypt(cipherBytes);
+                    decryptBytes = new Block.Des3Net(cpParams).Decrypt(cipherBytes);
                     break;
                 case CipherEnum.Rsa:
-                    AsymmetricCipherKeyPair keyPair = Asymmetric.Rsa.GetRsaKeyPair(Constants.RSA_PUB, Constants.RSA_PRV);
-                    // decryptBytes = Asymmetric.Rsa.DecryptWithPrivate(cipherBytes, keyPair);
-                    decryptBytes = Asymmetric.Rsa.Decrypt(cipherBytes, keyPair);
+                    decryptBytes = Asymmetric.Rsa.Decrypt(cipherBytes, 
+                        Asymmetric.Rsa.GetRsaKeyPair(Constants.RSA_PUB, Constants.RSA_PRV));
                     break;
                 case CipherEnum.ZenMatrix:
                     decryptBytes = (new Block.ZenMatrix(secretKey, hash, false)).Decrypt(cipherBytes);
@@ -542,30 +530,12 @@ namespace EU.CqrXs.Crypt.Cipher
                     decryptBytes = (new Block.ZenMatrix2(secretKey, hash, false)).Decrypt(cipherBytes);
                     break;
 
-                case CipherEnum.ChaCha:
-                case CipherEnum.ChaCha7539:
-                case CipherEnum.Salsa20:
-                case CipherEnum.XChaCha20:
-                case CipherEnum.XSalsa20:
-                case CipherEnum.HC128:
-                case CipherEnum.HC256:
-                case CipherEnum.Isaac:
-                case CipherEnum.RC4:
-                case CipherEnum.Vmpc:
-                case CipherEnum.VmpcKsa3:
-                    cpParams = new CryptParams(cipherAlgo, secretKey, hash);
-                    decryptBytes = new Stream.StreamCipherBC(cpParams, false).Decrypt(cipherBytes);
-                    break;
-
-
                 case CipherEnum.AesCcm:
                 case CipherEnum.AesGcm:
                 case CipherEnum.Ascon:
                 case CipherEnum.AsconAead128:
                 case CipherEnum.ChachaPoly:
-                    cpParams = new CryptParams(cipherAlgo, secretKey, hash);
-                    Aead.AeadCipher aeadCipher = new Aead.AeadCipher(cipherAlgo, cpParams.CipherParameters, false);
-                    decryptBytes = aeadCipher.Decrypt(cipherBytes);
+                    decryptBytes =  new Aead.AeadCipher(cpParams, false).Decrypt(cipherBytes);
                     break;
 
                 case CipherEnum.AesWrapPad:
@@ -578,12 +548,22 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Rfc3394Wrap:
                 case CipherEnum.Rfc5649Wrap:
                 case CipherEnum.SeedWrap:
-                    cpParams = new CryptParams(cipherAlgo, secretKey, hash);
-                    Wrap.WrapCipher wrapCipher = new Wrap.WrapCipher(cipherAlgo, cpParams.CipherParameters, false);
-                    decryptBytes = wrapCipher.Decrypt(cipherBytes);
+                    decryptBytes =  new Wrap.WrapCipher(cpParams, false).Decrypt(cipherBytes);
                     break;
-
-
+                
+                case CipherEnum.ChaCha:
+                case CipherEnum.ChaCha7539:
+                case CipherEnum.HC128:
+                case CipherEnum.HC256:
+                case CipherEnum.Isaac:
+                case CipherEnum.RC4:
+                case CipherEnum.Salsa20:
+                case CipherEnum.Vmpc:
+                case CipherEnum.VmpcKsa3:
+                case CipherEnum.XChaCha20:
+                case CipherEnum.XSalsa20:
+                    decryptBytes = new Stream.StreamCipherBC(cpParams, false).Decrypt(cipherBytes);
+                    break;
 
                 case CipherEnum.Aes:
                 case CipherEnum.AesLight:
@@ -617,14 +597,13 @@ namespace EU.CqrXs.Crypt.Cipher
                 default:
                     //if (cipherAlgo == CipherEnum.XTea)
                     //{
+                        decryptBytes = new BlockCipherBC(cpParams, false).Decrypt(cipherBytes);
+                    //}decryptBytes = cryptBounceCastle.Decrypt(cipherBytes);
+                    //else
+                    //{
                     // CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
                     // decryptBytes = cryptBounceCastle.Decrypt(cipherBytes);
                     //}
-                    //else
-                    //{
-                        BlockCipherBC bbc = new BlockCipherBC(cpParams, false);
-                        decryptBytes = bbc.Decrypt(cipherBytes);
-                    //}decryptBytes = cryptBounceCastle.Decrypt(cipherBytes);
                     break;
             }
 

@@ -13,7 +13,6 @@ import eu.cqrxs.crypt.cipher.CipherEnum;
 import eu.cqrxs.crypt.cipher.CipherMode2;
 import eu.cqrxs.crypt.cipher.CryptHelper;
 import eu.cqrxs.crypt.cipher.CryptParams;
-import eu.cqrxs.crypt.cipher.ParamStruct;
 import org.bouncycastle.crypto.CipherParameters;
 import org.bouncycastle.crypto.engines.*;
 import org.bouncycastle.crypto.params.KeyParameter;
@@ -24,7 +23,7 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * ParamStruct
- */
+
 @SuppressWarnings("deprecation")
 public class ParamStruct {
 
@@ -35,9 +34,6 @@ public class ParamStruct {
     public CipherParameters cipherParameters;
 
 
-    /**
-     * CryptParams(CipherEnum cparameter less default constructor
-     */
     public ParamStruct() {
         keyBytes = new byte[0];
         ivBytes = new byte[0];
@@ -90,7 +86,5 @@ public class ParamStruct {
 
     }
 
-
-
-
 }
+*/

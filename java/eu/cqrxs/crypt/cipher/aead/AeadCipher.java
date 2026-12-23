@@ -2,7 +2,7 @@ package eu.cqrxs.crypt.cipher.aead;
 
 import eu.cqrxs.crypt.cipher.CipherEnum;
 import eu.cqrxs.crypt.cipher.CryptHelper;
-import eu.cqrxs.crypt.cipher.ParamStruct;
+import eu.cqrxs.crypt.cipher.CryptParams;
 import eu.cqrxs.util.Constants;
 import eu.cqrxs.util.DbgWriter;
 import org.bouncycastle.crypto.*;
@@ -11,6 +11,9 @@ import org.bouncycastle.crypto.engines.AsconAEAD128;
 import org.bouncycastle.crypto.engines.AsconEngine;
 import org.bouncycastle.crypto.modes.*;
 import org.bouncycastle.crypto.params.AEADParameters;
+import org.bouncycastle.crypto.params.KeyParameter;
+
+import javax.crypto.Cipher;
 
 /**
  * AeadCipher represents {@link AsconAEAD128} {@link ChaCha20Poly1305}
@@ -21,7 +24,7 @@ public class AeadCipher implements AEADCipher {
     private AEADCipher aeadCiph;
     private BlockCipher blockCiph;
     private AEADParameters aeadParams;
-    private ParamStruct paramS;
+    private KeyParameter keyParameter;
     private boolean encryption = true;
     private int result;
     public byte[] nonce;
@@ -53,102 +56,8 @@ public class AeadCipher implements AEADCipher {
 
     }
 
-    /**
-     * Standard ctor with one argument needed for proper initialization to set {@link AeadCipher}
-     * @param cipher {@link CipherEnum}
-     */
-    public AeadCipher(CipherEnum cipher)  {
-        switch (cipher)
-        {
-            case CipherEnum.AesCcm:
-                blockCiph = new AESEngine();
-                aeadCiph = new CCMBlockCipher(blockCiph);
-                break;
-            case CipherEnum.AesGcm:
-                blockCiph = new AESEngine();
-                aeadCiph = new GCMBlockCipher(blockCiph);
-                break;
-            case CipherEnum.Ascon:
-                aeadCiph = new AsconEngine(AsconEngine.AsconParameters.ascon128a);
-                break;
-            case CipherEnum.AsconAead128:
-                aeadCiph = new AsconAEAD128();
-                break;
-            case CipherEnum.ChachaPoly:
-                aeadCiph = new ChaCha20Poly1305();
-                break;
-            default:
-                throw new IllegalArgumentException("CipherEnum " + cipher + "isn't an AEAD Cipher");
-        }
 
-        nonce = new byte[getIvSize()];
-        associatedText = Constants.GCM_MAC_BYTES;
-    }
-
-    /**
-     * ctor that automatically initializes Cipher Engine for encryption / dectyption with params
-     * @param cipher {@link CipherEnum}}
-     * @param ciphParams {@link CipherParameters}
-     * @param forEncryption {@link boolean} true for encryption, false for decryption, default to true
-     */
-    public AeadCipher(CipherEnum cipher, CipherParameters ciphParams, boolean forEncryption)  {
-        this(cipher);
-        init(forEncryption, ciphParams);
-    }
-
-    /**
-     * Encrypt encrypts a byte[]
-     * @param plainData {@link byte[]}
-     * @return {@link byte[]} encrypted cipher data
-     */
-    public byte[] encrypt(byte[] plainData) {
-        int outputSize = aeadCiph.getOutputSize(plainData.length);
-        byte[] cipherData = new byte[outputSize];
-        result = aeadCiph.processBytes(plainData, 0, plainData.length, cipherData, 0);
-        try {
-            aeadCiph.doFinal(cipherData, result);
-        } catch (Exception finalEx) {
-            DbgWriter.msgInfoEx("Exception in encrypt AeadCipher " + aeadCiph.getAlgorithmName() + " on doFinal(...)", finalEx, false);
-        }
-        return cipherData;
-    }
-
-    /**
-     * decrypts encryted cipher data
-     * @param cipherData {@link byte[]} encrypted cipher data
-     * @return {@link byte[]} deccrypted data
-     */
-    public  byte[] decrypt(byte[] cipherData)  {
-        int outputSize = aeadCiph.getOutputSize(cipherData.length);
-        byte[] plainData = new byte[outputSize];
-        int result = aeadCiph.processBytes(cipherData, 0, cipherData.length, plainData, 0);
-        try {
-            aeadCiph.doFinal(plainData, result);
-        } catch (Exception finalEx) {
-            DbgWriter.msgInfoEx("Exception in decrypt AeadCipher " + aeadCiph.getAlgorithmName() + " on doFinal(...)", finalEx, false);
-        }
-        return plainData;
-    }
-
-    /**
-     * initialise the underlying cipher. Parameter can either be an AEADParameters or a ParametersWithIV object.
-     *
-     * @param forEncryption true if we are setting up for encryption, false otherwise.
-     * @param params the necessary parameters for the underlying cipher to be initialised.
-     * @exception IllegalArgumentException if the params argument is inappropriate.
-     */
-    public void init(boolean forEncryption, CipherParameters params)
-            throws IllegalArgumentException {
-
-        encryption = forEncryption;
-        paramS = CryptHelper.getKeyIvParams(params);
-        // init nonce with <see cref="AeadCipher.IvSize" />
-        nonce = new byte[getIvSize()];
-        System.arraycopy(Constants.CCM_MAC_BYTES, 0, nonce, 0, getIvSize());
-
-        aeadParams = new AEADParameters(paramS.keyParameter, getMacSize(), nonce, associatedText);
-        aeadCiph.init(forEncryption, aeadParams);
-    }
+    //region IAeadCipher interface
 
     /**
      * Return the name of the algorithm.
@@ -157,6 +66,22 @@ public class AeadCipher implements AEADCipher {
      */
     public String getAlgorithmName() {
         return aeadCiph.getAlgorithmName();
+    }
+
+
+    /**
+     * initialise the underlying cipher. Parameter can either be an AEADParameters or a ParametersWithIV object.
+     *
+     * @param forEncryption true if we are setting up for encryption, false otherwise.
+     * @param cipherParameters the necessary parameters for the underlying cipher to be initialised.
+     * @exception IllegalArgumentException if the params argument is inappropriate.
+     */
+    public void init(boolean forEncryption, CipherParameters cipherParameters)
+            throws IllegalArgumentException {
+
+        encryption = forEncryption;
+        setAllParams(cipherParameters);
+        aeadCiph.init(forEncryption, aeadParams);
     }
 
     /**
@@ -281,5 +206,98 @@ public class AeadCipher implements AEADCipher {
     public void reset() {
         aeadCiph.reset();
     }
+
+    //endregion IAeadCipher interface
+
+
+    /**
+     * Standard ctor with one argument needed for proper initialization to set {@link AeadCipher}
+     * @param cparams {@link CryptParams}
+     */
+    public AeadCipher(CryptParams cparams)  {
+
+        CipherParameters ciphParams = cparams.setCipherParameters(true);
+        switch (cparams.cipher)
+        {
+            case CipherEnum.AesCcm:
+                blockCiph = new AESEngine();
+                aeadCiph = new CCMBlockCipher(blockCiph);
+                break;
+            case CipherEnum.AesGcm:
+                blockCiph = new AESEngine();
+                aeadCiph = new GCMBlockCipher(blockCiph);
+                break;
+            case CipherEnum.Ascon:
+                aeadCiph = new AsconEngine(AsconEngine.AsconParameters.ascon128a);
+                break;
+            case CipherEnum.AsconAead128:
+                aeadCiph = new AsconAEAD128();
+                break;
+            case CipherEnum.ChachaPoly:
+                aeadCiph = new ChaCha20Poly1305();
+                break;
+            default:
+                IllegalArgumentException argEx = new IllegalArgumentException("cparams.cipher");
+                DbgWriter.msgInfoEx("CipherEnum " + cparams.cipher + "isn't an AEAD Cipher", argEx, false);
+                throw argEx;
+        }
+
+        keyParameter = (KeyParameter)ciphParams;
+        setAllParams(ciphParams);
+    }
+
+    /**
+     * ctor that automatically initializes Cipher Engine for encryption / dectyption with params
+     * @param cryptParameters {@link CryptParams}
+     * @param forEncryption {@link boolean} true for encryption, false for decryption, default to true
+     */
+    public AeadCipher(CryptParams cryptParameters, boolean forEncryption)  {
+        this(cryptParameters);
+        init(forEncryption, cryptParameters.cipherParameters);
+    }
+
+    public void setAllParams(CipherParameters cipherParameters) {
+        associatedText = Constants.GCM_MAC_BYTES;
+        nonce = new byte[getIvSize()];
+        System.arraycopy(Constants.CCM_MAC_BYTES, 0, nonce, 0, getIvSize());
+        keyParameter = new KeyParameter(((KeyParameter) cipherParameters).getKey());
+        aeadParams = new AEADParameters(keyParameter, getMacSize(), nonce, associatedText);
+    }
+
+
+    /**
+     * Encrypt encrypts a byte[]
+     * @param plainData {@link byte[]}
+     * @return {@link byte[]} encrypted cipher data
+     */
+    public byte[] encrypt(byte[] plainData) {
+        int outputSize = aeadCiph.getOutputSize(plainData.length);
+        byte[] cipherData = new byte[outputSize];
+        result = aeadCiph.processBytes(plainData, 0, plainData.length, cipherData, 0);
+        try {
+            aeadCiph.doFinal(cipherData, result);
+        } catch (Exception finalEx) {
+            DbgWriter.msgInfoEx("Exception in encrypt AeadCipher " + aeadCiph.getAlgorithmName() + " on doFinal(...)", finalEx, false);
+        }
+        return cipherData;
+    }
+
+    /**
+     * decrypts encryted cipher data
+     * @param cipherData {@link byte[]} encrypted cipher data
+     * @return {@link byte[]} deccrypted data
+     */
+    public  byte[] decrypt(byte[] cipherData)  {
+        int outputSize = aeadCiph.getOutputSize(cipherData.length);
+        byte[] plainData = new byte[outputSize];
+        int result = aeadCiph.processBytes(cipherData, 0, cipherData.length, plainData, 0);
+        try {
+            aeadCiph.doFinal(plainData, result);
+        } catch (Exception finalEx) {
+            DbgWriter.msgInfoEx("Exception in decrypt AeadCipher " + aeadCiph.getAlgorithmName() + " on doFinal(...)", finalEx, false);
+        }
+        return plainData;
+    }
+
 
 }
