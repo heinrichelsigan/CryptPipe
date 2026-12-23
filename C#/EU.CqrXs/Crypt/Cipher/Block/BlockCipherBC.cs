@@ -290,7 +290,7 @@ namespace EU.CqrXs.Crypt.Cipher.Block
                     CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.TwofishEngine();
                     break;
                 case CipherEnum.Fish3:
-                    ssize = 512;
+                    ssize = 256;
                     CipherParameters = cparams.SetBlockSizeKeyIvLen(ssize, 32, 32, false);
                     CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.ThreefishEngine(ssize);
                     break;
