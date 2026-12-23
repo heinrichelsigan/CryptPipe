@@ -228,12 +228,15 @@ public class AeadCipher implements AEADCipher {
                 aeadCiph = new GCMBlockCipher(blockCiph);
                 break;
             case CipherEnum.Ascon:
+				cipherParameters = cparams.setKeyIvLen(16, 16, true);
                 aeadCiph = new AsconEngine(AsconEngine.AsconParameters.ascon128a);
                 break;
             case CipherEnum.AsconAead128:
+				cipherParameters = cparams.setKeyIvLen(16, 16, true);
                 aeadCiph = new AsconAEAD128();
                 break;
             case CipherEnum.ChachaPoly:
+				cipherParameters = cparams.setKeyIvLen(32, 32, true);
                 aeadCiph = new ChaCha20Poly1305();
                 break;
             default:

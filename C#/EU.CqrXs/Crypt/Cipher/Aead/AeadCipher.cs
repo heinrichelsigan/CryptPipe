@@ -197,14 +197,17 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
                     blockCiph = new AesEngine();
                     aeadCiph = new GcmBlockCipher(blockCiph);
                     break;
-                case CipherEnum.Ascon: 
+                case CipherEnum.Ascon:
+                    cipherParameters = cparams.SetKeyIvLen(16, 16, true);
                     aeadCiph = new AsconEngine(AsconEngine.AsconParameters.ascon128a);
                     break;
                 case CipherEnum.AsconAead128:
                     aeadCiph = new AsconAead128();
+                    cipherParameters = cparams.SetKeyIvLen(16, 16, true);
                     break;
                 case CipherEnum.ChachaPoly:
                     aeadCiph = new ChaCha20Poly1305();
+                    cipherParameters = cparams.SetKeyIvLen(32, 32, true);
                     break;
                 default:
                     throw new ArgumentException($"CipherEnum {cparams.Cipher} isn't an AEAD Cipher", "cparams.Cipher");
@@ -226,7 +229,13 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
 
         internal void SetAllParams(ICipherParameters ciphParams)
         {
-            keyParameter = new KeyParameter(((KeyParameter)ciphParams).GetKey());
+            KeyParameter keyParam;
+            if (ciphParams is KeyParameter)
+                keyParameter = ((KeyParameter)ciphParams);
+            if (ciphParams is ParametersWithIV)
+                keyParameter = ((KeyParameter)(((ParametersWithIV)ciphParams).Parameters));
+          
+            //            keyParameter = new KeyParameter(keyParam.GetKey());
             Nonce = new byte[IvSize];            
             Array.Copy(Constants.CCM_MAC_BYTES, 0, Nonce, 0, IvSize);
             AssociatedText = Constants.GCM_MAC_BYTES;

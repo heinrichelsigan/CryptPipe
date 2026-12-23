@@ -95,7 +95,7 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
                     cipherParameters = cparams.SetKeyIvLen(16, 8, false);
                     wrapEngine = new RC2WrapEngine(); break;
                 case CipherEnum.Rfc3394Wrap:
-                    cipherParameters = cparams.SetCipherParameters(false);
+                    cipherParameters = cparams.SetKeyIvLen(16, 8, false);
                     IBlockCipher skipJackCipher = new SkipjackEngine();
                     wrapEngine = new Rfc3394WrapEngine(skipJackCipher);
                     break;
@@ -105,7 +105,7 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
                     wrapEngine = new Rfc3211WrapEngine(twoFishCipher);
                     break;
                 case CipherEnum.Rfc5649Wrap:
-                    cipherParameters = cparams.SetCipherParameters(false);
+                    cipherParameters = cparams.SetKeyIvLen(16, 4, false);
                     IBlockCipher aesBlockCipher = new AesEngine();
                     wrapEngine = new Rfc5649WrapEngine(aesBlockCipher);
                     break;
