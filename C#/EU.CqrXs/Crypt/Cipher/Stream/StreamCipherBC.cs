@@ -77,7 +77,7 @@ namespace EU.CqrXs.Crypt.Cipher.Stream
             switch (cryptParams.Cipher)
             {
                 case CipherEnum.ChaCha:
-                    StreamCipherParameters = cryptParams.SetKeyIvLen(32, 8);
+                    StreamCipherParameters = cryptParams.SetKeyIvLen(32, 8, false);
                     CryptoStreamCipher = new ChaChaEngine();                   
                     break;
                 case CipherEnum.ChaCha7539:
@@ -107,11 +107,11 @@ namespace EU.CqrXs.Crypt.Cipher.Stream
                     CryptoStreamCipher = new RC4Engine();
                     break;
                 case CipherEnum.Salsa20:
-                    StreamCipherParameters = cryptParams.SetKeyIvLen(32, 8);
+                    StreamCipherParameters = cryptParams.SetKeyIvLen(32, 8, false);
                     CryptoStreamCipher = new Salsa20Engine();                    
                     break;
                 case CipherEnum.XSalsa20:
-                    StreamCipherParameters = cryptParams.SetKeyIvLen(32, 24);
+                    StreamCipherParameters = cryptParams.SetKeyIvLen(32, 24, false);
                     CryptoStreamCipher = new XSalsa20Engine();                    
                     break;
                 case CipherEnum.Vmpc: // VmpcK 
@@ -137,7 +137,10 @@ namespace EU.CqrXs.Crypt.Cipher.Stream
         /// <param name="encrytion">true for encrytion, false for decrytion</param>
         public StreamCipherBC(CryptParams cparams, bool encrytion = true)  : this(cparams)
         {
-            CryptoStreamCipher = cparams.StreamCipher == null ? new ChaChaEngine() : cparams.StreamCipher;
+            
+            if (CryptoStreamCipher == null) {
+                ;
+            }
             // StreamCipherParameters = cparams.CipherParameters;
             Init(encrytion, StreamCipherParameters);
         }

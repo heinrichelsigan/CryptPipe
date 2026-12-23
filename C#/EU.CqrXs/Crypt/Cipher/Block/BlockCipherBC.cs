@@ -95,14 +95,21 @@ namespace EU.CqrXs.Crypt.Cipher.Block
         /// <param name="parameters">The key or other data required by the cipher.</param>
         public void Init(bool forEncryption, ICipherParameters parameters)
         {
-            if (!(parameters is KeyParameter) && !(parameters is ParametersWithIV))
+            if (!(parameters is KeyParameter) && !(parameters is ParametersWithIV) &&
+                !(parameters is RC5Parameters))
                 throw new ArgumentException("only KeyParameter or ParametersWithIV expected.", "parameters");
            
             if (parameters is KeyParameter)
             {
                 key = ((KeyParameter)parameters).GetKey();
             }
-            
+
+            if (parameters is RC5Parameters)
+            {
+                key = ((RC5Parameters)parameters).GetKey();
+            }
+          
+
             if (parameters is ParametersWithIV)
             {
                 if (((ParametersWithIV)parameters).Parameters is KeyParameter)
@@ -127,6 +134,7 @@ namespace EU.CqrXs.Crypt.Cipher.Block
             */
             
             ICipherParameters ciphParams = CipherParameters;
+            KeyParameter keyParam = new KeyParameter(key);
             try
             {
                 CryptoBlockCipher.Init(forEncryption, ciphParams);
@@ -137,12 +145,12 @@ namespace EU.CqrXs.Crypt.Cipher.Block
                     $"BlockCipherBC CryptoBlockCipher {CryptoBlockCipher.AlgorithmName}: Exceptíon on cipherMode.Init with IV, trying without IV",
                     exInit);
                 if (CipherParameters is KeyParameter)
-                    ciphParams = (KeyParameter)CipherParameters;
+                    keyParam = (KeyParameter)CipherParameters;
                 if (CipherParameters is ParametersWithIV)
-                    ciphParams = ((KeyParameter)((ParametersWithIV)CipherParameters).Parameters);
+                    keyParam = ((KeyParameter)((ParametersWithIV)CipherParameters).Parameters);
                 try
                 {
-                    CryptoBlockCipher.Init(forEncryption, ((KeyParameter)ciphParams));
+                    CryptoBlockCipher.Init(forEncryption, ((KeyParameter)keyParam));
                 }
                 catch (Exception exInit2)
                 {

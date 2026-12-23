@@ -481,7 +481,7 @@ namespace EU.CqrXs.Crypt.Cipher
             }
 
 
-            return EnDeCodeHelper.GetBytesTrimNulls(decryptBytes);
+            return decryptBytes; // return EnDeCodeHelper.GetBytesTrimNulls(decryptBytes);
         }
 
 
