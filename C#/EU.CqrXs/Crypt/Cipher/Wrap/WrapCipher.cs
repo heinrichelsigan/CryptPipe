@@ -77,12 +77,12 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
                 case CipherEnum.AesWrapPad:
                     cipherParameters = cparams.SetKeyIvLen(16, 4, false);
                     wrapEngine = new AesWrapPadEngine(); break;
-                case CipherEnum.AriaWrapPad:
-                    cipherParameters = cparams.SetKeyIvLen(16, 4, false);
-                    wrapEngine = new AriaWrapPadEngine(); break;
-                case CipherEnum.CamelliaWrap:
-                    cipherParameters = cparams.SetKeyIvLen(16, 8, false);
-                    wrapEngine = new CamelliaWrapEngine(); break;
+                // case CipherEnum.AriaWrapPad:
+                //     cipherParameters = cparams.SetKeyIvLen(16, 4, false);
+                //     wrapEngine = new AriaWrapPadEngine(); break;
+                // case CipherEnum.CamelliaWrap:
+                //     cipherParameters = cparams.SetKeyIvLen(16, 8, false);
+                //     wrapEngine = new CamelliaWrapEngine(); break;
                 case CipherEnum.Des3Wrap:
                     cipherParameters = cparams.SetKeyIvLen(16, 8, !forWrapping);
                     wrapEngine = new DesEdeWrapEngine(); break;
@@ -109,9 +109,9 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
                     IBlockCipher aesBlockCipher = new AesEngine();
                     wrapEngine = new Rfc5649WrapEngine(aesBlockCipher);
                     break;
-                case CipherEnum.SeedWrap:
-                    cipherParameters = cparams.SetKeyIvLen(16, 8, false);
-                    wrapEngine = new SeedWrapEngine(); break;
+                // case CipherEnum.SeedWrap:
+                //    cipherParameters = cparams.SetKeyIvLen(16, 8, false);
+                //    wrapEngine = new SeedWrapEngine(); break;
                 default:
                     ArgumentException argEx = 
                         new ArgumentException($"Unsupported wrap cipher {wrapCipher}", "cparams");

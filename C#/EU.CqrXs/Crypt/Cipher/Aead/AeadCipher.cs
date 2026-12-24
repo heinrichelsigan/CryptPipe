@@ -190,10 +190,12 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             switch (cparams.Cipher)
             {
                 case CipherEnum.AesCcm:
+                    cipherParameters = cparams.SetKeyIvLen(32, 16, true);
                     blockCiph = new AesEngine();
                     aeadCiph = new CcmBlockCipher(blockCiph);
                     break;
                 case CipherEnum.AesGcm:
+                    cipherParameters = cparams.SetKeyIvLen(32, 16, true);
                     blockCiph = new AesEngine();
                     aeadCiph = new GcmBlockCipher(blockCiph);
                     break;

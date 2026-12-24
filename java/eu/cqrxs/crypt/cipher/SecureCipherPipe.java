@@ -237,12 +237,12 @@ public class SecureCipherPipe extends CipherPipe {
 
             case AesWrapPad:
             case Des3Wrap:
-            case SeedWrap:
+            // case SeedWrap:
             case Rfc3211Wrap:
             case Rfc3394Wrap:
             case Rfc5649Wrap:
-            case CamelliaWrap:
-            case AriaWrapPad:
+            // case CamelliaWrap:
+            // case AriaWrapPad:
             case DstuWrap:
             case RC2Wrap:
                 encryptBytes = new WrapCipher(cpParams, true).encrypt(inBytes);
@@ -323,12 +323,12 @@ public class SecureCipherPipe extends CipherPipe {
 
             case AesWrapPad:
             case Des3Wrap:
-            case SeedWrap:
+            // case SeedWrap:
             case Rfc3211Wrap:
             case Rfc3394Wrap:
             case Rfc5649Wrap:
-            case CamelliaWrap:
-            case AriaWrapPad:
+            // case CamelliaWrap:
+            // case AriaWrapPad:
             case DstuWrap:
             case RC2Wrap:
                 decryptBytes = new WrapCipher(cpParams, false).decrypt(cipherBytes);

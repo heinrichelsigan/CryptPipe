@@ -242,8 +242,11 @@ namespace EU.CqrXs.Gui.Forms
                     break;
                 case CipherEnum.AesWrapPad:
                 case CipherEnum.Des3Wrap:
-                case CipherEnum.SeedWrap:
+                // case CipherEnum.SeedWrap:
                 case CipherEnum.Rfc3394Wrap:
+                case CipherEnum.Rfc3211Wrap:
+                case CipherEnum.Rfc5649Wrap:
+                case CipherEnum.RC2Wrap:
                     SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.WrapCipher, "", true);
                     break;
                 case CipherEnum.ZenMatrix:

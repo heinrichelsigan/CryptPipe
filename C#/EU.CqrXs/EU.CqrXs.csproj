@@ -43,7 +43,6 @@
     <Compile Include="Crypt\Cipher\CipherEnumExtensions.cs" />
     <Compile Include="Crypt\Cipher\CipherModeExtensions.cs" />
     <Compile Include="Crypt\Cipher\Aead\AeadCipher.cs" />
-    <Compile Include="Crypt\Cipher\ParamStruct.cs" />
     <Compile Include="Crypt\Cipher\Block\BlockCipherBC.cs" />
     <Compile Include="Crypt\Cipher\Block\CryptBounceCastle.cs" />
     <Compile Include="Crypt\Cipher\Stream\StreamCipherBC.cs" />

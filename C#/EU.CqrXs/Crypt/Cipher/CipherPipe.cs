@@ -419,15 +419,15 @@ namespace EU.CqrXs.Crypt.Cipher
                     break;
 
                 case CipherEnum.AesWrapPad:
-                case CipherEnum.AriaWrapPad:
-                case CipherEnum.CamelliaWrap:
+                // case CipherEnum.AriaWrapPad:
+                // case CipherEnum.CamelliaWrap:
                 case CipherEnum.Des3Wrap:
                 case CipherEnum.DstuWrap:
                 case CipherEnum.RC2Wrap:
                 case CipherEnum.Rfc3211Wrap:
                 case CipherEnum.Rfc3394Wrap:
                 case CipherEnum.Rfc5649Wrap:
-                case CipherEnum.SeedWrap:
+                // case CipherEnum.SeedWrap:
                     encryptBytes = new Wrap.WrapCipher(cpParams, true).Encrypt(inBytes);
                     break;
                 
@@ -539,15 +539,15 @@ namespace EU.CqrXs.Crypt.Cipher
                     break;
 
                 case CipherEnum.AesWrapPad:
-                case CipherEnum.AriaWrapPad:
-                case CipherEnum.CamelliaWrap:
+                // case CipherEnum.AriaWrapPad:
+                // case CipherEnum.CamelliaWrap:
                 case CipherEnum.Des3Wrap:
                 case CipherEnum.DstuWrap:
                 case CipherEnum.RC2Wrap:
                 case CipherEnum.Rfc3211Wrap:
                 case CipherEnum.Rfc3394Wrap:
                 case CipherEnum.Rfc5649Wrap:
-                case CipherEnum.SeedWrap:
+                // case CipherEnum.SeedWrap:
                     decryptBytes =  new Wrap.WrapCipher(cpParams, false).Decrypt(cipherBytes);
                     break;
                 

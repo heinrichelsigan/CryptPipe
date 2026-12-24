@@ -220,10 +220,12 @@ public class AeadCipher implements AEADCipher {
         switch (cparams.cipher)
         {
             case CipherEnum.AesCcm:
+                ciphParams = cparams.setKeyIvLen(32, 16, true);
                 blockCiph = new AESEngine();
                 aeadCiph = new CCMBlockCipher(blockCiph);
                 break;
             case CipherEnum.AesGcm:
+                ciphParams = cparams.setKeyIvLen(32, 16, true);
                 blockCiph = new AESEngine();
                 aeadCiph = new GCMBlockCipher(blockCiph);
                 break;
@@ -232,7 +234,7 @@ public class AeadCipher implements AEADCipher {
                 aeadCiph = new AsconEngine(AsconEngine.AsconParameters.ascon128a);
                 break;
             case CipherEnum.AsconAead128:
-				ciphParams = cparams.setKeyIvLen(16, 16, true);
+                ciphParams = cparams.setKeyIvLen(16, 16, true);
                 aeadCiph = new AsconAEAD128();
                 break;
             case CipherEnum.ChachaPoly:

@@ -63,7 +63,7 @@ namespace EU.CqrXs.Crypt.Cipher
         // WrapCipher
         AesWrapPad = 0x2c,
         Des3Wrap = 0x2d,
-        SeedWrap = 0x2e,
+        // SeedWrap = 0x2e,
         Rfc3394Wrap = 0x2f,
 
         // non bc classical implemented algorithms
@@ -72,8 +72,8 @@ namespace EU.CqrXs.Crypt.Cipher
         ZenMatrix2 = 0x32,
 
         // several other wrap and few aead ciphers
-        CamelliaWrap = 0x33,
-        AriaWrapPad = 0x34,
+        // CamelliaWrap = 0x33,
+        // AriaWrapPad = 0x34,
         DstuWrap = 0x35,
         RC2Wrap = 0x36,
 

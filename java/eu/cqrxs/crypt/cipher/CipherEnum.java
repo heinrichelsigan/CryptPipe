@@ -82,7 +82,7 @@ public enum CipherEnum  {
 	// WrapCipher
     AesWrapPad (0x2c),
     Des3Wrap (0x2d),
-    SeedWrap (0x2e),
+    // SeedWrap (0x2e),
     Rfc3394Wrap (0x2f),
 
 	// non bc classical implemented algorithms
@@ -91,8 +91,8 @@ public enum CipherEnum  {
     ZenMatrix2(0x32),
 
 	// several other wrap and few aead ciphers
-    CamelliaWrap (0x33),
-    AriaWrapPad (0x34),
+    // CamelliaWrap (0x33),
+    // AriaWrapPad (0x34),
     DstuWrap (0x35),
     RC2Wrap (0x36),
 
@@ -210,15 +210,15 @@ public enum CipherEnum  {
 
             case AesWrapPad:    return 'p';
             case Des3Wrap:      return 'w';
-            case SeedWrap:      return 'W';
+            // case SeedWrap:      return 'W';
             case Rfc3394Wrap:   return 'u';
 
             case ZenMatrix3:    return 'U';    // ZenMatrix3
             case JAes:          return 'E';    // JAes
             case ZenMatrix2:    return 'Z';    // ZenMatrix2
 
-            case CamelliaWrap:  return 'K';
-            case AriaWrapPad:   return 'k';
+            // case CamelliaWrap:  return 'K';
+            // case AriaWrapPad:   return 'k';
             case DstuWrap:      return 'O';
             case RC2Wrap:       return 'o';
 

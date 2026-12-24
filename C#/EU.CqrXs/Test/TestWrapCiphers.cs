@@ -54,7 +54,7 @@ namespace EU.CqrXs.Test
             string fileCsvOut = AppContext.BaseDirectory + Path.DirectorySeparatorChar + DateTime.Now.ToString("yyyy-MM-dd_hh_") + $"{className}_{methodBase}.csv";
             
             Assert.IsTrue(File.Exists(fileTextTest));
-            CipherEnum[] cipherTypes = {  CipherEnum.AesWrapPad, CipherEnum.Des3Wrap, CipherEnum.Rfc3394Wrap, CipherEnum.SeedWrap };
+            CipherEnum[] cipherTypes = {  CipherEnum.AesWrapPad, CipherEnum.Des3Wrap, CipherEnum.Rfc3394Wrap };
             CipherEnum cipherType = CipherEnum.AesWrapPad;
             KeyHash kHash = KeyHash.Hex;
             ZipType zType = ZipType.None;
@@ -135,7 +135,7 @@ namespace EU.CqrXs.Test
             string fileCsvOut = AppContext.BaseDirectory + Path.DirectorySeparatorChar + DateTime.Now.ToString("yyyy-MM-dd_hh_") + $"{className}_{methodBase}.csv";
 
             Assert.IsTrue(File.Exists(fileTextTest));
-            CipherEnum[] cipherTypes = { CipherEnum.Des3Wrap, CipherEnum.AesWrapPad, CipherEnum.SeedWrap, CipherEnum.Rfc3394Wrap };
+            CipherEnum[] cipherTypes = { CipherEnum.Des3Wrap, CipherEnum.AesWrapPad, CipherEnum.Rfc3394Wrap };
             KeyHash kHash = KeyHash.Hex;
             ZipType zType = ZipType.None;
             EncodingType[] encodingTypes = EncodingTypesExtensions.GetEncodingTypes();

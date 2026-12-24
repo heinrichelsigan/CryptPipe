@@ -105,7 +105,7 @@ namespace EU.CqrXs.Crypt.Cipher
                 
                 case CipherEnum.AesWrapPad:     return 'p';
                 case CipherEnum.Des3Wrap:       return 'w';
-                case CipherEnum.SeedWrap:       return 'W';
+                // case CipherEnum.SeedWrap:       return 'W';
                 case CipherEnum.Rfc3394Wrap:    return 'U';
                 
                 
@@ -113,8 +113,8 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.AesNet:         return 'E';
                 case CipherEnum.Des3Net:        return 'e';
                 
-                case CipherEnum.CamelliaWrap:   return 'K';
-                case CipherEnum.AriaWrapPad:    return 'k';
+                // case CipherEnum.CamelliaWrap:   return 'K';
+                // case CipherEnum.AriaWrapPad:    return 'k';
                 case CipherEnum.DstuWrap:       return 'O';
                 case CipherEnum.RC2Wrap:        return 'o';
 
@@ -179,25 +179,8 @@ namespace EU.CqrXs.Crypt.Cipher
         }
 
 
-        public static bool IsWrapCipher(this CipherEnum cipher)
-        {
-            switch (cipher)
-            {
-                case CipherEnum.AesWrapPad:
-                case CipherEnum.AriaWrapPad:
-                case CipherEnum.CamelliaWrap:
-                case CipherEnum.Des3Wrap:
-                case CipherEnum.DstuWrap:
-                case CipherEnum.RC2Wrap:
-                case CipherEnum.Rfc3211Wrap:
-                case CipherEnum.Rfc3394Wrap:
-                case CipherEnum.Rfc5649Wrap:
-                case CipherEnum.SeedWrap:
-                    return true;
-            }
-
-            return false;
-        }
+        public static bool IsWrapCipher(this CipherEnum cipher) =>
+            (cipher.ToString().Contains("Wrap") || cipher.ToString().Contains("wrap"));
 
 
         /// <summary>

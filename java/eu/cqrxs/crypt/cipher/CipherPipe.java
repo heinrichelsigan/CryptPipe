@@ -331,15 +331,15 @@ public class CipherPipe {
                 break;
 
             case AesWrapPad:
-            case AriaWrapPad:
-            case CamelliaWrap:
+            // case AriaWrapPad:
+            // case CamelliaWrap:
             case Des3Wrap:
             case DstuWrap:
             case RC2Wrap:
             case Rfc3211Wrap:
             case Rfc3394Wrap:
             case Rfc5649Wrap:
-            case SeedWrap:
+            // case SeedWrap:
                 encryptBytes = new WrapCipher(cpParams, true).encrypt(inBytes);
                 break;
 
@@ -453,15 +453,15 @@ public class CipherPipe {
                 break;
 
             case AesWrapPad:
-            case AriaWrapPad:
-            case CamelliaWrap:
+            // case AriaWrapPad:
+            // case CamelliaWrap:
             case Des3Wrap:
             case DstuWrap:
             case RC2Wrap:
             case Rfc3211Wrap:
             case Rfc3394Wrap:
             case Rfc5649Wrap:
-            case SeedWrap:
+            // case SeedWrap:
                 decryptBytes = new WrapCipher(cpParams, false).decrypt(cipherBytes);
                 break;
 

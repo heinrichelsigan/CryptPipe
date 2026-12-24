@@ -435,11 +435,7 @@ public class CryptHelper {
 
     public static boolean isWrapCipher(CipherEnum cipher) {
 
-        return (cipher == CipherEnum.AesWrapPad || cipher == CipherEnum.AriaWrapPad ||
-                cipher == CipherEnum.CamelliaWrap || cipher == CipherEnum.Des3Wrap ||
-                cipher == CipherEnum.DstuWrap || cipher == CipherEnum.RC2Wrap ||
-                cipher == CipherEnum.Rfc3211Wrap || cipher == CipherEnum.Rfc3394Wrap ||
-                cipher == CipherEnum.Rfc5649Wrap || cipher == CipherEnum.SeedWrap);
+        return (cipher.getName().contains("Wrap") || cipher.getName().contains("wrap"));
     }
 
 
