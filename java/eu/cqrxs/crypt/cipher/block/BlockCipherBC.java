@@ -312,7 +312,8 @@ public class BlockCipherBC implements BlockCipher {
                 cryptoBlockCipher = new DSTU7624Engine(ssize);
                 break;
             case CipherEnum.Gost28147:
-                cipherParameters = cparams.setCipherParameters(true);
+                ssize = 256;
+                cipherParameters = cparams.setSizeKeyIvLen(ssize, 32, 16, true);
                 cryptoBlockCipher = new GOST28147Engine();
                 break;
             case CipherEnum.Idea:

@@ -92,7 +92,7 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
                     blockSize = 128;
                     wrapEngine = new Dstu7624WrapEngine(blockSize); break;
                 case CipherEnum.RC2Wrap:
-                    cipherParameters = cparams.SetKeyIvLen(16, 8, false);
+                    cipherParameters = cparams.SetKeyIvLen(16, 8, !forWrapping);
                     wrapEngine = new RC2WrapEngine(); break;
                 case CipherEnum.Rfc3394Wrap:
                     cipherParameters = cparams.SetKeyIvLen(16, 8, false);

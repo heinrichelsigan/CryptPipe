@@ -106,7 +106,7 @@ public class WrapCipher implements Wrapper {
 			cipherParams =  cryptParams.setSizeKeyIvLen(128, 32, 16, true);
 			wrapEngine = new DSTU7624WrapEngine(blockSize);
 		} else if (wrapCipher == CipherEnum.RC2Wrap) {
-			cipherParams =  cryptParams.setKeyIvLen(16, 8, false);
+			cipherParams =  cryptParams.setKeyIvLen(16, 8, !forWrapping);
 			wrapEngine = new RC2WrapEngine();
 		} else if (wrapCipher == CipherEnum.Rfc3211Wrap) {
 			cipherParams = cryptParams.setCipherParameters(false);

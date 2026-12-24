@@ -334,7 +334,8 @@ namespace EU.CqrXs.Crypt.Cipher.Block
                     CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.Dstu7624Engine(ssize);
                     break;
                 case CipherEnum.Gost28147:
-                    CipherParameters = cparams.SetCipherParameters(true);
+                    ssize = 256;
+                    CipherParameters = cparams.SetBlockSizeKeyIvLen(ssize, 32, 16, true);
                     CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.Gost28147Engine();
                     break;
                 case CipherEnum.Idea:
