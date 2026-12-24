@@ -185,9 +185,9 @@ public class CryptParams {
 
 
     public CipherParameters setSizeKeyIvLen(int blocksize, int klen, int hlen, boolean keyOnly) {
-        size = (blocksize < 0) ? 256 : blocksize;
+        size = (blocksize < 1) ? 256 : blocksize;
         keyLen = (klen < 1) ? 32 : klen;
-        ivLen = (hlen < 8)  ? 32 : hlen;
+        ivLen = (hlen < 1)  ? 32 : hlen;
         if (keyLen > 0)
             keyBytes = CryptHelper.stretchCutToLength(keyBytes, keyLen);
         if (ivLen > 0)

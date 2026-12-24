@@ -164,7 +164,7 @@ namespace EU.CqrXs.Crypt.Cipher
         {
             Size = (blockSize < 1) ? 256 : blockSize;
             KeyLen = (keyLen < 1) ? 32 : keyLen;
-            IvLen = (ivLen < 0) ? 32 : ivLen;
+            IvLen = (ivLen < 1) ? 32 : ivLen;
             if (KeyLen > 0)
                 keyed = keyed.StretchCutToLength(KeyLen);
             if (IvLen > 0)
