@@ -13,6 +13,7 @@
       <sourceFolder url="file://$MODULE_DIR$/eu/cqrxs/crypt/hashing" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/eu/cqrxs/ui" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/eu/cqrxs/utils" isTestSource="false" />
+      <excludeFolder url="file://$MODULE_DIR$/META-INF/versions/26/eu/cqrxs" />
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
@@ -52,5 +53,6 @@
     <orderEntry type="library" name="commons-compress-1.28.0" level="project" />
     <orderEntry type="library" name="commons-io-2.22.0" level="project" />
     <orderEntry type="library" name="junit-4.13.2" level="project" />
+    <orderEntry type="library" name="bcprov-jdk18on-1.87" level="project" />
   </component>
 </module>

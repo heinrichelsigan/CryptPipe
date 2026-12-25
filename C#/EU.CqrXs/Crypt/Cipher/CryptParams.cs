@@ -221,6 +221,33 @@ namespace EU.CqrXs.Crypt.Cipher
             return SetCipherParameters(keyOnly);
         }
 
+
+        public ICipherParameters SetMinMaxLen(int blockSize = 128, 
+                int keyMinLen = 8, int keyMaxLen = -1,
+                int ivMinLen = 4, int ivMaxLen = -1)
+        {
+            bool keyOnly = (ivMinLen < 1 && ivMaxLen < 1);
+            Size = (blockSize < 1) ? 256 : blockSize;
+
+            if (keyed.Length < keyMinLen)
+                KeyLen = keyMinLen;
+            if (keyed.Length > keyMaxLen && keyMaxLen > 0 && keyMaxLen > keyMinLen)
+                KeyLen = keyMaxLen;
+            if (KeyLen != keyed.Length)
+                keyed = keyed.StretchCutToLength(KeyLen);
+
+            if (hashed.Length < ivMinLen)
+                IvLen = ivMinLen;
+            if (hashed.Length > ivMaxLen && ivMaxLen > 0 && ivMaxLen > ivMinLen)
+                IvLen = ivMaxLen;
+            if (IvLen != hashed.Length)
+                hashed = hashed.StretchCutToLength(IvLen);
+            
+            CipherParameters = SetCipherParameters(keyOnly);
+            return CipherParameters;
+        }
+        
+
         public ICipherParameters SetKeyIvLen(int keyLen = 32, int ivLen = 32, bool keyOnly = false)
             => SetBlockSizeKeyIvLen(256, keyLen, ivLen, keyOnly);
 

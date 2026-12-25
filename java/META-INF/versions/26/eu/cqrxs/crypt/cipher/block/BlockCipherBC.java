@@ -371,7 +371,9 @@ public class BlockCipherBC implements BlockCipher {
                 cryptoBlockCipher = new SM4Engine();
                 break;
             case CipherEnum.SkipJack:
-                cipherParameters = cparams.setCipherParameters(true);
+                ssize = 256;
+                cipherParameters = cparams.setMinMaxLen(ssize, 10, -1, -1, -1);
+                // cipherParameters = cparams.setCipherParameters(true);
                 cryptoBlockCipher = new SkipjackEngine();
                 break;
             case CipherEnum.Tea:

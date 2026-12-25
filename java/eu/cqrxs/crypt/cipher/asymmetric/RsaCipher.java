@@ -39,8 +39,8 @@ import org.bouncycastle.crypto.prng.VMPCRandomGenerator;
 import org.bouncycastle.crypto.util.PrivateKeyFactory;
 import org.bouncycastle.crypto.util.PublicKeyFactory;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
-import org.bouncycastle.openssl.PEMKeyPair;
-import org.bouncycastle.openssl.PEMParser;
+// import org.bouncycastle.openssl.PEMKeyPair;
+// import org.bouncycastle.openssl.PEMParser;
 import org.bouncycastle.util.io.pem.PemReader;
 
 /**
@@ -194,10 +194,10 @@ public class RsaCipher {
             InputStreamReader isr = new InputStreamReader(is, "UTF-8");
 
             DbgWriter.msg("PEMParser pemParser = new PEMParser(isr);", false);
-            PEMParser pemParser = new PEMParser(isr);
+            // PEMParser pemParser = new PEMParser(isr);
 
             DbgWriter.msg("Object obj = pemParser.readObject();", false);
-            Object obj = pemParser.readObject();
+            Object obj = null; // pemParser.readObject();
             if (obj == null) {
                 throw new Exception("No PEM object found");
             }

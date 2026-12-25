@@ -27,6 +27,11 @@ public class Constants {
 	public final static  int PIPE_MODULO_STREAMCIPHER = 0x28;
 	public final static  int PIPE_MODULO_ALL = 0x30;
 
+
+	public final static  int ANDROID_PIPE_IMG_HEIGHT =  40;
+	public final static  int ANDROID_PIPE_IMG_WIDTH = 360; // 960;
+	public final static  int ANDROID_PIPE_IMG_WIDTH_OFFSET = 36; // 57
+
 	public final static boolean CQR_ENCRYPT = true;
 	public final static boolean ZEN_MATRIX_SYMMETRIC = false;
 	// public final static String CCM_MAC = "2a05:d012:209:ee00:91bd:3271:e0db:6c21";

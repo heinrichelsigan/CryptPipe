@@ -250,6 +250,32 @@ public class CryptParams {
     }
 
 
+    public CipherParameters setMinMaxLen(int blocksize, int keyMinLen, int keyMaxLen,
+                                         int ivMinLen, int ivMaxLen) {
+
+        boolean keyOnly = (ivMinLen < 1 && ivMaxLen < 1);
+        size = (blocksize < 1) ? 256 : blocksize;
+
+        if (keyBytes.length < keyMinLen)
+            keyLen = keyMinLen;
+        if (keyBytes.length > keyMaxLen && keyMaxLen > 0 && keyMaxLen > keyMinLen)
+            keyLen = keyMaxLen;
+        if (keyLen != keyBytes.length)
+            keyBytes = CryptHelper.stretchCutToLength(keyBytes, keyLen);
+
+        if (hashBytes.length < ivMinLen)
+            ivLen = ivMinLen;
+        if (hashBytes.length > ivMaxLen && ivMaxLen > 0 && ivMaxLen > ivMinLen)
+            ivLen = ivMaxLen;
+        if (ivLen != hashBytes.length)
+            hashBytes = CryptHelper.stretchCutToLength(hashBytes, ivLen);
+
+        cipherParameters = setCipherParameters(keyOnly);
+        return cipherParameters;
+    }
+
+
+
     public CipherParameters setSizeKeyIvLen(int blocksize, int klen, int hlen, boolean keyOnly) {
         size = (blocksize < 1) ? 256 : blocksize;
         keyLen = (klen < 1) ? 32 : klen;

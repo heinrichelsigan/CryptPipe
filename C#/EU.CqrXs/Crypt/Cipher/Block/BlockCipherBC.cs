@@ -390,6 +390,7 @@ namespace EU.CqrXs.Crypt.Cipher.Block
                     CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.SM4Engine();
                     break;
                 case CipherEnum.SkipJack:
+                    CipherParameters = cparams.SetMinMaxLen(ssize, 10, -1, -1, -1);
                     CipherParameters = cparams.SetCipherParameters(true);
                     CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.SkipjackEngine();
                     break;

@@ -5,7 +5,7 @@
  * @since            JDK 8
  * Coded 2021-2025 by
  * <a href="mailto:he@area23.at">Heinrich.Elsigan</a><a href="https://heinrichelsigan.area23.at">heinrichelsigan.area23.at</a>
- */ 
+
 package eu.cqrxs.gui;
 
 import eu.cqrxs.crypt.cipher.CipherEnum;
@@ -33,7 +33,7 @@ import java.nio.file.Path;
 
 /**
  * class CqrJAeadFrame is main form for PermAgainCrypt in java
- */
+
 public class CqrJAeadFrame extends CqrBaseFrame {
 
 	public static CqrJdFrame cqrJdFrame;
@@ -50,7 +50,7 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 	JScrollPane scrollSource, scrollDestination;
 
 	DropPanel dropPanel;
-	/*
+
 	JMenuBar jBar = new JMenuBar();
 	// JMenuBar jMenuBar = new JMenuBar();
 	JMenu menuMain, menuZip, menuEncoding, menuHash, menuCMode2, menuOptions,
@@ -76,13 +76,13 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 	JMenuItem menuOptions_otherCiphers, menuOptions_menuWarnings_itemWarnOnEmptyPipe, menuOptions_menuWarnings_itemWarnOnDoubleZipping;
 
 	JMenuItem menuHelp_itemAbout = new JMenuItem(), menuHelp_itemHelp = new JMenuItem();
-	*/
+
 	//}}
 
     /**
      * main entry method
      * @param args command line arguments
-     */
+
 	static void main(String[] args) {
 
 		Constants.DEBUG = false;
@@ -112,7 +112,7 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 
     /**
      * main constructor CqrJAeadFrame
-     */
+
 	public CqrJAeadFrame() {
 		super();
 		Init();
@@ -122,7 +122,7 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 	/**
 	 * ctor with main CqrJAeadFrame as argument
 	 * @param jdFrame complex JFrame
-	 */
+
 	public CqrJAeadFrame(CqrJdFrame jdFrame) {
 		this();
 		if (jdFrame != null)
@@ -146,7 +146,7 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 	/**
 	 * ctor with CqrJFrameSimple as argument
 	 * @param jFrameSimple sumple JFrame
-	 */
+
 	public CqrJAeadFrame(CqrJFrameSimple jFrameSimple) {
         this();
         if (jFrameSimple != null)
@@ -157,7 +157,7 @@ public class CqrJAeadFrame extends CqrBaseFrame {
      * AddMenus add all menus
      * @param aSymAction {@link SymAction}
      * @return {@link JMenuBar}
-     */
+
 	protected JMenuBar AddMenus(SymAction aSymAction) {
 	    
         jBar = new JMenuBar();	
@@ -168,7 +168,7 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 		// Get the color when a menu item is selected/hovered
 		selectionBg = UIManager.getColor("MenuItem.selectionBackground");
 
-		/* Menu Main */		
+		// Menu Main
 		menuMain = new JMenu();
 		menuMain.setText("Main");
 		menuMain.setActionCommand("Main");
@@ -295,7 +295,7 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 		menuForms.add(menuForms_itemShowSimple);
 
 
-		/* Menu Compression */
+		(/ Menu Compression
 		menuZip =  new JMenu();
 		menuZip.setFont(menuFont);
 		menuZip.setText("Compress");
@@ -693,7 +693,7 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 
 	/**
 	 * main init method of graphical JFrame
-	 */
+	 *
 	public void Init() {
 		super.Init();
 
@@ -912,7 +912,7 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 
 	/**
 	 * JComboBoxChangeListener is an selected item changed listener for all JComboBoxes
-	 */
+	 *
 	protected class JComboBoxChangeListener implements ItemListener {
 		@Override
 		public void itemStateChanged(ItemEvent event) {
@@ -966,19 +966,19 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 
 	/**
 	 * inner class SymMouse extends MouseListener
-	 */
+	 *
 	protected class SymMouse implements MouseListener {
 		/**
 		 * mouseClicked
 		 * @param e {@link MouseEvent}
-		 */
+		 *
 		public void mouseClicked(MouseEvent e) {
 			MouseEventAction(e);
 		}
 		/**
 		 * mousePressed
 		 * @param e {@link MouseEvent}
-		 */
+		 *
 		public void mousePressed(MouseEvent e) {
 		}
 		public void mouseEntered(MouseEvent e) {
@@ -992,8 +992,8 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 	/**
 	 * MouseEventAction
 	 * @param e {@link MouseEvent}
-	 */
-	protected void MouseEventAction(MouseEvent e) {
+	 *
+ 	 protected void MouseEventAction(MouseEvent e) {
 		Object object = e.getSource();
 		if (object != null) {
 			if (object.equals(jLabelImgAddAlgo)) {
@@ -1035,7 +1035,7 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 	/**
 	 * inner class SymAction implementing ActionListener
 	 * to handle all fired action events
-	 */
+	 *
 	protected class SymAction implements ActionListener {
 		public void actionPerformed(ActionEvent event) {
 			Object object = event.getSource();
@@ -1172,7 +1172,7 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 
 	/**
 	 * TextBoxKeyListener derived from {@link DocumentListener}
-	 */
+	 *
 	protected class TextBoxKeyListener implements DocumentListener {
 
 		JTextField jTextFieldToListen;
@@ -1210,7 +1210,7 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 	 * selectCipherMode2MenuItem
 	 * sets menuCMode2 to selected CipherMode2
 	 * @param cmod2 {@link CipherMode2}
-	 */
+	 *
 	protected void selectCipherMode2MenuItem(CipherMode2 cmod2) {
 		cmode2 = cmod2;
 		selectMenuItemByString(menuCMode2, cmod2.getName());
@@ -1222,7 +1222,7 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 	/**
 	 * open_delegate
 	 * @param fpath {@link String}
-	 */
+	 *
 	public void open_delegate(String fpath) {
 
 		if (fpath == null || fpath.isEmpty())
@@ -1253,7 +1253,7 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 
 	/**
 	 * open_action action for file open
-	 */
+	 *
 	protected void open_action() {                                 
 		
 		String initDirectory = (File.separatorChar == '/') ? System.getenv("HOME") : System.getenv("USERPROFILE");
@@ -1294,7 +1294,7 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 
 	/**
 	 * save_action saves a file by opening {@link JFileChooser}
-	 */
+	 *
 	protected void save_action() {     
 		
 		String initDirectory = (File.separatorChar == '/') ? System.getenv("HOME") : System.getenv("USERPROFILE");
@@ -1338,7 +1338,7 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 
 	/**
 	 * hashKey_action hashes key
-	 */
+	 *
 	protected void hashKey_action() {
 		String keyValue;
 		try {
@@ -1360,7 +1360,7 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 	/**
 	 * setPipe_actiom
 	 * @param event {@link ActionEvent)
-	 */
+	 *
 	protected void setPipe_action(ActionEvent event) {
 		try {
 			String key = jTextField_Key.getText().toString();
@@ -1394,7 +1394,7 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 	/**
 	 * hashPipe_action
 	 * @param event {@link ActionEvent)
-	 */
+	 *
 	protected void hashPipe_action(ActionEvent event) {
 		try {
 			String key = jTextField_Key.getText().toString();
@@ -1428,7 +1428,7 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 	 * randomText_action
 	 * sets Random fortune text in {link @jTextAreaSource}
 	 * @param event {@link ActionEvent)
-	 */
+	 *
 	protected void randomText_action(ActionEvent event) {
 		String currentFortune = Fortune.getFortune();
 		jTextAreaSource.setText(currentFortune);
@@ -1439,7 +1439,7 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 	 * resetForm_action
 	 * resets gui elements in {@link JFrame}
 	 * @param event {@link ActionEvent}
-	 */
+	 *
 	protected void resetForm_action(ActionEvent event) {		
 		try {
 			jTextAreaSource.setText("");
@@ -1468,7 +1468,7 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 	 * encrypt_action
 	 * encrypts text source of file
 	 * @param event {@link ActionEvent)
-	 */
+	 *
 	protected void encrypt_action(ActionEvent event) {
 		
 		String plain = jTextAreaSource.getText();
@@ -1551,7 +1551,7 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 	 * decrypt_action
 	 * decrypt text source of file
 	 * @param event {@link ActionEvent)
-	 */
+	 *
 	protected void decrypt_action(ActionEvent event) {
 
 		String encrypted = jTextAreaSource.getText();
@@ -1637,7 +1637,7 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 	 * showSimple_action
 	 * show simple encryption mode JFrame
 	 * @param event {@link ActionEvent)
-	 */
+	 *
 	@SuppressWarnings("deprecation")
 	protected void showSimple_action(ActionEvent event) {
 		try {
@@ -1672,3 +1672,4 @@ public class CqrJAeadFrame extends CqrBaseFrame {
 	}
 
 }
+ */

@@ -28,7 +28,7 @@ android {
         sourceCompatibility JavaVersion.VERSION_24
         targetCompatibility JavaVersion.VERSION_24
     }
-    buildToolsVersion '38.0.0-rc2'
+    buildToolsVersion '38.0.0 rc2'
 
     packaging {
         dex {
