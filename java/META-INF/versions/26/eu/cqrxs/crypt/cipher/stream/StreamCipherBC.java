@@ -136,10 +136,10 @@ public class StreamCipherBC implements StreamCipher {
             streamCParamS = params.setKeyIvLen(32, 24, false);
             cryptoStreamCipher = new XSalsa20Engine();
         } else if (params.cipher == CipherEnum.Vmpc) {
-            streamCParamS = params.setCipherParameters(false);
+            streamCParamS = params.setKeyIvLen(64, 16, false);
             cryptoStreamCipher = new VMPCEngine();
         } else if (params.cipher == CipherEnum.VmpcKsa3) {
-            streamCParamS = params.setCipherParameters(false);
+            streamCParamS = params.setKeyIvLen(64, 16, false);
             cryptoStreamCipher = new VMPCKSA3Engine();
         }
 

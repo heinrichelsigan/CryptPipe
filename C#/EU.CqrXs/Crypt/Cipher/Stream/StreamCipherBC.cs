@@ -115,7 +115,7 @@ namespace EU.CqrXs.Crypt.Cipher.Stream
                     CryptoStreamCipher = new XSalsa20Engine();                    
                     break;
                 case CipherEnum.Vmpc: // VmpcK 
-                    StreamCipherParameters = cryptParams.SetCipherParameters(false);
+                    StreamCipherParameters = cryptParams.SetKeyIvLen(64, 16, false);
                     CryptoStreamCipher = new VmpcEngine();
                     break;
                 case CipherEnum.VmpcKsa3: // VmpcK 

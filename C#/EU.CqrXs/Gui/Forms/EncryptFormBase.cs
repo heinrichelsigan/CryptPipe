@@ -234,21 +234,21 @@ namespace EU.CqrXs.Gui.Forms
                 case CipherEnum.XSalsa20:
                     SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.StreamCipher, "", true);
                     break;
-                case CipherEnum.AesCcm:
-                case CipherEnum.AesGcm:
-                case CipherEnum.Ascon:
-                case CipherEnum.ChachaPoly:
-                    SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.AEADCipher, "", true);
-                    break;
-                case CipherEnum.AesWrapPad:
-                case CipherEnum.Des3Wrap:
-                // case CipherEnum.SeedWrap:
-                case CipherEnum.Rfc3394Wrap:
-                case CipherEnum.Rfc3211Wrap:
-                case CipherEnum.Rfc5649Wrap:
-                case CipherEnum.RC2Wrap:
-                    SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.WrapCipher, "", true);
-                    break;
+                //case CipherEnum.AesCcm:
+                //case CipherEnum.AesGcm:
+                //case CipherEnum.Ascon:
+                //case CipherEnum.ChachaPoly:
+                //    SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.AEADCipher, "", true);
+                //    break;
+                //case CipherEnum.AesWrapPad:
+                //case CipherEnum.Des3Wrap:
+                //// case CipherEnum.SeedWrap:
+                //case CipherEnum.Rfc3394Wrap:
+                //case CipherEnum.Rfc3211Wrap:
+                //case CipherEnum.Rfc5649Wrap:
+                //case CipherEnum.RC2Wrap:
+                //    SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.WrapCipher, "", true);
+                //    break;
                 case CipherEnum.ZenMatrix:
                 case CipherEnum.ZenMatrix2:
                     SetPictureBoxImage(groupBoxFiles.pictureBoxFileIn, Properties.Resources.ZenMatrix, "", true);
@@ -258,6 +258,7 @@ namespace EU.CqrXs.Gui.Forms
                     break;
             }
         }
+
 
         /// <summary>
         /// SetPictureBoxImage delegate to set an <see cref="Image"/> in <see cref="PictureBox"/> across threads
@@ -336,7 +337,7 @@ namespace EU.CqrXs.Gui.Forms
 
 
         #region getter methods
-        
+
 
         /// <summary>
         /// GetCipherEnums gets all cipher algos for the cipher pipeline

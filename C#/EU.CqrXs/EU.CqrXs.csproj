@@ -40,11 +40,12 @@
     <Compile Remove="**" />
     <Compile Remove="Crypt\CqrJd\**" />
     <Compile Remove="EnDeCoding\**" />
-    <Compile Include="Crypt\Cipher\CipherEnumExtensions.cs" />
-    <Compile Include="Crypt\Cipher\CipherModeExtensions.cs" />
+    <Compile Include="Crypt\Cipher\Aead\AeadCipherEnum.cs" />
     <Compile Include="Crypt\Cipher\Aead\AeadCipher.cs" />
     <Compile Include="Crypt\Cipher\Block\BlockCipherBC.cs" />
     <Compile Include="Crypt\Cipher\Block\CryptBounceCastle.cs" />
+    <Compile Include="Crypt\Cipher\Aead\AeadCipherPipe.cs" />
+    <Compile Include="Crypt\Cipher\Wrap\WrapCipherEnum.cs" />
     <Compile Include="Crypt\Cipher\Stream\StreamCipherBC.cs" />
     <Compile Include="Crypt\Cipher\Wrap\WrapCipher.cs" />
     <Compile Include="Zip\ZipTypeExtensions.cs" />
@@ -164,10 +165,6 @@
     <PackageReference Include="System.Configuration.ConfigurationManager" Version="11.0.1" />
     <PackageReference Include="System.Drawing.Common" Version="11.0.1" />
     <PackageReference Include="System.Resources.Extensions" Version="11.0.1" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Crypt\Cipher\Symmetric\" />
   </ItemGroup>
 
 </Project>

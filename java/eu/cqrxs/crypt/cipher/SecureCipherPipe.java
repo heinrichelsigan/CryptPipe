@@ -226,27 +226,27 @@ public class SecureCipherPipe extends CipherPipe {
                 break;
 
 
-            case AesCcm:
-            case AesGcm:
-            case Ascon:
-            case AsconAead128:
-            case ChachaPoly:
+            // case AesCcm:
+            // case AesGcm:
+            // case Ascon:
+            // case AsconAead128:
+            // case ChachaPoly:
             // case Ff3_1Fpe:
-                encryptBytes = new AeadCipher(cpParams, true).encrypt(inBytes);
-                break;
+            //     encryptBytes = new AeadCipher(cpParams, true).encrypt(inBytes);
+            //     break;
 
-            case AesWrapPad:
-            case Des3Wrap:
+            // case AesWrapPad:
+            // case Des3Wrap:
             // case SeedWrap:
-            case Rfc3211Wrap:
-            case Rfc3394Wrap:
-            case Rfc5649Wrap:
+            // case Rfc3211Wrap:
+            // case Rfc3394Wrap:
+            // case Rfc5649Wrap:
             // case CamelliaWrap:
             // case AriaWrapPad:
-            case DstuWrap:
-            case RC2Wrap:
-                encryptBytes = new WrapCipher(cpParams, true).encrypt(inBytes);
-                break;
+            // case DstuWrap:
+            // case RC2Wrap:
+            //     encryptBytes = new WrapCipher(cpParams, true).encrypt(inBytes);
+            //     break;
 
             case ChaCha:
             case ChaCha7539:
@@ -312,27 +312,27 @@ public class SecureCipherPipe extends CipherPipe {
                 decryptBytes = (new ZenMatrix2(secretKey, secretKey, false)).decrypt(cipherBytes);
                 break;
 
-            case AesCcm:
-            case AesGcm:
-            case Ascon:
-            case AsconAead128:
-            case ChachaPoly:
+            // case AesCcm:
+            // case AesGcm:
+            // case Ascon:
+            // case AsconAead128:
+            // case ChachaPoly:
             // case Ff3_1Fpe:
-                decryptBytes =  new AeadCipher(cpParams, false).decrypt(cipherBytes);
-                break;
+            //     decryptBytes =  new AeadCipher(cpParams, false).decrypt(cipherBytes);
+            //     break;
 
-            case AesWrapPad:
-            case Des3Wrap:
+            // case AesWrapPad:
+            // case Des3Wrap:
             // case SeedWrap:
-            case Rfc3211Wrap:
-            case Rfc3394Wrap:
-            case Rfc5649Wrap:
+            // case Rfc3211Wrap:
+            // case Rfc3394Wrap:
+            // case Rfc5649Wrap:
             // case CamelliaWrap:
             // case AriaWrapPad:
-            case DstuWrap:
-            case RC2Wrap:
-                decryptBytes = new WrapCipher(cpParams, false).decrypt(cipherBytes);
-                break;
+            // case DstuWrap:
+            // case RC2Wrap:
+            //     decryptBytes = new WrapCipher(cpParams, false).decrypt(cipherBytes);
+            //     break;
 
             case ChaCha:
             case ChaCha7539:

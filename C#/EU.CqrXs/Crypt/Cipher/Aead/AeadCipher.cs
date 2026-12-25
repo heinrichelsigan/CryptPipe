@@ -187,27 +187,27 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
         public AeadCipher(CryptParams cparams)
         { 
             ICipherParameters cipherParameters = cparams.SetCipherParameters(true);
-            switch (cparams.Cipher)
+            switch (cparams.AeadCipher)
             {
-                case CipherEnum.AesCcm:
+                case AeadCipherEnum.AesCcm:
                     cipherParameters = cparams.SetKeyIvLen(32, 16, true);
                     blockCiph = new AesEngine();
                     aeadCiph = new CcmBlockCipher(blockCiph);
                     break;
-                case CipherEnum.AesGcm:
+                case AeadCipherEnum.AesGcm:
                     cipherParameters = cparams.SetKeyIvLen(32, 16, true);
                     blockCiph = new AesEngine();
                     aeadCiph = new GcmBlockCipher(blockCiph);
                     break;
-                case CipherEnum.Ascon:
+                case AeadCipherEnum.Ascon:
                     cipherParameters = cparams.SetKeyIvLen(16, 16, true);
                     aeadCiph = new AsconEngine(AsconEngine.AsconParameters.ascon128a);
                     break;
-                case CipherEnum.AsconAead128:
+                case AeadCipherEnum.AsconAead128:
                     aeadCiph = new AsconAead128();
                     cipherParameters = cparams.SetKeyIvLen(16, 16, true);
                     break;
-                case CipherEnum.ChachaPoly:
+                case AeadCipherEnum.ChachaPoly:
                     aeadCiph = new ChaCha20Poly1305();
                     cipherParameters = cparams.SetKeyIvLen(32, 32, true);
                     break;
@@ -278,4 +278,5 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
         }
 
     }
+
 }

@@ -77,6 +77,7 @@ namespace EU.CqrXs.Gui.Forms
             menuOptionsMenuModes = new ToolStripMenuItem();
             menuMainFormComplex = new ToolStripMenuItem();
             menuMainFormSimple = new ToolStripMenuItem();
+            menuMainFormAeadCipher = new ToolStripMenuItem();
             menuMainFormOneTwoThreeFish = new ToolStripMenuItem();
             menuMainFormZenMatrix = new ToolStripMenuItem();
             menuHash = new ToolStripMenuItem();
@@ -503,7 +504,7 @@ namespace EU.CqrXs.Gui.Forms
             // menuOptionsMenuModes
             // 
             menuOptionsMenuModes.BackColor = SystemColors.MenuBar;
-            menuOptionsMenuModes.DropDownItems.AddRange(new ToolStripItem[] { menuMainFormComplex, menuMainFormSimple, menuMainFormOneTwoThreeFish, menuMainFormZenMatrix });
+            menuOptionsMenuModes.DropDownItems.AddRange(new ToolStripItem[] { menuMainFormComplex, menuMainFormSimple, menuMainFormAeadCipher, menuMainFormOneTwoThreeFish, menuMainFormZenMatrix });
             menuOptionsMenuModes.Font = new Font("Lucida Sans Typewriter", 10F);
             menuOptionsMenuModes.ForeColor = SystemColors.MenuText;
             menuOptionsMenuModes.Name = "menuOptionsMenuModes";
@@ -527,6 +528,14 @@ namespace EU.CqrXs.Gui.Forms
             menuMainFormSimple.Name = "menuMainFormSimple";
             menuMainFormSimple.Size = new Size(180, 22);
             menuMainFormSimple.Text = "Simple mode";
+            // 
+            // menuMainFormAeadCipher
+            // 
+            menuMainFormAeadCipher.BackColor = SystemColors.Menu;
+            menuMainFormAeadCipher.ForeColor = SystemColors.MenuText;
+            menuMainFormAeadCipher.Name = "menuMainFormAeadCipher";
+            menuMainFormAeadCipher.Size = new Size(180, 22);
+            menuMainFormAeadCipher.Text = "Aead Cipher mode";
             // 
             // menuMainFormOneTwoThreeFish
             // 
@@ -1499,6 +1508,8 @@ namespace EU.CqrXs.Gui.Forms
         private ToolStripMenuItem menuOptionsMenuModes;
         protected internal ToolStripMenuItem menuMainFormComplex;
         protected internal ToolStripMenuItem menuMainFormSimple;
+
+        protected internal ToolStripMenuItem menuMainFormAeadCipher;
         private ToolStripMenuItem menuMainAsymmetric;
         protected internal ToolStripMenuItem menuMainFormOneTwoThreeFish;
         private ToolStripMenuItem menuMainFormZenMatrix;

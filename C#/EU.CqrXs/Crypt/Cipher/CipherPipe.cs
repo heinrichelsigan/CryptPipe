@@ -410,27 +410,27 @@ namespace EU.CqrXs.Crypt.Cipher
                     encryptBytes = (new Block.ZenMatrix2(secretKey, hash, false)).Encrypt(inBytes);
                     break;
 
-                case CipherEnum.AesCcm:
-                case CipherEnum.AesGcm:
-                case CipherEnum.Ascon:
-                case CipherEnum.AsconAead128:
-                case CipherEnum.ChachaPoly:
-                    encryptBytes = new Aead.AeadCipher(cpParams, true).Encrypt(inBytes);
-                    break;
+                // case CipherEnum.AesCcm:
+                // case CipherEnum.AesGcm:
+                // case CipherEnum.Ascon:
+                // case CipherEnum.AsconAead128:
+                // case CipherEnum.ChachaPoly:
+                //  encryptBytes = new Aead.AeadCipher(cpParams, true).Encrypt(inBytes);
+                //  break;
 
-                case CipherEnum.AesWrapPad:
+                // case CipherEnum.AesWrapPad:
                 // case CipherEnum.AriaWrapPad:
                 // case CipherEnum.CamelliaWrap:
-                case CipherEnum.Des3Wrap:
-                case CipherEnum.DstuWrap:
-                case CipherEnum.RC2Wrap:
-                case CipherEnum.Rfc3211Wrap:
-                case CipherEnum.Rfc3394Wrap:
-                case CipherEnum.Rfc5649Wrap:
+                // case CipherEnum.Des3Wrap:
+                // case CipherEnum.DstuWrap:
+                // case CipherEnum.RC2Wrap:
+                // case CipherEnum.Rfc3211Wrap:
+                // case CipherEnum.Rfc3394Wrap:
+                // case CipherEnum.Rfc5649Wrap:
                 // case CipherEnum.SeedWrap:
-                    encryptBytes = new Wrap.WrapCipher(cpParams, true).Encrypt(inBytes);
-                    break;
-                
+                //  encryptBytes = new Wrap.WrapCipher(cpParams, true).Encrypt(inBytes);
+                //  break;
+
                 case CipherEnum.ChaCha:
                 case CipherEnum.ChaCha7539:
                 case CipherEnum.HC128:
@@ -530,27 +530,27 @@ namespace EU.CqrXs.Crypt.Cipher
                     decryptBytes = (new Block.ZenMatrix2(secretKey, hash, false)).Decrypt(cipherBytes);
                     break;
 
-                case CipherEnum.AesCcm:
-                case CipherEnum.AesGcm:
-                case CipherEnum.Ascon:
-                case CipherEnum.AsconAead128:
-                case CipherEnum.ChachaPoly:
-                    decryptBytes =  new Aead.AeadCipher(cpParams, false).Decrypt(cipherBytes);
-                    break;
+                // case CipherEnum.AesCcm:
+                // case CipherEnum.AesGcm:
+                // case CipherEnum.Ascon:
+                // case CipherEnum.AsconAead128:
+                // case CipherEnum.ChachaPoly:
+                //  decryptBytes =  new Aead.AeadCipher(cpParams, false).Decrypt(cipherBytes);
+                //  break;
 
-                case CipherEnum.AesWrapPad:
+                // case CipherEnum.AesWrapPad:
                 // case CipherEnum.AriaWrapPad:
                 // case CipherEnum.CamelliaWrap:
-                case CipherEnum.Des3Wrap:
-                case CipherEnum.DstuWrap:
-                case CipherEnum.RC2Wrap:
-                case CipherEnum.Rfc3211Wrap:
-                case CipherEnum.Rfc3394Wrap:
-                case CipherEnum.Rfc5649Wrap:
+                // case CipherEnum.Des3Wrap:
+                // case CipherEnum.DstuWrap:
+                // case CipherEnum.RC2Wrap:
+                // case CipherEnum.Rfc3211Wrap:
+                // case CipherEnum.Rfc3394Wrap:
+                // case CipherEnum.Rfc5649Wrap:
                 // case CipherEnum.SeedWrap:
-                    decryptBytes =  new Wrap.WrapCipher(cpParams, false).Decrypt(cipherBytes);
-                    break;
-                
+                //  decryptBytes =  new Wrap.WrapCipher(cpParams, false).Decrypt(cipherBytes);
+                //  break;
+
                 case CipherEnum.ChaCha:
                 case CipherEnum.ChaCha7539:
                 case CipherEnum.HC128:
@@ -1128,11 +1128,11 @@ namespace EU.CqrXs.Crypt.Cipher
                     char ch = cipher.GetCipherChar();
                     bmpName = $"arrow_right-{i:x1}";
                     if (cipher.IsStreamCipher())
-                        bmpName = $"Arrow_Sharp_Right_{i:x1}";                    
-                    if (cipher.IsAeadCipher())
-                        bmpName = $"AeadArrow{i:x1}";
-                    if (cipher.IsWrapCipher())
-                        bmpName = $"WrapArrow{i:x1}";
+                        bmpName = $"Arrow_Sharp_Right_{i:x1}";
+                    // if (cipher.IsAeadCipher())
+                    // bmpName = $"AeadArrow{i:x1}";
+                    // if (cipher.IsWrapCipher())
+                    // bmpName = $"WrapArrow{i:x1}";
 
                     object obj = Properties.Resource.ResourceManager.GetObject(bmpName, CultureInfo.CurrentCulture);
                     ximage = new Bitmap(((System.Drawing.Bitmap)(obj)));
@@ -1264,10 +1264,10 @@ namespace EU.CqrXs.Crypt.Cipher
                     bmpName = $"arrow_right-{r:x1}";
                     if (cipher.IsStreamCipher())
                         bmpName = $"Arrow_Sharp_Right_{i:x1}";
-                    if (cipher.IsAeadCipher())
-                        bmpName = $"AeadArrow{i:x1}";
-                    if (cipher.IsWrapCipher())
-                        bmpName = $"WrapArrow{i:x1}";
+                    // if (cipher.IsAeadCipher())
+                    //  bmpName = $"AeadArrow{i:x1}";
+                    // if (cipher.IsWrapCipher())
+                    //  bmpName = $"WrapArrow{i:x1}";
 
                     object obj = Properties.Resource.ResourceManager.GetObject(bmpName, CultureInfo.CurrentCulture);
                     ximage = new Bitmap(((System.Drawing.Bitmap)(obj)), new Size(64, 64));

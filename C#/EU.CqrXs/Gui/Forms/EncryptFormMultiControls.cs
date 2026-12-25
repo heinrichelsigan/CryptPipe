@@ -80,6 +80,7 @@ namespace EU.CqrXs.Gui.Forms
 
             menuMainFormOneTwoThreeFish.Click += menuMainFormOneTwoThreeFish_Click;
             menuMainFormSimple.Click += menuMainFormSimple_Click;
+            menuMainFormAeadCipher.Click += menuMainFormAeadCipher_Click;
             menuMainFormZenMatrix.Click += menuMainFormZenMatrix_Click;
 
             foreach (ToolStripMenuItem encodingMenu in menuEncodings)
@@ -296,7 +297,7 @@ namespace EU.CqrXs.Gui.Forms
         /// <returns></returns>
         protected internal EncodingType GetEncoding()
         {
-            EncodingType encType = EncodingTypesExtensionMethods.GetEncodíngTypeFromCheckMenuItem(menuEncodings);
+            EncodingType encType = ExtensionMethods.GetEncodíngTypeFromCheckMenuItem(menuEncodings);
             if (menuEncNone.Checked) return EncodingType.None;
             if (menuEncBase16.Checked) return EncodingType.Base16;
             if (menuEncHex16.Checked) return EncodingType.Hex16;
@@ -1213,6 +1214,36 @@ namespace EU.CqrXs.Gui.Forms
         }
 
 
+        internal void menuMainFormAeadCipher_Click(object sender, EventArgs e)
+        {
+            if (Program.formAead == null || Program.formAead.Disposing)
+            {
+                Program.formAead = new EncryptFormAeadCipher();
+            }
+            try
+            {
+                Program.formAead.Show();
+            }
+            catch (Exception exShow)
+            {
+                Area23Log.LogOriginEx("EncryptFormMultiControls.menuMainFormAeadCipher_Click", exShow, 1);
+                Program.formAead = new EncryptFormAeadCipher();
+                Program.formAead.Show();
+            }
+            try
+            {
+                HideAllOtherForms("EncryptFormAeadCipher");
+            }
+            catch (Exception exHide)
+            {
+                Area23Log.LogOriginEx("EncryptFormMultiControls.menuMainFormAeadCipher_Click", exHide, 1);
+            }
+            this.Hide();
+
+            Program.formAead.Focus();
+        }
+
+
         internal void menuMainFormSimple_Click(object sender, EventArgs e)
         {
             if (Program.formSimple == null || Program.formSimple.Disposing)
@@ -1541,51 +1572,7 @@ namespace EU.CqrXs.Gui.Forms
 
         #endregion Media Methods
 
-
     }
-
-
-    #region EncodingTypesExtensionMethods
-    static class EncodingTypesExtensionMethods
-    {
-
-        public static ToolStripMenuItem CheckMenuItemForEncoding(this EncodingType encodingType, ToolStripMenuItem[] items)
-        {
-            ToolStripMenuItem checkedItem = null;
-            foreach (ToolStripMenuItem item in items)
-            {
-                item.Tag = encodingType;
-                if (item.Name.Contains(encodingType.ToString()))
-                {
-                    item.Checked = true;
-                    checkedItem = item;
-                }
-                else
-                    item.Checked = false;
-            }
-            return checkedItem;
-        }
-
-
-        public static EncodingType GetEncodíngTypeFromCheckMenuItem(ToolStripMenuItem[] items)
-        {
-            EncodingType encodingType = EncodingType.None;
-            foreach (ToolStripMenuItem item in items)
-            {
-                if (item.Checked)
-                {
-                    string enncodingName = string.IsNullOrEmpty(item.Tag.ToString() ?? "") ?
-                         item.Name.Replace("menuEnc", "") : item.Tag.ToString();
-                    encodingType = Enum.Parse<EncodingType>(enncodingName);
-                    return encodingType;
-                }
-            }
-            return EncodingType.None; ;
-        }
-
-    }
-
-    #endregion EncodingTypesExtensionMethods
 
 
 }

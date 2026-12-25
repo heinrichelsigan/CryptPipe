@@ -77,6 +77,7 @@ namespace EU.CqrXs.Gui.Forms
             menuOptionsModes123Fish = new ToolStripMenuItem();
             menuOptionsModesComplex = new ToolStripMenuItem();
             menuOptionsModesSimple = new ToolStripMenuItem();
+            menuOptionsModesAeadCipher = new ToolStripMenuItem();
             menuOptionsModeZenMatrix = new ToolStripMenuItem();
             optionsToolStripMenuItem = new ToolStripMenuItem();
             menuOptionsItemsWarnings = new ToolStripMenuItem();
@@ -466,7 +467,7 @@ namespace EU.CqrXs.Gui.Forms
             // menuForms
             // 
             menuForms.BackColor = SystemColors.Menu;
-            menuForms.DropDownItems.AddRange(new ToolStripItem[] { menuOptionsModesComplex, menuOptionsModesSimple, menuOptionsModes123Fish, menuOptionsModeZenMatrix });
+            menuForms.DropDownItems.AddRange(new ToolStripItem[] { menuOptionsModesComplex, menuOptionsModesSimple, menuOptionsModesAeadCipher, menuOptionsModes123Fish, menuOptionsModeZenMatrix });
             menuForms.Font = new Font("Lucida Sans Typewriter", 10F);
             menuForms.ForeColor = SystemColors.MenuText;
             menuForms.Name = "menuForms";
@@ -489,7 +490,7 @@ namespace EU.CqrXs.Gui.Forms
             menuOptionsModesComplex.BackColor = SystemColors.Menu;
             menuOptionsModesComplex.Name = "menuOptionsModesComplex";
             menuOptionsModesComplex.Size = new Size(170, 22);
-            menuOptionsModesComplex.Text = "Mode Complex";
+            menuOptionsModesComplex.Text = "Mode Complex";            
             // 
             // menuOptionsModesSimple
             // 
@@ -497,6 +498,13 @@ namespace EU.CqrXs.Gui.Forms
             menuOptionsModesSimple.Name = "menuOptionsModesSimple";
             menuOptionsModesSimple.Size = new Size(170, 22);
             menuOptionsModesSimple.Text = "Mode Simple";
+            // 
+            // menuOptionsModesAeadCipher
+            // 
+            menuOptionsModesAeadCipher.BackColor = SystemColors.Menu;
+            menuOptionsModesAeadCipher.Name = "menuOptionsModesComplex";
+            menuOptionsModesAeadCipher.Size = new Size(170, 22);
+            menuOptionsModesComplex.Text = "Mode Aead Cipher";
             // 
             // menuOptionsModeZenMatrix
             // 
@@ -1204,6 +1212,8 @@ namespace EU.CqrXs.Gui.Forms
         private ToolStripMenuItem menuOptionsModes123Fish;
         protected internal ToolStripMenuItem menuOptionsModesComplex;
         protected internal ToolStripMenuItem menuOptionsModesSimple;
+
+        protected internal ToolStripMenuItem menuOptionsModesAeadCipher;
         private ToolStripMenuItem menuOptionsModeZenMatrix;
         private ToolStripMenuItem menuOptionsMenuVisualModes;
         private ToolStripMenuItem menuVisualModesItemClassic;

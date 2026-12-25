@@ -74,16 +74,16 @@ public enum CipherEnum  {
     XSalsa20 ( 0x27),
 
 	// AEADCipher
-    AesCcm (0x28),
-    AesGcm (0x29),
-    Ascon (0x2a),
-    ChachaPoly (0x2b),
+    // AesCcm (0x28),
+    // AesGcm (0x29),
+    // Ascon (0x2a),
+    // ChachaPoly (0x2b),
 	
 	// WrapCipher
-    AesWrapPad (0x2c),
-    Des3Wrap (0x2d),
+    // AesWrapPad (0x37),
+    // Des3Wrap (0x2d),
     // SeedWrap (0x2e),
-    Rfc3394Wrap (0x2f),
+    // Rfc3394Wrap (0x2f),
 
 	// non bc classical implemented algorithms
     ZenMatrix3(0x30),
@@ -93,13 +93,13 @@ public enum CipherEnum  {
 	// several other wrap and few aead ciphers
     // CamelliaWrap (0x33),
     // AriaWrapPad (0x34),
-    DstuWrap (0x35),
-    RC2Wrap (0x36),
+    // DstuWrap (0x35),
+    // RC2Wrap (0x36),
 
-    AsconAead128 (0x37),
-	Rfc3211Wrap (0x38),
-	Rfc5649Wrap (0x39),
-    /* Ff3_1Fpe (0x3a), */
+    // AsconAead128 (0x2c),
+	// Rfc3211Wrap (0x38),
+	// Rfc5649Wrap (0x39),
+    // /* Ff3_1Fpe (0x3a), */
 
 	// asymmetric rsa cipher
     Rsa(0x40)
@@ -203,15 +203,15 @@ public enum CipherEnum  {
             case Vmpc:          return 'v';
             case VmpcKsa3:      return 'V';
 
-            case AesCcm:        return 'M';
-            case AesGcm:        return 'G';
-            case Ascon:         return 'n';
-            case ChachaPoly:    return 'P';
+            // case AesCcm:        return 'M';
+            // case AesGcm:        return 'G';
+            // case Ascon:         return 'n';
+            // case ChachaPoly:    return 'P';
 
-            case AesWrapPad:    return 'p';
-            case Des3Wrap:      return 'w';
+            // case AesWrapPad:    return 'p';
+            // case Des3Wrap:      return 'w';
             // case SeedWrap:      return 'W';
-            case Rfc3394Wrap:   return 'u';
+            // case Rfc3394Wrap:   return 'u';
 
             case ZenMatrix3:    return 'U';    // ZenMatrix3
             case JAes:          return 'E';    // JAes
@@ -219,12 +219,12 @@ public enum CipherEnum  {
 
             // case CamelliaWrap:  return 'K';
             // case AriaWrapPad:   return 'k';
-            case DstuWrap:      return 'O';
-            case RC2Wrap:       return 'o';
+            // case DstuWrap:      return 'O';
+            // case RC2Wrap:       return 'o';
 
-			case Rfc3211Wrap: 	return 'x';
-			case Rfc5649Wrap: 	return 'X';
-            case AsconAead128:  return 'Y';
+			// case Rfc3211Wrap: 	return 'x';
+			// case Rfc5649Wrap: 	return 'X';
+            // case AsconAead128:  return 'Y';
             //  Ff3_1Fpe:      return 'y';
 
             case Rsa:           return '%';        // RSA asymmetric cipher

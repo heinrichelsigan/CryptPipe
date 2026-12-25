@@ -63,6 +63,7 @@ namespace EU.CqrXs.Gui.Forms
             menuMainComplex.Click += menuMainComplex_Click;
             menuMainItemOneTwoThreeFish.Click += new System.EventHandler(async (sender, e)
                  => await menuMainItemOneTwoThreeFish_Click(sender, e));
+            menuMainItemAeadCipher.Click += menuMainFormAeadCipher_Click;
             menuMainZenMatrix.Click += menuMainItemZenMatrixTest_Click;
 
             menuVisualModesItemClassic.Click += menuVisualMode_Change;
@@ -86,7 +87,7 @@ namespace EU.CqrXs.Gui.Forms
                 => await EncryptFormSimple_LoadAsync(sender, e));
         }
 
-
+       
         /// <summary>
         /// EncryptFormSimple_LoadAsync - form load event
         /// </summary>
@@ -834,6 +835,38 @@ namespace EU.CqrXs.Gui.Forms
             this.Hide();
             Program.form123Fish.Focus();
         }
+
+
+
+        protected internal void menuMainFormAeadCipher_Click(object sender, EventArgs e)
+        {
+            if (Program.formAead == null || Program.formAead.Disposing)
+            {
+                Program.formAead = new EncryptFormAeadCipher();
+            }
+            try
+            {
+                Program.formAead.Show();
+            }
+            catch (Exception exShow)
+            {
+                Area23Log.LogOriginEx("EncryptFormMultiControls.menuMainFormAeadCipher_Click", exShow, 1);
+                Program.formAead = new EncryptFormAeadCipher();
+                Program.formAead.Show();
+            }
+            try
+            {
+                HideAllOtherForms("EncryptFormAeadCipher");
+            }
+            catch (Exception exHide)
+            {
+                Area23Log.LogOriginEx("EncryptFormMultiControls.menuMainFormAeadCipher_Click", exHide, 1);
+            }
+            this.Hide();
+
+            Program.formAead.Focus();
+        }
+
 
         /// <summary>
         /// Switches to complex WinForm <see cref="EncryptFormMultiControls"/>

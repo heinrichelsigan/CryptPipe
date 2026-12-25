@@ -85,6 +85,9 @@
   </ItemGroup>
     
 	<ItemGroup>
+        <Compile Update="Forms\EncryptFormAeadCipher.cs">
+          <SubType>Form</SubType>
+        </Compile>
         <Compile Update="Forms\EncryptFormSimple.cs">
           <SubType>Form</SubType>
         </Compile>
@@ -103,6 +106,9 @@
     </ItemGroup>
     
 	<ItemGroup>
+	  <EmbeddedResource Update="Forms\EncryptFormAeadCipher.resx">
+	    <SubType>Designer</SubType>
+	  </EmbeddedResource>
 	  <EmbeddedResource Update="Forms\EncryptFormSimple.resx">
 	    <SubType>Designer</SubType>
 	  </EmbeddedResource>

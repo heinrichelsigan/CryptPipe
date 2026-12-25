@@ -1,9 +1,6 @@
 ﻿using EU.CqrXs.Crypt.EnDeCoding;
 using EU.CqrXs.Util;
-using System.Runtime.CompilerServices;
 using System.Text;
-using Org.BouncyCastle.Crypto;
-using Org.BouncyCastle.Crypto.Parameters;
 
 namespace EU.CqrXs.Crypt.Cipher
 {
@@ -54,8 +51,8 @@ namespace EU.CqrXs.Crypt.Cipher
         /// <param name="merge">do merge</param>
         /// <returns>doubled concatendated string of (secretKey + hash)</returns>
         /// <exception cref="ArgumentNullException"></exception>        
-        internal static byte[] KeyUserHashBytes(string key, string keyHash,  bool merge = true, int keyLen = 32) => 
-                                KeyHashBytes(Encoding.UTF8.GetBytes(key), Encoding.UTF8.GetBytes(keyHash), merge);        
+        internal static byte[] KeyUserHashBytes(string key, string keyHash, bool merge = true, int keyLen = 32) =>
+                                KeyHashBytes(Encoding.UTF8.GetBytes(key), Encoding.UTF8.GetBytes(keyHash), merge);
 
         /// <summary>
         /// KeyHashBytes
@@ -81,7 +78,7 @@ namespace EU.CqrXs.Crypt.Cipher
                 outBytes = keyBytes.TarBytes(hashBytes).ToList<byte>();
             }
             else
-            {               
+            {
                 for (int kb = 0, hb = 0; ob < (keyBytes.Length + hashBytes.Length); ob = outBytes.Count)
                 {
                     ob = outBytes.Count;
@@ -111,10 +108,10 @@ namespace EU.CqrXs.Crypt.Cipher
         }
 
         public static byte[] GetKeyBytesSingle(string keyHash, int keyLen = 16) => GetKeyBytesSingle(Encoding.UTF8.GetBytes(keyHash), keyLen);
-        
+
 
         public static byte[] GetKeyBytesSingle(byte[] keyBytes, int keyLen = 16)
-        { 
+        {
             if (keyBytes == null || keyBytes.Length == 0)
                 throw new ArgumentNullException("keyBytes");
 
@@ -171,18 +168,18 @@ namespace EU.CqrXs.Crypt.Cipher
         /// <param name="keyLen">length of user key bytes, maximum length <see cref="Constants.MAX_KEY_LEN"/></param> 
         /// <returns>Array of byte with length KeyLen</returns>
         /// <exception cref="ArgumentNullException"></exception>
-        public static byte[] GetUserKeyBytes(string key, string keyHash, int keyLen = 32) => 
+        public static byte[] GetUserKeyBytes(string key, string keyHash, int keyLen = 32) =>
                                 GetKeyHashBytes(
                                     Encoding.UTF8.GetBytes(key),
                                     string.IsNullOrEmpty(keyHash) ? new byte[0] : Encoding.UTF8.GetBytes(keyHash),
                                     keyLen);
-        
+
 
         public static byte[] GetKeyHashBytes(byte[] keyBytes, byte[] hashBytes, int keyLen = 32)
-        { 
+        {
             if (keyBytes == null || keyBytes.Length == 0)
                 throw new ArgumentNullException("keyBytes");
-            
+
             byte[] outBytes = new byte[keyLen];
             for (int kb = 0; kb < keyLen; kb++)
                 outBytes[kb] = (byte)0;
@@ -196,7 +193,7 @@ namespace EU.CqrXs.Crypt.Cipher
 
             return outBytes;
         }
-       
+
         public static byte[] GetKeyBytesFromBytes(byte[] keyBytes, int keyLen)
         {
             int o = 0;
@@ -215,7 +212,7 @@ namespace EU.CqrXs.Crypt.Cipher
             return outBytes;
         }
 
-        
+
         #endregion GetUserKeyBytes
 
         /*

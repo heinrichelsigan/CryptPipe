@@ -1,4 +1,5 @@
 ﻿using EU.CqrXs.Crypt.Cipher;
+using EU.CqrXs.Crypt.Cipher.Aead;
 using EU.CqrXs.Crypt.EnDeCoding;
 using EU.CqrXs.Crypt.Hash;
 using EU.CqrXs.Zip;
@@ -1433,6 +1434,97 @@ namespace EU.CqrXs.Util
 
             if (cipherPipe == null || cipherPipe.InPipe.Length == 0)
                 cipherPipe = new CipherPipe(cipherEnums.ToArray(), Constants.PIPE_MAX_LEN, eType, zipTyp, kHash, cmode2);
+
+            return strippedFileName;
+        }
+
+        public static string StripAeadCipherPipeFromFileName(this string fileName, out AeadCipherPipe? cipherPipe)
+        {
+            if (string.IsNullOrEmpty(fileName))
+                throw new ArgumentNullException(nameof(fileName));
+
+            cipherPipe = null;
+            string strippedFileName = fileName;
+
+            if (!fileName.IsPermAgainCryptFile())
+                return strippedFileName;
+
+            KeyHash kHash = KeyHash.Hex;
+            EncodingType eType = EncodingType.None;
+            ZipType[] zipTypes = { ZipType.BZip2, ZipType.GZip, ZipType.Zip };
+            ZipType zipTyp = ZipType.None;
+            CipherMode2[] cmodes2 = { CipherMode2.CBC, CipherMode2.CFB, CipherMode2.CTS, CipherMode2.ECB, CipherMode2.GOFB };
+            CipherMode2 cmode2 = CipherMode2.ECB;
+
+            foreach (EncodingType encTyp in EncodingTypesExtensions.GetEncodingTypes())
+            {
+                if ((fileName.EndsWith("." + encTyp.ToString(), StringComparison.CurrentCultureIgnoreCase)) ||
+                    (strippedFileName.Contains("." + encTyp.ToString(), StringComparison.CurrentCultureIgnoreCase)))
+                {
+                    eType = encTyp;
+                    strippedFileName = fileName.Replace("." + encTyp.ToString(), "").Replace("." + encTyp.ToString().ToLower(), "");
+                    // strippedFileName = strippedFileName.Replace("." + encTyp.ToString(), "", StringComparison.InvariantCultureIgnoreCase);
+                    break;
+                }
+            }
+
+
+            foreach (ZipType zType in zipTypes)
+            {
+                if ((strippedFileName.EndsWith(zType.GetZipTypeExtension(), StringComparison.CurrentCultureIgnoreCase)) ||
+                    (strippedFileName.Contains(zType.GetZipTypeExtension() + ".", StringComparison.CurrentCultureIgnoreCase)))
+                {
+                    zipTyp = zType;
+                    strippedFileName = strippedFileName.Replace(zipTyp.GetZipTypeExtension(), "", StringComparison.InvariantCultureIgnoreCase);
+                    break;
+                }
+            }
+
+
+            foreach (KeyHash kh in KeyHashExtensions.GetHashTypes())
+            {
+                if (strippedFileName.Contains("." + kh.ToString(), StringComparison.CurrentCultureIgnoreCase))
+                {
+                    kHash = kh;
+                    strippedFileName = strippedFileName.Replace("." + kh.ToString(), "").Replace("." + kh.ToString().ToLower(), "");
+                    break;
+                }
+            }
+
+
+            foreach (CipherMode2 cMode in cmodes2)
+            {
+                if ((strippedFileName.EndsWith("." + cMode.ToString(), StringComparison.CurrentCultureIgnoreCase)) ||
+                    (strippedFileName.Contains("." + cMode.ToString(), StringComparison.CurrentCultureIgnoreCase)))
+                {
+                    cmode2 = cMode;
+                    strippedFileName = strippedFileName.Replace("." + cMode.ToString(), "");
+                    break;
+                }
+            }
+
+            List<AeadCipherEnum> cipherEnums = new List<AeadCipherEnum>();
+            string pipeRestString = strippedFileName.Substring(strippedFileName.LastIndexOf("."));
+            foreach (char ch in pipeRestString)
+            {
+                foreach (AeadCipherEnum cipher in AeadCipherEnumExtensions.GetCipherTypes())
+                {
+                    if (cipher.GetCipherChar() == ch)
+                        cipherEnums.Add(cipher);
+                }
+            }
+
+            if (cipherEnums.Count > 0)
+            {
+                cipherPipe = new AeadCipherPipe(cipherEnums.ToArray(), Constants.PIPE_MAX_LEN, eType, zipTyp, kHash, cmode2);
+                if (strippedFileName.Contains("." + cipherPipe.PipeString))
+                {
+                    strippedFileName = strippedFileName.Replace("." + cipherPipe.PipeString, "");
+                }
+            }
+
+            if (cipherPipe == null || cipherPipe.InPipe.Length == 0)
+                cipherPipe = new AeadCipherPipe(cipherEnums.ToArray(), Constants.PIPE_MAX_LEN, eType, zipTyp, kHash, cmode2);
 
             return strippedFileName;
         }

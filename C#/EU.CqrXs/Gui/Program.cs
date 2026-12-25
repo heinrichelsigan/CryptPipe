@@ -35,7 +35,7 @@ namespace EU.CqrXs.Gui
 
         // static Mutex? mutex;
 
-        static EncryptFormBase[] formsLaunched = new EncryptFormBase[4] { null, null, null, null };
+        static EncryptFormBase[] formsLaunched = new EncryptFormBase[5] { null, null, null, null, null };
 
         internal static string mainFormName = "";
 
@@ -100,6 +100,12 @@ namespace EU.CqrXs.Gui
         {
             get => (formsLaunched[3] != null && formsLaunched[3] is ZenMatrixForm) ? (ZenMatrixForm)formsLaunched[3] : null;
             set => formsLaunched[3] = value;
+        }
+
+        internal static EncryptFormAeadCipher formAead
+        {
+            get => (formsLaunched[4] != null && formsLaunched[4] is EncryptFormAeadCipher) ? (EncryptFormAeadCipher)formsLaunched[4] : null;
+            set => formsLaunched[4] = value;
         }
 
         #endregion Properties

@@ -345,11 +345,11 @@ namespace EU.CqrXs.Crypt.Cipher.Block
                 case CipherEnum.Noekeon:
                     ssize = 128;
                     CipherParameters = cparams.SetBlockSizeKeyIvLen(ssize, 16, 16, false);
-                    CipherParameters = cparams.SetBlockSizeKeyIvLen();
                     CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.NoekeonEngine();
                     break;
                 case CipherEnum.RC2:
-                    CipherParameters = cparams.SetCipherParameters(true);
+                    ssize = 256;
+                    CipherParameters = cparams.SetBlockSizeKeyIvLen(ssize, 32, 32, true);
                     CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.RC2Engine();
                     break;
                 case CipherEnum.RC532:
@@ -417,7 +417,7 @@ namespace EU.CqrXs.Crypt.Cipher.Block
                 //     CryptoBlockCipher = new ZenMatrix2();
                 //     break;
                 default:
-                    CipherParameters = cparams.SetCipherParameters(false);
+                    CipherParameters = cparams.SetCipherParameters(true);
                     CryptoBlockCipher = new AesEngine();
                     break;
             }
