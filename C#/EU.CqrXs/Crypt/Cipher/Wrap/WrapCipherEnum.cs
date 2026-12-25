@@ -8,7 +8,7 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
     /// CipherEnum maps BlockCipher algorithms <see cref="Org.BouncyCastle.Crypto.IBlockCipher"/>
     /// </summary>
     [Serializable]
-    [DefaultValue("AesWrap")]
+    [DefaultValue("AesWrapPad")]
     public enum WrapCipherEnum : byte
     {
 

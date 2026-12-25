@@ -17,7 +17,7 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
         AesGcm = 0x41,
         Ascon = 0x42,
         AsconAead128 = 0x43,
-        ChachaPoly = 0x44,
+        ChachaPoly = 0x44
 
 
         // None = 0xff

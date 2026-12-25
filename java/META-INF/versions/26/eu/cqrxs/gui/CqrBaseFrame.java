@@ -10,6 +10,7 @@ package eu.cqrxs.gui;
 
 import eu.cqrxs.crypt.cipher.CipherEnum;
 import eu.cqrxs.crypt.cipher.CipherMode2;
+import eu.cqrxs.crypt.cipher.aead.AeadCipherEnum;
 import eu.cqrxs.crypt.encoding.EncodeEnum;
 import eu.cqrxs.crypt.hash.KeyHash;
 import eu.cqrxs.util.Constants;
@@ -39,7 +40,9 @@ public class CqrBaseFrame extends JFrame {
 
 	public KeyHash keyHash = KeyHash.Empty;
 	public ZipType zipType = ZipType.None;
+	public AeadCipherEnum aeadCpherEnum = AeadCipherEnum.AesGcm;
 	public CipherEnum cipherEnum = CipherEnum.Aes;
+
 	protected String cipherString, encodeString, openFileName, saveFileName, saveFileSuffix = "";
 	protected EncodeEnum encodeType = EncodeEnum.Base64;
 	protected CipherMode2 cmode2 = CipherMode2.ECB;
@@ -59,7 +62,7 @@ public class CqrBaseFrame extends JFrame {
 			menuMain_itemEncrypt, menuMain_itemDecrypt, menuMain_itemRandomText, menuMain_itemReset, menuMain_itemShowSimple,
 			menuMain_itemExit = new JMenuItem();
 
-	protected JMenuItem menuForms_itemShowComplex, menuForms_itemShowSimple;
+	protected JMenuItem menuForms_itemShowComplex, menuForms_itemShowSimple,  menuForms_itemShowAead;
 
 	protected JMenuItem menuZip_item7z, menuZip_itemGz, menuZip_itemBz, menuZip_itemZip, menuZip_itemNone;
 

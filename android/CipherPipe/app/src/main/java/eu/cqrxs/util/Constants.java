@@ -21,10 +21,6 @@ public class Constants {
 	public final static  int PIPE_IMG_HEIGHT = 96;
 	public final static  int PIPE_IMG_WIDTH = 640; // 960;
 	public final static  int PIPE_IMG_WIDTH_OFFSET = 60; // 57;
-
-	public final static  int ANDROID_IMG_WIDTH = 420; // 960;
-	public final static  int ANDROID_IMG_HEIGHT = 60;
-	public final static  int ANDROID_IMG_WIDTH_OFFSET = 42; // 57;
 	public final static  int PIPE_REVERSE_FROM = 7; // 0xb;
 	public final static  int PIPE_KEY_HASH_LEN = 0x10; // 0x20;
 	public final static  int PIPE_MODULO_BLOCKCIPHER = 0x1d;

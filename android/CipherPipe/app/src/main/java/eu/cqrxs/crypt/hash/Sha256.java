@@ -40,7 +40,6 @@ public class Sha256 {
         return hexString;
     }
 
-
     public static String hashBytes(byte[] inBytes) {
 
         if (inBytes == null || inBytes.length == 0)

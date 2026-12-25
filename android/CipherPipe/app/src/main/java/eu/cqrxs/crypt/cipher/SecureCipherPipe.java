@@ -9,15 +9,20 @@
 
 package eu.cqrxs.crypt.cipher;
 
-// import eu.cqrxs.crypt.cipher.asymmetric.RsaCipher;
 import eu.cqrxs.crypt.cipher.aead.AeadCipher;
+// import eu.cqrxs.crypt.cipher.asymmetric.RsaCipher;
+import eu.cqrxs.crypt.cipher.stream.StreamCipherBC;
 import eu.cqrxs.crypt.cipher.block.BlockCipherBC;
+import eu.cqrxs.crypt.cipher.block.CryptBounceCastle;
 import eu.cqrxs.crypt.cipher.block.JAes;
 import eu.cqrxs.crypt.cipher.block.ZenMatrix;
 import eu.cqrxs.crypt.cipher.block.ZenMatrix2;
-import eu.cqrxs.crypt.cipher.stream.StreamCipherBC;
-// import eu.cqrxs.crypt.cipher.symmetric.*;
+import eu.cqrxs.crypt.cipher.block.ZenMatrix3;
 import eu.cqrxs.crypt.cipher.wrap.WrapCipher;
+import eu.cqrxs.crypt.cipher.CipherEnum;
+import eu.cqrxs.crypt.cipher.CipherMode2;
+import eu.cqrxs.crypt.cipher.CryptHelper;
+import eu.cqrxs.crypt.cipher.CryptParams;
 import eu.cqrxs.crypt.encoding.EnDeCodeHelper;
 import eu.cqrxs.crypt.encoding.EncodeEnum;
 import eu.cqrxs.crypt.hash.KeyHash;
@@ -118,24 +123,31 @@ public class SecureCipherPipe extends CipherPipe {
     }
 
 
+    /**
+     * SecureCipherPipe ctor with array of user key bytes
+     * @param keyBytes user key bytes
+     * @param maxpipe maximum length {@link Constants}.MAX_PIPE_LEN
+     * @param cmode2 {@link CipherMode2}
+     */
     public SecureCipherPipe(byte[] keyBytes, int maxpipe, CipherMode2 cmode2, boolean otherCiphers) {
         // What ever is entered here as parameter, maxpipe has to be not greater 8, because of no such agency
         maxpipe = ((maxpipe > Constants.MAX_PIPE_LEN) ? Constants.MAX_PIPE_LEN : maxpipe); // if somebody wants more, he/she/it gets less
         short scnt = 0;
         int modulo = otherCiphers ?
                 Constants.PIPE_MODULO_STREAMCIPHER :
+                // Constants.PIPE_MODULO_ALL :
                 Constants.PIPE_MODULO_BLOCKCIPHER;
-
+				
         List<CipherEnum> pipeList = new ArrayList<CipherEnum>();
         HashSet<Byte> hashBytes = new HashSet<Byte>();
-
+		
         for (int i = 0; i < keyBytes.length && pipeList.size() < maxpipe; i++) {
             byte bb = (byte)((int)((int)keyBytes[i] % modulo));
-            Byte cb = Byte.valueOf(bb);
+			Byte cb = Byte.valueOf(bb);
             if (hashBytes.contains(cb) && otherCiphers) {
-                bb = (byte)((int)(cb + Math.pow(2, i) + keyBytes.length) % modulo);
-                cb = Byte.valueOf(bb);
-            }
+				bb = (byte)((int)(cb + Math.pow(2, i) + keyBytes.length) % modulo);
+				cb = Byte.valueOf(bb);
+			}
             if (!hashBytes.contains(cb)) {
                 hashBytes.add(cb);
                 CipherEnum cipherEnm = CipherEnum.getByteCipherDict().get(cb);
@@ -164,9 +176,9 @@ public class SecureCipherPipe extends CipherPipe {
      * @param key users secret key per default email address
      * @param cmode2 {@link CipherMode2}
      */
-    public SecureCipherPipe(String key, CipherMode2 cmode2, boolean  includeStreamCiphers) {
+    public SecureCipherPipe(String key, CipherMode2 cmode2, boolean otherCiphers) {
 
-        this(CryptHelper.getKeyBytesSingle(key, 16), Constants.MAX_PIPE_LEN, cmode2, includeStreamCiphers);
+        this(CryptHelper.getKeyBytesSingle(key, 16), Constants.MAX_PIPE_LEN, cmode2, otherCiphers);
         cipherKeyHash = key;
     }
 
@@ -175,8 +187,9 @@ public class SecureCipherPipe extends CipherPipe {
      * all other parameters are set to default
      * @param key only users secret key
      */
-    public SecureCipherPipe(String key, boolean  includeStreamCiphers) {
-        this(key, CipherMode2.ECB, includeStreamCiphers);
+    public SecureCipherPipe(String key, boolean otherCiphers) {
+
+		this(key, CipherMode2.ECB, otherCiphers);
         cipherKeyHash = key;
     }
 
@@ -190,10 +203,12 @@ public class SecureCipherPipe extends CipherPipe {
      * @return byte array of encrypted bytes
      */
     public static byte[] encryptBytesFast(byte[] inBytes, CipherEnum cipherAlgo, String secretKey, CipherMode2 cmode2)
-            throws InvalidCipherTextException {
+                                throws InvalidCipherTextException {
 
         if (secretKey == null || secretKey.length() < 1)
             throw new IllegalArgumentException("hashKey");
+
+        DbgWriter.msg(String.format("E: %-20s %d", cipherAlgo.toString(), inBytes.length), false);
 
         byte[] encryptBytes = inBytes;
         CryptParams cpParams = new CryptParams(cipherAlgo, secretKey, secretKey, cmode2);
@@ -201,10 +216,10 @@ public class SecureCipherPipe extends CipherPipe {
         switch (cipherAlgo) {
             case CipherEnum.JAes:
                 encryptBytes = new JAes(128, secretKey).encrypt(inBytes);
-                break;
-            case Rsa:
-                throw new IllegalArgumentException("Rsa");
-                // break;
+				break;
+            // case Rsa:
+            //    encryptBytes = new RsaCipher(Constants.RSA_PUB, Constants.RSA_PRV).encrypt(inBytes);
+            //    break;
             case ZenMatrix:
                 encryptBytes = (new ZenMatrix(secretKey, secretKey, false, KeyHash.Hex)).encrypt(inBytes, true);
                 break;
@@ -218,9 +233,9 @@ public class SecureCipherPipe extends CipherPipe {
             case Ascon:
             case AsconAead128:
             case ChachaPoly:
-                // case Ff3_1Fpe:
-                encryptBytes = new AeadCipher(cpParams, true).encrypt(inBytes);
-                break;
+            // case Ff3_1Fpe:
+                 encryptBytes = new AeadCipher(cpParams, true).encrypt(inBytes);
+                 break;
 
             case AesWrapPad:
             case Des3Wrap:
@@ -232,8 +247,8 @@ public class SecureCipherPipe extends CipherPipe {
             case AriaWrapPad:
             case DstuWrap:
             case RC2Wrap:
-                encryptBytes = new WrapCipher(cpParams, true).encrypt(inBytes);
-                break;
+                 encryptBytes = new WrapCipher(cpParams, true).encrypt(inBytes);
+                 break;
 
             case ChaCha:
             case ChaCha7539:
@@ -251,8 +266,8 @@ public class SecureCipherPipe extends CipherPipe {
 
 
             default:
-                // if (cipherAlgo != CipherEnum.XTea) {
-                encryptBytes = new BlockCipherBC(cpParams, true).encrypt(inBytes);
+				// if (cipherAlgo != CipherEnum.XTea) {
+                    encryptBytes = new BlockCipherBC(cpParams, true).encrypt(inBytes);
                 // }
                 // else {
                 //     CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
@@ -261,6 +276,7 @@ public class SecureCipherPipe extends CipherPipe {
                 break;
         }
 
+        DbgWriter.msg(String.format("E: %-20s %d", cipherAlgo.toString(), encryptBytes.length), false);
         return encryptBytes;
     }
 
@@ -274,24 +290,23 @@ public class SecureCipherPipe extends CipherPipe {
      * @return decrypted bytes for one cipher algo
      */
     public static byte[] decryptBytesFast(byte[] cipherBytes, CipherEnum cipherAlgo, String secretKey, CipherMode2 cmode2)
-            throws InvalidCipherTextException {
+                            throws InvalidCipherTextException {
 
         if (secretKey == null || secretKey.length() == 0)
             throw new IllegalArgumentException("secretKey");
 
-        byte[] decryptBytes = cipherBytes;
+        byte[] decryptBytes = cipherBytes; 
         CryptParams cpParams = new CryptParams(cipherAlgo, secretKey, secretKey, cmode2);
-        DbgWriter.msg(String.format("Now algo is %s ",
-                cipherAlgo.toString()), false);
+        DbgWriter.msg(String.format("E: %-20s %d", cipherAlgo.toString(), cipherBytes.length), false);
 
 
         switch (cipherAlgo) {
             case CipherEnum.JAes:
                 decryptBytes = new JAes(128, secretKey).decrypt(cipherBytes);
                 break;
-            case Rsa:
-                throw new IllegalArgumentException("Rsa");
-                // bbreak;
+            // case Rsa:
+            //    decryptBytes = new RsaCipher(Constants.RSA_PUB, Constants.RSA_PRV).decrypt(cipherBytes);
+            //    break;
             case ZenMatrix:
                 decryptBytes = (new ZenMatrix(secretKey, secretKey, false, KeyHash.Hex)).decrypt(cipherBytes);
                 break;
@@ -304,9 +319,9 @@ public class SecureCipherPipe extends CipherPipe {
             case Ascon:
             case AsconAead128:
             case ChachaPoly:
-                // case Ff3_1Fpe:
-                decryptBytes =  new AeadCipher(cpParams, false).decrypt(cipherBytes);
-                break;
+            // case Ff3_1Fpe:
+                 decryptBytes =  new AeadCipher(cpParams, false).decrypt(cipherBytes);
+                 break;
 
             case AesWrapPad:
             case Des3Wrap:
@@ -337,8 +352,8 @@ public class SecureCipherPipe extends CipherPipe {
 
 
             default:
-                // if (cipherAlgo != CipherEnum.XTea) {
-                decryptBytes = new BlockCipherBC(cpParams, false).decrypt(cipherBytes);
+				// if (cipherAlgo != CipherEnum.XTea) {
+                    decryptBytes = new BlockCipherBC(cpParams, false).decrypt(cipherBytes);
                 //else {
                 //    CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
                 //    decryptBytes = cryptBounceCastle.decrypt(cipherBytes);
@@ -346,6 +361,7 @@ public class SecureCipherPipe extends CipherPipe {
                 break;
         }
 
+        DbgWriter.msg(String.format("E: %-20s %d", cipherAlgo.toString(), decryptBytes.length), false);
         // return EnDeCodeHelper.getBytesTrimNulls(decryptBytes);
         return decryptBytes; // TODO: EnDeCodeHelper.GetBytesTrimNulls(decryptBytes);
     }

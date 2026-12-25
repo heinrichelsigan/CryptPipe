@@ -329,7 +329,7 @@ public class ZenMatrix implements BlockCipher  {
 			perm += (j < permutationKeyHash.length && j < matrixPermutationKey.length) ?
 				String.format("\n%02x \t=> %02x => %02x", j, permutationKeyHash[j], matrixPermutationKey[j]) :
 				String.format("\n%02x \t=> permKeyHash.Count: %02d, matrixPermKey.Count: %02d", j, permutationKeyHash.length,  matrixPermutationKey.length);			
-		DbgWriter.msg(("ZenMatrix " +  perm), false);	
+		// DbgWriter.msg(("ZenMatrix " +  perm), false);
 
         if (fullSymmetric) {
             /* #region fullSymmetric => InverseMatrix = MatrixPermutationKey; */
@@ -398,10 +398,10 @@ public class ZenMatrix implements BlockCipher  {
         perm = "KeyBytes: ";
 		for (int j=0; j < keyBytes.length; perm += String.format("%x", keyBytes[j++]));               
         for (int j=0; j<16; perm += String.format("\n%2x \t=> %02x => %2x", j, permutationKeyHash[j], matrixPermutationKey[j++])) ;
-		DbgWriter.msg(("ZenMatrix " +  perm), false);	
+        // DbgWriter.msg(("ZenMatrix " +  perm), false);
         perm = "";
         for (int j=0; j<16; perm += String.format("\n\t%x \t=> %x ", j, _inverseMatrix[j++]));
-		DbgWriter.msg(("ZenMatrix " +  perm), false);	
+        // DbgWriter.msg(("ZenMatrix " +  perm), false);
 
         initialised = true;        		
     }

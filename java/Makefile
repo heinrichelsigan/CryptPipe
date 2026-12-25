@@ -6,7 +6,7 @@ JAVAFLAGS=--enable-native-access=ALL-UNNAMED
 JAVACFLAGS=-Xlint:unchecked -Xlint:deprecation
 
 # EXTJAR="bcpkix-jdk18on-1.86.jar:bcprov-jdk18on-1.86.jar"
-EXTJAR="bcpkix-jdk18on-1.86.jar:bcprov-jdk18on-1.86.jar:commons-io-2.22.0.jar:commons-compress-1.28.0.jar"
+EXTJAR="bcpkix-jdk18on-1.87.jar:bcprov-jdk18on-1.87.jar:commons-io-2.22.0.jar:commons-compress-1.28.0.jar:junit-4.13.2.jar"
 
 # MYCLASSPATH local java classpath
 MYCLASSPATH="./:./$(EXTJAR):./eu/cqrxs/:./eu/cqrxs/net/:./eu/cqrxs/util/:./eu/cqrxs/zip/:./eu/cqrxs/crypt/:./eu/cqrxs/crypt/encoding/:./eu/cqrxs/crypt/cipher/:./eu/cqrxs/crypt/cipher/block/:./eu/cqrxs/crypt/cipher/asymmetric/:./eu/cqrxs/crypt/cipher/aead/:./eu/cqrxs/crypt/cipher/wrap/:./eu/cqrxs/crypt/hash/:./eu/cqrxs/console/:./eu/cqrxs/gui/:."
@@ -23,7 +23,7 @@ cqrxs:
 	javac -classpath $(MYCLASSPATH) $(JAVACFLAGS) eu/cqrxs/crypt/cipher/CipherEnum.java eu/cqrxs/crypt/cipher/CipherPipe.java eu/cqrxs/crypt/cipher/SecureCipherPipe.java eu/cqrxs/crypt/cipher/CryptHelper.java eu/cqrxs/crypt/cipher/CryptParams.java 
 	
 	javac -classpath $(MYCLASSPATH) $(JAVACFLAGS) eu/cqrxs/crypt/cipher/block/CryptBounceCastle.java eu/cqrxs/crypt/cipher/block/BlockCipherBC.java eu/cqrxs/crypt/cipher/block/ZenMatrix.java  eu/cqrxs/crypt/cipher/block/ZenMatrix2.java  eu/cqrxs/crypt/cipher/block/ZenMatrix3.java  
-	javac -classpath $(MYCLASSPATH) $(JAVACFLAGS) eu/cqrxs/crypt/cipher/asymmetric/RsaCipher.java 
+	# javac -classpath $(MYCLASSPATH) $(JAVACFLAGS) eu/cqrxs/crypt/cipher/asymmetric/RsaCipher.java 
 	javac -classpath $(MYCLASSPATH) $(JAVACFLAGS) eu/cqrxs/crypt/cipher/stream/StreamCipherBC.java 
 	javac -classpath $(MYCLASSPATH) $(JAVACFLAGS) eu/cqrxs/crypt/cipher/aead/*.java
 	javac -classpath $(MYCLASSPATH) $(JAVACFLAGS) eu/cqrxs/crypt/cipher/wrap/WrapCipher.java 

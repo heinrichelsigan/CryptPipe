@@ -56,16 +56,16 @@ namespace EU.CqrXs.Crypt.Cipher
         XSalsa20 = 0x27,
 
         // AEADCipher
-        // AesCcm = 0x28,
-        // AesGcm = 0x29,
-        // Ascon = 0x2a,
-        // ChachaPoly = 0x2b,
+        AesCcm = 0x28,
+        AesGcm = 0x29,
+        Ascon = 0x2a,
+        ChachaPoly = 0x2b,
+        AsconAead128 = 0x2c,
 
         // WrapCipher
-        // AesWrapPad = 0x2c,
-        // Des3Wrap = 0x2d,
-        // SeedWrap = 0x2e,
-        // Rfc3394Wrap = 0x2f,
+        AesWrapPad = 0x2d,
+        Des3Wrap = 0x2e,
+        SeedWrap = 0x2f,
 
         // non bc classical implemented algorithms
         Des3Net = 0x30,
@@ -73,14 +73,13 @@ namespace EU.CqrXs.Crypt.Cipher
         ZenMatrix2 = 0x32,
 
         // several other wrap and few aead ciphers
-        // CamelliaWrap = 0x33,
-        // AriaWrapPad = 0x34,
-        // DstuWrap = 0x35,
-        // RC2Wrap = 0x36,
-
-        // AsconAead128 = 0x37,
-        // Rfc3211Wrap = 0x38,
-        // Rfc5649Wrap = 0x39,
+        CamelliaWrap = 0x33,
+        AriaWrapPad = 0x34,
+        DstuWrap = 0x35,
+        RC2Wrap = 0x36,
+        Rfc3211Wrap = 0x37,
+        Rfc3394Wrap = 0x38,
+        Rfc5649Wrap = 0x39,
 
         // Ff3_1Fpe = 0x3a, 
 

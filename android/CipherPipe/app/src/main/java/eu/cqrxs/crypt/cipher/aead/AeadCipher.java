@@ -214,38 +214,48 @@ public class AeadCipher implements AEADCipher {
      * Standard ctor with one argument needed for proper initialization to set {@link AeadCipher}
      * @param cparams {@link CryptParams}
      */
-    public AeadCipher(CryptParams cparams)  {
+    public AeadCipher(CryptParams cparams) {
 
         CipherParameters ciphParams = cparams.setCipherParameters(true);
-        switch (cparams.cipher)
-        {
-            case CipherEnum.AesCcm:
-                blockCiph = new AESEngine();
-                aeadCiph = new CCMBlockCipher(blockCiph);
-                break;
-            case CipherEnum.AesGcm:
-                blockCiph = new AESEngine();
-                aeadCiph = new GCMBlockCipher(blockCiph);
-                break;
-            case CipherEnum.Ascon:
-				ciphParams = cparams.setKeyIvLen(16, 16, true);
-                aeadCiph = new AsconEngine(AsconEngine.AsconParameters.ascon128a);
-                break;
-            case CipherEnum.AsconAead128:
-				ciphParams = cparams.setKeyIvLen(16, 16, true);
-                aeadCiph = new AsconAEAD128();
-                break;
-            case CipherEnum.ChachaPoly:
-				ciphParams = cparams.setKeyIvLen(32, 32, true);
-                aeadCiph = new ChaCha20Poly1305();
-                break;
-            default:
-                IllegalArgumentException argEx = new IllegalArgumentException("cparams.cipher");
-                DbgWriter.msgInfoEx("CipherEnum " + cparams.cipher + "isn't an AEAD Cipher", argEx, false);
-                throw argEx;
+
+        if (cparams.aeadCipher == AeadCipherEnum.AesGcm ||
+                cparams.cipher == CipherEnum.AesGcm)  {
+
+            ciphParams = cparams.setKeyIvLen(32, 16, true);
+            blockCiph = new AESEngine();
+            aeadCiph = new GCMBlockCipher(blockCiph);
+        }
+        else if (cparams.aeadCipher == AeadCipherEnum.Ascon ||
+                     cparams.cipher == CipherEnum.Ascon)  {
+
+            ciphParams = cparams.setKeyIvLen(16, 16, true);
+            aeadCiph = new AsconEngine(AsconEngine.AsconParameters.ascon128a);
+        }
+        else if (cparams.aeadCipher == AeadCipherEnum.AsconAead128 ||
+                     cparams.cipher == CipherEnum.AsconAead128)  {
+
+            ciphParams = cparams.setKeyIvLen(16, 16, true);
+            aeadCiph = new AsconAEAD128();
+        }
+        else if (cparams.aeadCipher == AeadCipherEnum.ChachaPoly ||
+                  cparams.cipher == CipherEnum.ChachaPoly) {
+
+             ciphParams = cparams.setKeyIvLen(32, 32, true);
+             aeadCiph = new ChaCha20Poly1305();
+        }
+        else if (cparams.aeadCipher == AeadCipherEnum.AesCcm ||
+                     cparams.cipher == CipherEnum.AesCcm) {
+
+             ciphParams = cparams.setKeyIvLen(32, 16, true);
+             blockCiph = new AESEngine();
+             aeadCiph = new CCMBlockCipher(blockCiph);
+        } else {
+            IllegalArgumentException argEx = new IllegalArgumentException("cparams.cipher");
+            DbgWriter.msgInfoEx("CipherEnum " + cparams.aeadCipher + "isn't an AEAD Cipher", argEx, false);
+            throw argEx;
         }
 
-        keyParameter = (KeyParameter)ciphParams;
+        keyParameter = (KeyParameter) ciphParams;
         setAllParams(ciphParams);
     }
 

@@ -264,7 +264,8 @@ namespace EU.CqrXs.Crypt.Cipher.Block
             switch (cparams.Cipher)
             {
                 case CipherEnum.Aes:
-                    CipherParameters = cparams.SetCipherParameters(true);
+                    ssize = 256;
+                    CipherParameters = cparams.SetBlockSizeKeyIvLen(ssize, 32, 32, true);
                     CryptoBlockCipher = new Org.BouncyCastle.Crypto.Engines.AesEngine();
                     break;
                 case CipherEnum.AesLight:
@@ -606,13 +607,14 @@ namespace EU.CqrXs.Crypt.Cipher.Block
         {
             int outputSize = PadBufBlockCiph.GetOutputSize(cipherData.Length);
             byte[] plainData = new byte[outputSize];
-            int result = 0;
+            int result = 0, endDetla = 0;
+            int finalSize = outputSize;
             
             byte[] decryptedData = new byte[outputSize];
             try
             {
                 result = PadBufBlockCiph.ProcessBytes(cipherData, 0, cipherData.Length, plainData, 0);
-                PadBufBlockCiph.DoFinal(plainData, result);
+                endDetla = PadBufBlockCiph.DoFinal(plainData, result);
             }
             catch (Exception exDecrypt)
             {
@@ -622,6 +624,7 @@ namespace EU.CqrXs.Crypt.Cipher.Block
                 {
                     plainData = new byte[outputSize];
                     plainData = PadBufBlockCiph.ProcessBytes(cipherData, 0, cipherData.Length);
+                    endDetla = 0;
                 }
                 catch (Exception exDecrypt2)
                 {
@@ -632,9 +635,12 @@ namespace EU.CqrXs.Crypt.Cipher.Block
                         exDecrypt2);
                 }
             }
+            finalSize = result + endDetla;
 
-            return CryptoBlockCipher.AlgorithmName == "RC564" || CryptoBlockCipher.AlgorithmName == "RC5-64" ? 
-                EnDeCodeHelper.GetBytesTrimNulls(plainData) : plainData;
+
+            return CryptoBlockCipher.AlgorithmName == "RC564" || CryptoBlockCipher.AlgorithmName == "RC5-64"
+                ? EnDeCodeHelper.GetBytesTrimNulls(plainData)
+                : plainData.StretchCutToLength(finalSize);
 
             // return plainData;
         }

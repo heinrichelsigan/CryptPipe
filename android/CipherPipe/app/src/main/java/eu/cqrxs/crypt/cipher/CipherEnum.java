@@ -78,12 +78,12 @@ public enum CipherEnum  {
     AesGcm (0x29),
     Ascon (0x2a),
     ChachaPoly (0x2b),
+    AsconAead128 (0x2c),
 	
 	// WrapCipher
-    AesWrapPad (0x2c),
-    Des3Wrap (0x2d),
-    SeedWrap (0x2e),
-    Rfc3394Wrap (0x2f),
+    AesWrapPad (0x2d),
+    Des3Wrap (0x2e),
+    SeedWrap (0x2f),
 
 	// non bc classical implemented algorithms
     ZenMatrix3(0x30),
@@ -95,11 +95,10 @@ public enum CipherEnum  {
     AriaWrapPad (0x34),
     DstuWrap (0x35),
     RC2Wrap (0x36),
-
-    AsconAead128 (0x37),
-	Rfc3211Wrap (0x38),
+    Rfc3211Wrap (0x37),
+    Rfc3394Wrap (0x38),
 	Rfc5649Wrap (0x39),
-    /* Ff3_1Fpe (0x3a), */
+    // /* Ff3_1Fpe (0x3a), */
 
 	// asymmetric rsa cipher
     Rsa(0x40)

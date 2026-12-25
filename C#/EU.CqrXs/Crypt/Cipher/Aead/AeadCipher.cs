@@ -187,6 +187,28 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
         public AeadCipher(CryptParams cparams)
         { 
             ICipherParameters cipherParameters = cparams.SetCipherParameters(true);
+            switch (cparams.Cipher)
+            {
+                case CipherEnum.AesCcm:
+                    cparams.AeadCipher = AeadCipherEnum.AesCcm;
+                    break;
+                case CipherEnum.AesGcm:
+                    cparams.AeadCipher = AeadCipherEnum.AesGcm;
+                    break;
+                case CipherEnum.Ascon:
+                    cparams.AeadCipher = AeadCipherEnum.Ascon;
+                    break;
+                case CipherEnum.AsconAead128:
+                    cparams.AeadCipher = AeadCipherEnum.AsconAead128;
+                    break;
+                case CipherEnum.ChachaPoly:
+                    cparams.AeadCipher = AeadCipherEnum.ChachaPoly; 
+                    break;
+                default:
+                   break;
+            }
+            
+            
             switch (cparams.AeadCipher)
             {
                 case AeadCipherEnum.AesCcm:
@@ -216,6 +238,7 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             }
             
             SetAllParams(cipherParameters);
+
         }
         
         /// <summary>

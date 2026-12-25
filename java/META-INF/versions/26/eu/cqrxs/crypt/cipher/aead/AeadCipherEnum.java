@@ -72,7 +72,7 @@ public enum AeadCipherEnum  {
      */
     public char getCipherChar() {
         int xvalue = this.getValue();
-        AeadCipherEnum cipher = getCipherEnum(xvalue);
+        AeadCipherEnum cipher = getEnum(xvalue);
         switch (cipher) {
             
             case AesCcm:        return 'M';
@@ -131,7 +131,7 @@ public enum AeadCipherEnum  {
      */
     public String getName() {
         int xvalue = this.getValue();
-        AeadCipherEnum cipher = getCipherEnum(xvalue);
+        AeadCipherEnum cipher = getEnum(xvalue);
         return cipher.toString();
     }
 
@@ -161,7 +161,7 @@ public enum AeadCipherEnum  {
 
         HashMap<Byte, AeadCipherEnum> map = new HashMap<Byte, AeadCipherEnum>();
         for (AeadCipherEnum cipherEnum : AeadCipherEnum.values()) {
-            Byte b = Byte.valueOf(((byte) (cipherEnum.getByteValue()% 5)));
+            Byte b = Byte.valueOf(((byte) (cipherEnum.getByteValue() % getNames().length)));
             map.put(b, cipherEnum);
         }
         return map;
@@ -221,12 +221,21 @@ public enum AeadCipherEnum  {
         return AeadCipherEnum.AesCcm;
     }
 
+
+    public static AeadCipherEnum getAeadCipherEnum(String ciphername) {
+        for (AeadCipherEnum cipherEnum : AeadCipherEnum.values()) {
+            if (cipherEnum.getName() == ciphername)
+                return cipherEnum;
+        }
+        return AeadCipherEnum.AesCcm;
+    }
+
     /**
      * getCipherEnum
      * @param cvalue byte value
      * @return the enum {@link AeadCipherEnum}
      */
-    public static AeadCipherEnum getCipherEnum(int cvalue) {
+    public static AeadCipherEnum getEnum(int cvalue) {
         for (AeadCipherEnum cipherEnum : AeadCipherEnum.values()) {
             if (cipherEnum.getByteValue() == cvalue)
                 return cipherEnum;

@@ -40,6 +40,8 @@ import java.nio.charset.StandardCharsets;
 public class CryptParams {
 
     public CipherEnum cipher;
+	public AeadCipherEnum aeadCipher;
+	public WrapCipherEnum wrapCipher;
 
     public String getAlgorithmName() {
         return cipher.getName();
@@ -69,8 +71,6 @@ public class CryptParams {
 
     public KeyHash keyHashing;
 
-    // public BlockCipher blockCipher;
-    // public StreamCipher streamCipher;
     public CipherParameters cipherParameters;
     public KeyParameter keyParam;
 
@@ -122,6 +122,61 @@ public class CryptParams {
         // cipherParameters = setCipherEngineWithKeyIvSize(cipher, keyBytes, hashBytes);
         cipherParameters = setCipherParameters(false);
     }
+	
+	
+	/**
+     * CryptParams(AeadCipherEnum constructor
+     *
+     * @param aeadCipherAlgo {@link AeadCipherEnum}
+     * @param secretKey  user key for encryption {@link String}
+     * @param keyHashed  hashed user key
+     * @param keyHash    {@link KeyHash}
+     * @param cMode2     {@link CipherMode2}
+     */
+    public CryptParams(AeadCipherEnum aeadCipherAlgo,
+                       String secretKey,
+                       String keyHashed,
+                       KeyHash keyHash,
+                       CipherMode2 cMode2
+    ) {
+        this();
+        aeadCipher = aeadCipherAlgo;
+        keyHashing = keyHash;
+        key = (secretKey == null || secretKey.isEmpty()) ? Constants.AUTHOR_EMAIL : secretKey;
+        hash = (keyHashed == null || keyHashed.isEmpty()) ? keyHashing.hash(secretKey) : keyHashed;
+        keyBytes = key.getBytes(StandardCharsets.UTF_8);
+        hashBytes = hash.getBytes(StandardCharsets.UTF_8);
+        cmode2 = cMode2;
+        cipherParameters = setCipherParameters(false);
+    }
+
+/**
+     * CryptParams(WrapCipherEnum constructor
+     *
+     * @param wrapCipherAlgo {@link WrapCipherEnum}
+     * @param secretKey  user key for encryption {@link String}
+     * @param keyHashed  hashed user key
+     * @param keyHash    {@link KeyHash}
+     * @param cMode2     {@link CipherMode2}
+     */
+    public CryptParams(WrapCipherEnum wrapCipherAlgo,
+                       String secretKey,
+                       String keyHashed,
+                       KeyHash keyHash,
+                       CipherMode2 cMode2
+    ) {
+        this();
+        wrapCipher = wrapCipherAlgo;
+        keyHashing = keyHash;
+        key = (secretKey == null || secretKey.isEmpty()) ? Constants.AUTHOR_EMAIL : secretKey;
+        hash = (keyHashed == null || keyHashed.isEmpty()) ? keyHashing.hash(secretKey) : keyHashed;
+        keyBytes = key.getBytes(StandardCharsets.UTF_8);
+        hashBytes = hash.getBytes(StandardCharsets.UTF_8);
+        cmode2 = cMode2;
+        cipherParameters = setCipherParameters(false);
+    }
+
+
 
     /**
      * CryptParams(CipherEnum constructor
@@ -169,8 +224,19 @@ public class CryptParams {
      * @param cryptParams another instance
      */
     public CryptParams(CryptParams cryptParams) {
-        this(cryptParams.cipher, cryptParams.key, cryptParams.hash,
-                cryptParams.keyHashing, cryptParams.cmode2);
+        this();
+		cipher = cryptParams.cipher;
+        wrapCipher = cryptParams.wrapCipher;
+		aeadCipher = cryptParams.aeadCipher;
+        keyHashing = cryptParams.keyHashing;
+        key = (cryptParams.key == null || cryptParams.key.isEmpty()) ? 
+					Constants.AUTHOR_EMAIL : cryptParams.key;
+        hash = (cryptParams.hash == null || cryptParams.hash.isEmpty()) ? 
+			keyHashing.hash(key) : cryptParams.hash;
+        keyBytes = key.getBytes(StandardCharsets.UTF_8);
+        hashBytes = hash.getBytes(StandardCharsets.UTF_8);
+        cmode2 = cryptParams.cmode2;
+        cipherParameters = setCipherParameters(false);
     }
 
     //region helper members

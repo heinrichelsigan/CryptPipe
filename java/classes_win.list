@@ -4,7 +4,8 @@ META-INF\NOTICE.txt
 META-INF\versions\26\eu\cqrxs\console\CryptConsole.java
 META-INF\versions\26\eu\cqrxs\console\OptEnum.java
 META-INF\versions\26\eu\cqrxs\crypt\cipher\aead\AeadCipher.java
-META-INF\versions\26\eu\cqrxs\crypt\cipher\asymmetric\RsaCipher.java
+META-INF\versions\26\eu\cqrxs\crypt\cipher\aead\AeadCipherPipe.java
+META-INF\versions\26\eu\cqrxs\crypt\cipher\aead\AeadCipherEnum.java
 META-INF\versions\26\eu\cqrxs\crypt\cipher\CipherEnum.java
 META-INF\versions\26\eu\cqrxs\crypt\cipher\CipherMode2.java
 META-INF\versions\26\eu\cqrxs\crypt\cipher\CipherPipe.java
@@ -19,6 +20,7 @@ META-INF\versions\26\eu\cqrxs\crypt\cipher\block\ZenMatrix.java
 META-INF\versions\26\eu\cqrxs\crypt\cipher\block\ZenMatrix2.java
 META-INF\versions\26\eu\cqrxs\crypt\cipher\block\ZenMatrix3.java
 META-INF\versions\26\eu\cqrxs\crypt\cipher\wrap\WrapCipher.java
+META-INF\versions\26\eu\cqrxs\crypt\cipher\wrap\WrapCipherEnum.java
 META-INF\versions\26\eu\cqrxs\crypt\encoding\Ascii85Coder.java
 META-INF\versions\26\eu\cqrxs\crypt\encoding\Base16Coder.java
 META-INF\versions\26\eu\cqrxs\crypt\encoding\Base64Coder.java
@@ -55,8 +57,8 @@ META-INF\versions\26\eu\cqrxs\zip\ZipType.java
 eu\cqrxs\console\CryptConsole.class
 eu\cqrxs\console\OptEnum.class
 eu\cqrxs\crypt\cipher\aead\AeadCipher.class
-eu\cqrxs\crypt\cipher\aead\AeadCipher$1.class
-eu\cqrxs\crypt\cipher\asymmetric\RsaCipher.class
+eu\cqrxs\crypt\cipher\aead\AeadCipherEnum.class
+eu\cqrxs\crypt\cipher\aead\AeadCipherPipe.class
 eu\cqrxs\crypt\cipher\CipherEnum.class
 eu\cqrxs\crypt\cipher\CipherMode2.class
 eu\cqrxs\crypt\cipher\CipherPipe$1.class
@@ -75,6 +77,7 @@ eu\cqrxs\crypt\cipher\block\ZenMatrix2.class
 eu\cqrxs\crypt\cipher\block\ZenMatrix3.class
 eu\cqrxs\crypt\cipher\stream\StreamCipherBC.class
 eu\cqrxs\crypt\cipher\wrap\WrapCipher.class
+eu\cqrxs\crypt\cipher\wrap\WrapCipherEnum.class
 eu\cqrxs\crypt\encoding\Ascii85Coder.class
 eu\cqrxs\crypt\encoding\Base16Coder.class
 eu\cqrxs\crypt\encoding\Base64Coder.class

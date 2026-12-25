@@ -1,8 +1,9 @@
 package eu.cqrxs.crypt.cipher.wrap;
 
+import eu.cqrxs.crypt.cipher.CipherEnum;
 import eu.cqrxs.util.Constants;
 import eu.cqrxs.util.DbgWriter;
-import eu.cqrxs.crypt.cipher.CipherEnum;
+import eu.cqrxs.crypt.cipher.wrap.WrapCipherEnum;
 import eu.cqrxs.crypt.cipher.CipherMode2;
 import eu.cqrxs.crypt.cipher.CryptHelper;
 import eu.cqrxs.crypt.cipher.CryptParams;
@@ -24,7 +25,8 @@ public class WrapCipher implements Wrapper {
 
 	protected CipherParameters cipherParams;
 
-	protected CipherEnum wrapCipher;
+	protected WrapCipherEnum wrapCipher;
+	protected CipherEnum ciph;
 
 	protected int blockSize = 8;
 
@@ -74,7 +76,8 @@ public class WrapCipher implements Wrapper {
 	 * @param forWrapping
 	 */
 	public WrapCipher(CryptParams cryptParams, boolean forWrapping)  {
-		wrapCipher = cryptParams.cipher;
+		wrapCipher = cryptParams.wrapCipher;
+		ciph = cryptParams.cipher;
 		setEngineParamsForWrapping(cryptParams, forWrapping);
 	}
 
@@ -86,45 +89,74 @@ public class WrapCipher implements Wrapper {
 	 */
 	protected void setEngineParamsForWrapping(CryptParams cryptParams, boolean forWrapping) {
 
-		wrapCipher = cryptParams.cipher;
+		wrapCipher = cryptParams.wrapCipher;
+		ciph = cryptParams.cipher;
 		blockSize = 8;
 
-		if (wrapCipher == CipherEnum.AesWrapPad) {
-			cipherParams = cryptParams.setKeyIvLen(16, 4, false);
-			wrapEngine = new AESWrapPadEngine();
-		} else if (wrapCipher == CipherEnum.AriaWrapPad) {
-			cipherParams = cryptParams.setKeyIvLen(16, 4, false);
-			wrapEngine = new ARIAWrapPadEngine();
-		} else if (wrapCipher == CipherEnum.CamelliaWrap) {
-			cipherParams =  cryptParams.setKeyIvLen(16, 8, false);
-			wrapEngine = new CamelliaWrapEngine();
-		} else if (wrapCipher == CipherEnum.Des3Wrap) {
+		if (wrapCipher == WrapCipherEnum.AriaWrapPad ||
+				  ciph == CipherEnum.AesWrapPad) {
+
+		 	cipherParams = cryptParams.setKeyIvLen(16, 4, false);
+		 	wrapEngine = new ARIAWrapPadEngine();
+
+		} else if (wrapCipher == WrapCipherEnum.CamelliaWrap ||
+						 ciph == CipherEnum.CamelliaWrap) {
+
+		 	cipherParams =  cryptParams.setKeyIvLen(16, 8, false);
+		 	wrapEngine = new CamelliaWrapEngine();
+
+		} else if (wrapCipher == WrapCipherEnum.Des3Wrap ||
+						 ciph == CipherEnum.Des3Wrap) {
+
 			cipherParams =  cryptParams.setKeyIvLen(16, 8, !forWrapping);
 			wrapEngine = new DESedeWrapEngine();
-		} else if (wrapCipher == CipherEnum.DstuWrap) {
+
+		} else if (wrapCipher == WrapCipherEnum.DstuWrap ||
+						 ciph == CipherEnum.DstuWrap)  {
+
 			blockSize = 128;
 			cipherParams =  cryptParams.setSizeKeyIvLen(128, 32, 16, true);
 			wrapEngine = new DSTU7624WrapEngine(blockSize);
-		} else if (wrapCipher == CipherEnum.RC2Wrap) {
-			cipherParams =  cryptParams.setKeyIvLen(16, 8, false);
+
+		} else if (wrapCipher == WrapCipherEnum.RC2Wrap ||
+						 ciph == CipherEnum.RC2Wrap)  {
+
+			cipherParams =  cryptParams.setKeyIvLen(16, 8, !forWrapping);
 			wrapEngine = new RC2WrapEngine();
-		} else if (wrapCipher == CipherEnum.Rfc3211Wrap) {
+
+		} else if (wrapCipher == WrapCipherEnum.Rfc3211Wrap ||
+						 ciph == CipherEnum.Rfc3211Wrap)  {
+
 			cipherParams = cryptParams.setCipherParameters(false);
 			BlockCipher blockCipher = new AESEngine();
 			wrapEngine = new RFC3211WrapEngine(blockCipher);
-		} else if (wrapCipher == CipherEnum.Rfc3394Wrap) {
+
+		} else if (wrapCipher == WrapCipherEnum.Rfc3394Wrap ||
+						 ciph == CipherEnum.Rfc3394Wrap)  {
+
 			cipherParams = cryptParams.setKeyIvLen(16, 8, false);
 			BlockCipher blockCipher = new SkipjackEngine();
 			wrapEngine = new RFC3394WrapEngine(blockCipher);
-		} else if (wrapCipher == CipherEnum.Rfc5649Wrap) {
+
+		} else if (wrapCipher == WrapCipherEnum.Rfc5649Wrap ||
+						 ciph == CipherEnum.Rfc5649Wrap) {
+
 			cipherParams = cryptParams.setKeyIvLen(16, 4, false);
 			BlockCipher blockCipher = new AESEngine();
 			wrapEngine = new RFC5649WrapEngine(blockCipher);
-		} else if (wrapCipher == CipherEnum.SeedWrap) {
-			cipherParams =  cryptParams.setKeyIvLen(16, 8, false);
-			wrapEngine = new SEEDWrapEngine();
-		}
 
+		} else if (wrapCipher == WrapCipherEnum.SeedWrap ||
+						ciph == CipherEnum.SeedWrap) {
+
+		 	cipherParams =  cryptParams.setKeyIvLen(16, 8, false);
+		 	wrapEngine = new SEEDWrapEngine();
+
+		} else if (wrapCipher == WrapCipherEnum.AesWrapPad ||
+						 ciph == CipherEnum.AesWrapPad) {
+
+			cipherParams = cryptParams.setKeyIvLen(16, 4, false);
+			wrapEngine = new AESWrapPadEngine();
+		}
 
 		if (wrapEngine == null) {
 			String cipherDesc = (wrapCipher == null) ? "(null)" : wrapCipher.toString();
@@ -208,6 +240,7 @@ public class WrapCipher implements Wrapper {
 		{
 			wrappedData = CryptHelper.fillWithZeros(cipherData, fullLen);
 		}
+
 
 		byte[] unwrapped = new byte[fullLen];
 		try

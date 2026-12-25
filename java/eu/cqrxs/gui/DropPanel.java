@@ -62,7 +62,7 @@ public class DropPanel extends JPanel {
 	private Font monoSpaced = new Font("Monospaced", Font.PLAIN, 10);
     public static CqrJFrameSimple jFrameSimple;
     public static CqrJdFrame jdFrame;
-
+    public static CqrJAeadFrame jEeadFrame;
 
     /**
      * DropPanel parameterless default constructor
@@ -85,6 +85,17 @@ public class DropPanel extends JPanel {
 
         initGui();
     }
+
+    // public DropPanel(CqrJAeadFrame aeadFrame) {
+    // if (aeadFrame != null)
+    //         jEeadFrame = aeadFrame;
+    //    else
+    //         jEeadFrame = (CqrJAeadFrame)getParent();
+    //    initGui();
+    // }
+
+
+
 
     /**
      * DropPanel constructor

@@ -122,7 +122,7 @@ public class BlockCipherBC implements BlockCipher {
             cryptoBlockCipher.init(forEncryption, cipherParameters);
         }
         catch (Exception exInit) {
-            DbgWriter.msgInfoEx("BlockCiphherBC CryptoBlockCipher {CryptoBlockCipher.AlgorithmName}:"  +
+            DbgWriter.msgInfoEx("BlockCiphherBC CryptoBlockCipher " + cryptoBlockCipher.getAlgorithmName() + ":"  +
                             "Exceptíon on cipherMode.Init with IV, trying without IV", exInit, false);
             if (cipherParameters instanceof KeyParameter)
                 ciphKeyParams = ((KeyParameter)cipherParameters);
@@ -133,7 +133,7 @@ public class BlockCipherBC implements BlockCipher {
                     cryptoBlockCipher.init(forEncryption, ((KeyParameter)ciphKeyParams));
             }
             catch (Exception exInit2) {
-                DbgWriter.msgInfoEx("BlockCipherBC CryptoBlockCipher {CryptoBlockCipher.AlgorithmName}: Exceptíon on " +
+                DbgWriter.msgInfoEx("BlockCipherBC CryptoBlockCipher " + cryptoBlockCipher.getAlgorithmName() + ": Exceptíon on " +
                         "cipherMode.Init with keyOnly, without IV failed!", exInit2, false);
             }
         }
@@ -246,7 +246,8 @@ public class BlockCipherBC implements BlockCipher {
         int ssize = cparams.size;
         switch (cparams.cipher) {
             case CipherEnum.Aes:
-				cipherParameters = cparams.setCipherParameters(true);
+                ssize = 256;
+                cipherParameters = cparams.setSizeKeyIvLen(ssize, 32, 32, true);
 				cryptoBlockCipher = new AESEngine();
 			break;
             // case CipherEnum.JAes:
@@ -293,7 +294,8 @@ public class BlockCipherBC implements BlockCipher {
                 cryptoBlockCipher = new CAST5Engine();
                 break;
             case CipherEnum.Cast6:
-                cipherParameters = cparams.setSizeKeyIvLen(256, 32, 32, true);
+				ssize = 128;
+                cipherParameters = cparams.setSizeKeyIvLen(ssize, 32, 32, true);
                 cryptoBlockCipher = new CAST6Engine();
                 break;
             case CipherEnum.Des:
@@ -312,7 +314,8 @@ public class BlockCipherBC implements BlockCipher {
                 cryptoBlockCipher = new DSTU7624Engine(ssize);
                 break;
             case CipherEnum.Gost28147:
-                cipherParameters = cparams.setCipherParameters(true);
+                ssize = 256;
+                cipherParameters = cparams.setSizeKeyIvLen(ssize, 32, 16, true);
                 cryptoBlockCipher = new GOST28147Engine();
                 break;
             case CipherEnum.Idea:
@@ -325,6 +328,7 @@ public class BlockCipherBC implements BlockCipher {
                 cryptoBlockCipher = new NoekeonEngine();
                 break;
             case CipherEnum.RC2:
+				ssize = 256;
                 cipherParameters = cparams.setSizeKeyIvLen(ssize, 32, 32, true);
                 cryptoBlockCipher = new RC2Engine();
                 break;
@@ -391,7 +395,7 @@ public class BlockCipherBC implements BlockCipher {
             //     cryptoBlockCipher = new ZenMatrix(size);
             //     break;
             default:
-                cipherParameters = cparams.setCipherParameters(false);
+                cipherParameters = cparams.setCipherParameters(true);
                 cryptoBlockCipher = new AESEngine();
                 break;
         }
@@ -506,7 +510,10 @@ public class BlockCipherBC implements BlockCipher {
                 EnDeCodeHelper.getBytesFromBytes(plainData, 6, true) : plainData;
 
         int result = 0;
+
+
         int outputSize = padBufBlockChiph.getOutputSize(plainData.length);
+        DbgWriter.msg(String.format("%-16s %d => %d", "EnCrypt", plainData.length, outputSize), false);
         byte[] cipherData = new byte[outputSize];
         try {
             result = padBufBlockChiph.processBytes(plainData, 0, plainData.length, cipherData, 0);
@@ -520,7 +527,7 @@ public class BlockCipherBC implements BlockCipher {
                 result = padBufBlockChiph.processBytes(plainData, 0, plainData.length, cipherData, 0);
             } catch (Exception exEncrypt2) {
                 DbgWriter.msgInfoEx("BlockCipherBC" +
-                        bufBChipher.getUnderlyingCipher().getAlgorithmName() +
+                        padBufBlockChiph.getUnderlyingCipher().getAlgorithmName() +
                         ": Exceptíon on 2x decrypting", exEncrypt2, false);
                 throw new CException("Excpetion in BlockCipherBC Decrypt", exEncrypt2);
             }
@@ -538,11 +545,13 @@ public class BlockCipherBC implements BlockCipher {
     public byte[] decrypt(byte[] cipherData) {
 
         int outputSize = padBufBlockChiph.getOutputSize(cipherData.length);
+        int finalSize = outputSize;
         byte[] plainData = new byte[outputSize];
-        int result = 0;
+        int result = 0, endelta = 0;
         try {
             result = padBufBlockChiph.processBytes(cipherData, 0, cipherData.length, plainData, 0);
-            padBufBlockChiph.doFinal(plainData, result);
+            endelta = padBufBlockChiph.doFinal(plainData, result);
+            finalSize = result + endelta;
         }
         catch (Exception exDecrypt) {
             DbgWriter.msgInfoEx("BlockCipherBC " +
@@ -551,6 +560,7 @@ public class BlockCipherBC implements BlockCipher {
             try {
                 plainData = new byte[outputSize];
                 result = padBufBlockChiph.processBytes(cipherData, 0, cipherData.length, plainData, 0);
+                endelta = 0;
             } catch (Exception exDecrypt2) {
                 DbgWriter.msgInfoEx("BlockCipherBC" +
                         padBufBlockChiph.getUnderlyingCipher().getAlgorithmName() +
@@ -561,10 +571,13 @@ public class BlockCipherBC implements BlockCipher {
             // plainData = new byte[outputSize];
             // result = padBufBlockChiph.processBytes(plainData, 0, cipherData.length, cipherData, 0);
         }
+        finalSize = result + endelta;
+        DbgWriter.msg(String.format("%-15s %d => %d", "DeCrypt", cipherData.length, finalSize), false);
 
         return cryptoBlockCipher.getAlgorithmName() == "RC564" ||
                 cryptoBlockCipher.getAlgorithmName() == "RC5-64" ?
-                EnDeCodeHelper.getBytesTrimNulls(plainData) : plainData;
+                EnDeCodeHelper.getBytesTrimNulls(plainData) :
+                CryptHelper.stretchCutToLength(plainData, finalSize);
 
         // return plainData;
     }

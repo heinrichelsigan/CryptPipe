@@ -19,7 +19,7 @@ public class Fortune {
 
 
 	final static java.lang.String makeFile = "#\n# Makefile for cqrxs java\n# JAVA FLAGS 4 java runtime\nJAVAFLAGS=--enable-native-access=ALL-UNNAMED\n# JAVACFLAGS flags for javac compiler\n" + 
-	"JAVACFLAGS=-Xlint:unchecked -Xlint:deprecation\n# BCJAR=bcprov-jdk18on-1.79.jar\n# BCJAR=\"bcprov-lts8on-2.73.10.jar:bcpkix-jdk18on-1.86.jar:bcprov-jdk18on-1.86.jar\"\n" + 
+	"JAVACFLAGS=-Xlint:unchecked -Xlint:deprecation\n# BCJAR=bcprov-jdk18on-1.79.jar\n# BCJAR=\"bcprov-lts8on-2.73.10.jar:bcpkix-jdk18on-1.87.jar:bcprov-jdk18on-1.87.jar\"\n" + 
 	"BCJAR=\"bcpkix-jdk18on-1.86.jar:bcprov-jdk18on-1.86.jar\"\n\n# MYCLASSPATH local java classpath\n" +
 	"MYCLASSPATH=\"./:./(BCJAR):./eu/cqrxs/:./eu/cqrxs/gui/:./eu/cqrxs/net/:./eu/cqrxs/util/:./eu/cqrxs/crypt/:./eu/cqrxs/crypt/encoding/:./eu/cqrxs/crypt/cipher/:./eu/cqrxs/crypt/cipher/symmetric/:./eu/cqrxs/crypt/hash/:.\"\n" + 
 	"\n\ndefault: all\n\nall: cqrxs console\n\ncqrxs:\n" +

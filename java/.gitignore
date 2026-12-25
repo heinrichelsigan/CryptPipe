@@ -33,14 +33,19 @@ native
 org
 out
 
-bcpkix-jdk18on-1.86.jar
+bcpkix-jdk18on-1.86.jarZZ
 bcpkix-jdk18on-1.86-sources.jar
 bcprov-jdk18on-1.86.jar
 bcprov-jdk18on-1.86-sources.jar
+# bcpkix-jdk18on-1.87.jar
+bcpkix-jdk18on-1.87-sources.jar
+# bcprov-jdk18on-1.87.jar
+bcprov-jdk18on-1.87-sources.jar
 bcprov-lts8on-2.73.10.jar
 bcprov-lts8on-2.73.10-sources.jar
 bcutil-jdk18on-1.86.jar
 bcutil-jdk18on-1.86-sources.jar
+
 commons-compress-1.28.0.jar
 commons-io-2.22.0.jar
 
@@ -55,3 +60,5 @@ out/
 # java temp
 temp/
 
+bcutil-jdk18on-1.87-sources.jar
+bcpg-jdk18on-1.87-sources.jar
