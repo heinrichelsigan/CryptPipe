@@ -293,7 +293,8 @@ public class BlockCipherBC implements BlockCipher {
                 cryptoBlockCipher = new CAST5Engine();
                 break;
             case CipherEnum.Cast6:
-                cipherParameters = cparams.setSizeKeyIvLen(256, 32, 32, true);
+				ssize = 128;
+                cipherParameters = cparams.setSizeKeyIvLen(ssize, 32, 32, true);
                 cryptoBlockCipher = new CAST6Engine();
                 break;
             case CipherEnum.Des:
@@ -312,7 +313,8 @@ public class BlockCipherBC implements BlockCipher {
                 cryptoBlockCipher = new DSTU7624Engine(ssize);
                 break;
             case CipherEnum.Gost28147:
-                cipherParameters = cparams.setCipherParameters(true);
+                ssize = 256;
+                cipherParameters = cparams.setSizeKeyIvLen(ssize, 32, 16, true);
                 cryptoBlockCipher = new GOST28147Engine();
                 break;
             case CipherEnum.Idea:
@@ -325,6 +327,7 @@ public class BlockCipherBC implements BlockCipher {
                 cryptoBlockCipher = new NoekeonEngine();
                 break;
             case CipherEnum.RC2:
+				ssize = 256;
                 cipherParameters = cparams.setSizeKeyIvLen(ssize, 32, 32, true);
                 cryptoBlockCipher = new RC2Engine();
                 break;
@@ -391,7 +394,7 @@ public class BlockCipherBC implements BlockCipher {
             //     cryptoBlockCipher = new ZenMatrix(size);
             //     break;
             default:
-                cipherParameters = cparams.setCipherParameters(false);
+                cipherParameters = cparams.setCipherParameters(true);
                 cryptoBlockCipher = new AESEngine();
                 break;
         }
@@ -520,7 +523,7 @@ public class BlockCipherBC implements BlockCipher {
                 result = padBufBlockChiph.processBytes(plainData, 0, plainData.length, cipherData, 0);
             } catch (Exception exEncrypt2) {
                 DbgWriter.msgInfoEx("BlockCipherBC" +
-                        bufBChipher.getUnderlyingCipher().getAlgorithmName() +
+                        padBufBlockChiph.getUnderlyingCipher().getAlgorithmName() +
                         ": Exceptíon on 2x decrypting", exEncrypt2, false);
                 throw new CException("Excpetion in BlockCipherBC Decrypt", exEncrypt2);
             }

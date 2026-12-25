@@ -217,31 +217,33 @@ public class AeadCipher implements AEADCipher {
     public AeadCipher(CryptParams cparams)  {
 
         CipherParameters ciphParams = cparams.setCipherParameters(true);
-        switch (cparams.cipher)
+        switch (cparams.aeadCipher)
         {
-            case CipherEnum.AesCcm:
+            case AeadCipherEnum.AesCcm:
+                ciphParams = cparams.setKeyIvLen(32, 16, true);
                 blockCiph = new AESEngine();
                 aeadCiph = new CCMBlockCipher(blockCiph);
                 break;
-            case CipherEnum.AesGcm:
+            case AeadCipherEnum.AesGcm:
+                ciphParams = cparams.setKeyIvLen(32, 16, true);
                 blockCiph = new AESEngine();
                 aeadCiph = new GCMBlockCipher(blockCiph);
                 break;
-            case CipherEnum.Ascon:
+            case AeadCipherEnum.Ascon:
 				ciphParams = cparams.setKeyIvLen(16, 16, true);
                 aeadCiph = new AsconEngine(AsconEngine.AsconParameters.ascon128a);
                 break;
-            case CipherEnum.AsconAead128:
-				ciphParams = cparams.setKeyIvLen(16, 16, true);
+            case AeadCipherEnum.AsconAead128:
+                ciphParams = cparams.setKeyIvLen(16, 16, true);
                 aeadCiph = new AsconAEAD128();
                 break;
-            case CipherEnum.ChachaPoly:
+            case AeadCipherEnum.ChachaPoly:
 				ciphParams = cparams.setKeyIvLen(32, 32, true);
                 aeadCiph = new ChaCha20Poly1305();
                 break;
             default:
                 IllegalArgumentException argEx = new IllegalArgumentException("cparams.cipher");
-                DbgWriter.msgInfoEx("CipherEnum " + cparams.cipher + "isn't an AEAD Cipher", argEx, false);
+                DbgWriter.msgInfoEx("CipherEnum " + cparams.aeadCipher + "isn't an AEAD Cipher", argEx, false);
                 throw argEx;
         }
 

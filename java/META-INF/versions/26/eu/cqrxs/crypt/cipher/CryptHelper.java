@@ -11,6 +11,8 @@ package eu.cqrxs.crypt.cipher;
 // import androidx.core.content.res.TypedArrayUtils;
 
 // import com.google.common.primitives.Bytes;
+import eu.cqrxs.crypt.cipher.aead.AeadCipherEnum;
+import eu.cqrxs.crypt.cipher.wrap.WrapCipherEnum;
 import eu.cqrxs.crypt.encoding.EncodeEnum;
 import eu.cqrxs.crypt.encoding.Hex16Coder;
 import eu.cqrxs.crypt.hash.KeyHash;
@@ -427,19 +429,15 @@ public class CryptHelper {
     }
 
 
-    public static boolean isAeadCipher(CipherEnum cipher) {
-        return (cipher == CipherEnum.AesCcm || cipher == CipherEnum.AesGcm ||
-                cipher == CipherEnum.Ascon || cipher == CipherEnum.AsconAead128 ||
-                cipher == CipherEnum.ChachaPoly);
+    public static boolean isAeadCipher(AeadCipherEnum cipher) {
+        return (cipher == AeadCipherEnum.AesCcm || cipher == AeadCipherEnum.AesGcm ||
+                cipher == AeadCipherEnum.Ascon || cipher == AeadCipherEnum.AsconAead128 ||
+                cipher == AeadCipherEnum.ChachaPoly);
     }
 
-    public static boolean isWrapCipher(CipherEnum cipher) {
+    public static boolean isWrapCipher(WrapCipherEnum cipher) {
 
-        return (cipher == CipherEnum.AesWrapPad || cipher == CipherEnum.AriaWrapPad ||
-                cipher == CipherEnum.CamelliaWrap || cipher == CipherEnum.Des3Wrap ||
-                cipher == CipherEnum.DstuWrap || cipher == CipherEnum.RC2Wrap ||
-                cipher == CipherEnum.Rfc3211Wrap || cipher == CipherEnum.Rfc3394Wrap ||
-                cipher == CipherEnum.Rfc5649Wrap || cipher == CipherEnum.SeedWrap);
+        return (cipher.getName().contains("Wrap") || cipher.getName().contains("wrap"));
     }
 
 
