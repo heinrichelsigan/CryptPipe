@@ -1095,7 +1095,7 @@ namespace EU.CqrXs.Crypt.Cipher
 
             string bmpName = "";
             int w = Constants.PIPE_IMG_WIDTH_OFFSET, offset = 0, startset = 0;
-            if (this.ZType != EU.CqrXs.Zip.ZipType.None)
+            if (this.ZType != ZipType.None)
             {
                 using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(mergeimg))
                 {
@@ -1129,10 +1129,10 @@ namespace EU.CqrXs.Crypt.Cipher
                     bmpName = $"arrow_right-{i:x1}";
                     if (cipher.IsStreamCipher())
                         bmpName = $"Arrow_Sharp_Right_{i:x1}";
-                    // if (cipher.IsAeadCipher())
-                    // bmpName = $"AeadArrow{i:x1}";
-                    // if (cipher.IsWrapCipher())
-                    // bmpName = $"WrapArrow{i:x1}";
+                    if (cipher.IsAeadCipher())
+                        bmpName = $"AeadArrow{i:x1}";
+                    if (cipher.IsWrapCipher())
+                        bmpName = $"WrapArrow{i:x1}";
 
                     object obj = Properties.Resource.ResourceManager.GetObject(bmpName, CultureInfo.CurrentCulture);
                     ximage = new Bitmap(((System.Drawing.Bitmap)(obj)));
@@ -1264,10 +1264,10 @@ namespace EU.CqrXs.Crypt.Cipher
                     bmpName = $"arrow_right-{r:x1}";
                     if (cipher.IsStreamCipher())
                         bmpName = $"Arrow_Sharp_Right_{i:x1}";
-                    // if (cipher.IsAeadCipher())
-                    //  bmpName = $"AeadArrow{i:x1}";
-                    // if (cipher.IsWrapCipher())
-                    //  bmpName = $"WrapArrow{i:x1}";
+                    if (cipher.IsAeadCipher())
+                        bmpName = $"AeadArrow{i:x1}";
+                    if (cipher.IsWrapCipher())
+                        bmpName = $"WrapArrow{i:x1}";
 
                     object obj = Properties.Resource.ResourceManager.GetObject(bmpName, CultureInfo.CurrentCulture);
                     ximage = new Bitmap(((System.Drawing.Bitmap)(obj)), new Size(64, 64));
@@ -1304,7 +1304,7 @@ namespace EU.CqrXs.Crypt.Cipher
                     offset += w;
                 }
 
-                if (this.ZType != EU.CqrXs.Zip.ZipType.None)
+                if (this.ZType != ZipType.None)
                 {
                     w = Constants.PIPE_IMG_WIDTH_OFFSET;
                     ximage = new Bitmap(Properties.Resource.compress_right_end_0, new Size(64, 64));

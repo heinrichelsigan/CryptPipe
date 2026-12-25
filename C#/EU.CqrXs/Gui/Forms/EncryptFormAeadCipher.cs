@@ -1105,6 +1105,16 @@ namespace EU.CqrXs.Gui.Forms
             this.Show();
             await Program.formComplex.ShowAsync(this);
             Program.formComplex.Focus();
+            try
+            {
+                HideAllOtherForms("EncryptFormMultiControls"); ;
+            }
+            catch (Exception exHide)
+            {
+                Area23Log.LogOriginEx("EncryptFormMultiControls.menuMainFormSimple_Click", exHide, 1);
+            }
+            this.Hide();
+
         }
 
 

@@ -11,7 +11,7 @@ namespace EU.CqrXs.Crypt.Cipher
     [DefaultValue("Aes")]
     public enum CipherEnum : byte
     {
-        Aes = 0x0, 
+        Aes = 0x0,
         BlowFish = 0x1,
         Camellia = 0x2,
         Cast6 = 0x3,
@@ -38,7 +38,7 @@ namespace EU.CqrXs.Crypt.Cipher
         Des = 0x17,
         Aria = 0x18,
         CamelliaLight = 0x19,
-        Dstu7624 = 0x1a,        
+        Dstu7624 = 0x1a,
         AesLight = 0x1b,
         ZenMatrix = 0x1c,
 
@@ -196,30 +196,30 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Vmpc: return 'v';
                 case CipherEnum.VmpcKsa3: return 'V';
 
-                // case CipherEnum.AesCcm:         return 'M';
-                // case CipherEnum.AesGcm:         return 'G';
-                // case CipherEnum.Ascon:          return 'n';
-                // case CipherEnum.ChachaPoly:     return 'P';
+                case CipherEnum.AesCcm: return 'M';
+                case CipherEnum.AesGcm: return 'G';
+                case CipherEnum.Ascon: return 'n';
+                case CipherEnum.ChachaPoly: return 'P';
 
-                // case CipherEnum.AesWrapPad:     return 'p';
-                // case CipherEnum.Des3Wrap:       return 'w';
-                // case CipherEnum.SeedWrap:       return 'W';
-                // case CipherEnum.Rfc3394Wrap:    return 'U';
+                case CipherEnum.AesWrapPad: return 'p';
+                case CipherEnum.Des3Wrap: return 'w';
+                case CipherEnum.SeedWrap: return 'W';
+                case CipherEnum.Rfc3394Wrap: return 'U';
 
 
                 case CipherEnum.ZenMatrix2: return 'Z';
                 case CipherEnum.AesNet: return 'E';
                 case CipherEnum.Des3Net: return 'e';
 
-                // case CipherEnum.CamelliaWrap:   return 'K';
-                // case CipherEnum.AriaWrapPad:    return 'k';
-                // case CipherEnum.DstuWrap:       return 'O';
-                // case CipherEnum.RC2Wrap:        return 'o';
+                case CipherEnum.CamelliaWrap: return 'K';
+                case CipherEnum.AriaWrapPad: return 'k';
+                case CipherEnum.DstuWrap: return 'O';
+                case CipherEnum.RC2Wrap: return 'o';
 
-                // case CipherEnum.Rfc3211Wrap: return 'x';
-                // case CipherEnum.Rfc5649Wrap: return 'X';
-                // case CipherEnum.AsconAead128: return 'Y';
-                // case CipherEnum.Ff3_1Fpe:    return 'y';
+                case CipherEnum.Rfc3211Wrap: return 'x';
+                case CipherEnum.Rfc5649Wrap: return 'X';
+                case CipherEnum.AsconAead128: return 'Y';
+                // case CipherEnum.Ff3_1Fpe: return 'y';
 
 
                 case CipherEnum.Rsa: return '%';
@@ -256,11 +256,30 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Vmpc:
                 case CipherEnum.VmpcKsa3:
                     return true;
-                default: 
+                default:
                     return false;
             }
         }
-       
+
+
+        public static bool IsAeadCipher(this CipherEnum cipher)
+        {
+            switch (cipher)
+            {
+                case CipherEnum.AesCcm:
+                case CipherEnum.AesGcm:
+                case CipherEnum.Ascon:
+                case CipherEnum.AsconAead128:
+                case CipherEnum.ChachaPoly:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        public static bool IsWrapCipher(this CipherEnum cipher) => cipher.ToString().Contains("Wrap") || cipher.ToString().Contains("wrap");
+        
+
 
         /// <summary>
         /// parses pipe semicolon separated pipe string to CipherList

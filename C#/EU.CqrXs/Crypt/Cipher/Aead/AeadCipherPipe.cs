@@ -632,7 +632,7 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
 
             string bmpName = "";
             int w = Constants.PIPE_IMG_WIDTH_OFFSET, offset = 0, startset = 0;
-            if (this.ZType != EU.CqrXs.Zip.ZipType.None)
+            if (this.ZType != ZipType.None)
             {
                 using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(mergeimg))
                 {
@@ -834,7 +834,7 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
                     offset += w;
                 }
 
-                if (this.ZType != EU.CqrXs.Zip.ZipType.None)
+                if (this.ZType != ZipType.None)
                 {
                     w = Constants.PIPE_IMG_WIDTH_OFFSET;
                     ximage = new Bitmap(Properties.Resource.compress_right_end_0, new Size(64, 64));
