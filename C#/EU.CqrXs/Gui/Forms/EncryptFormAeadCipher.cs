@@ -8,7 +8,11 @@ using EU.CqrXs.Gui.Properties;
 using EU.CqrXs.Gui.Sound;
 using EU.CqrXs.Util;
 using EU.CqrXs.Zip;
+using Org.BouncyCastle.Pqc.Crypto.Lms;
+using Org.BouncyCastle.Tls;
 using System.Security.Cryptography;
+using System.Security.Policy;
+using static Org.BouncyCastle.Crypto.Engines.SM2Engine;
 
 
 namespace EU.CqrXs.Gui.Forms
@@ -51,9 +55,7 @@ namespace EU.CqrXs.Gui.Forms
             buttonReset.Click += new System.EventHandler(async (sender, e)
                 => await Reset_Click(sender, e));
             comboBoxEncoding.SelectedIndexChanged += new System.EventHandler(async (sender, e) =>
-                await comboBoxEncoding_SelectedIndexChanged(sender, e));
-            radioButtonListHash.SelectedIndexChanged += new EventHandler(async (sender, e)
-                => await RadioButtonListHash_SelectedIndexChanged(sender, e));
+                await comboBoxEncoding_SelectedIndexChanged(sender, e));            
             comboBoxCompression.SelectedIndexChanged += new System.EventHandler(async (sender, e)
                 => await ComboBoxCompression_SelectedIndexChanged(sender, e));
             groupBoxFiles.FileAdded += GroupBoxFilesAdded;
@@ -87,8 +89,8 @@ namespace EU.CqrXs.Gui.Forms
             foreach (var zipMenuItem in menuZips)
                 zipMenuItem.Click += new System.EventHandler(async (sender, e) => await menuCompression_Click(sender, e));
 
-            foreach (var hashMenuItem in mHashes)
-                hashMenuItem.Click += new System.EventHandler(async (sender, e) => await menuHash_Click(sender, e));
+            // foreach (var hashMenuItem in mHashes)
+            //    hashMenuItem.Click += new System.EventHandler(async (sender, e) => await menuHash_Click(sender, e));
 
             foreach (var cipherModeItem in mCipherModes)
                 cipherModeItem.Click += new System.EventHandler(async (sender, e) => await menuCipherMode_Click(sender, e));
@@ -97,10 +99,9 @@ namespace EU.CqrXs.Gui.Forms
                 this.comboBoxCompression.Items.Add(zipType.ToString());
             this.comboBoxCompression.SelectedItem = ZipType.None.ToString();
 
-            this.comboBoxCipherModes.Items.Clear();
-            foreach (var chmode in mCipherModes)
-                this.comboBoxCipherModes.Items.Add(chmode.Text.ToString());
-            comboBoxCipherModes.SelectedIndexChanged += new System.EventHandler(async (sender, e) => await comboCipherMode_Changed(sender, e));
+            // this.comboBoxCipherModes.Items.Clear();
+            // foreach (var chmode in mCipherModes)
+            //  this.comboBoxCipherModes.Items.Add(chmode.Text.ToString());            
 
             this.comboBoxAlgo.Items.Clear();
             foreach (string cipher in GetCipherEnums())
@@ -126,8 +127,7 @@ namespace EU.CqrXs.Gui.Forms
         {
             this.labelInfoMessage.Visible = false;
             this.textBoxKey.Text = GetEmailFromRegistry();
-            comboBoxEncoding.SelectedItem = EncodingType.Base64.ToString();
-            radioButtonListHash.SelectedItem = KeyHash.Hex.ToString();
+            comboBoxEncoding.SelectedItem = EncodingType.Base64.ToString();            
 
             menuVisualModesItemClassic.Enabled = (Program.ColorMode != SystemColorMode.Classic);
             menuVisualModesItemSystem.Enabled = (Program.ColorMode != SystemColorMode.System);
@@ -311,7 +311,6 @@ namespace EU.CqrXs.Gui.Forms
 
         }
 
-        protected internal async Task menuHash_Click(object sender, EventArgs e) => await SetHashAsync((ToolStripMenuItem)sender, (RadioButtonList)radioButtonListHash);
 
         protected internal async Task RadioButtonListHash_SelectedIndexChanged(object sender, EventArgs e) => await SetHashAsync(null, (RadioButtonList)sender);
 
@@ -324,65 +323,14 @@ namespace EU.CqrXs.Gui.Forms
         {
             KeyHash[] keyHashes = KeyHashExtensions.GetHashTypes();
             KeyHash aKeyHash = KeyHash.Hex;
-
-            foreach (var menuHashe in mHashes)
-                menuHashe.Checked = false;
-
-
-            string hashPattern = "Hex";
-            if (mi != null && mi.Name != null && mi.Name.StartsWith("menuHash"))
-            {
-                mi.Checked = true;
-                hashPattern = mi.Name.Replace("menuHash", "");
-                if (hashPattern.Equals("OpenBSD", StringComparison.CurrentCultureIgnoreCase))
-                    hashPattern = "OpenBSDCrypt";
-                try
-                {
-                    if (radioButtonList != null)
-                        radioButtonList.SelectedItem = hashPattern;
-                }
-                catch (Exception exRadio)
-                {
-                    Area23Log.LogOriginEx("EncryptForm Hash", exRadio);
-                }
-            }
+            menuHashHex.Checked = true; 
+            this.textBoxHash.Text = aKeyHash.Hash(this.textBoxKey.Text);
+            cPipe = new AeadCipherPipe(this.textBoxHash.Text, this.textBoxKey.Text,
+                GetEncoding(), GetZip(), GetHash(), GetCipherMode2(), menuItemIncludeStreamCiphers.Checked);
 
 
-            if (radioButtonList != null && radioButtonList.SelectedItem != null)
-            {
-                aKeyHash = (hashPattern.StartsWith("Xoo") || hashPattern.StartsWith("Zodi")) ?
-                            KeyHashExtensions.GetKeyHashFromString(hashPattern) :
-                            KeyHashExtensions.GetKeyHashFromString(radioButtonList.SelectedItem.ToString());
-                switch (aKeyHash)
-                {
-                    case KeyHash.Empty: menuHashEmpty.Checked = true; break;
-                    case KeyHash.BCrypt: menuHashBCrypt.Checked = true; break;
-                    case KeyHash.MD5: menuHashMD5.Checked = true; break;
-                    case KeyHash.OpenBSDCrypt: menuHashOpenBSDCrypt.Checked = true; break;
-                    case KeyHash.SCrypt: menuHashSCrypt.Checked = true; break;
-                    case KeyHash.Sha1: menuHashSha1.Checked = true; break;
-                    case KeyHash.Sha256: menuHashSha256.Checked = true; break;
-                    case KeyHash.Sha384: menuHashSha384.Checked = true; break;
-                    case KeyHash.Sha512: menuHashSha512.Checked = true; break;
-                    case KeyHash.Whirlpool: menuHashWhirlpool.Checked = true; break;
-                    case KeyHash.Oct: menuHashOct.Checked = true; break;
-                    case KeyHash.Blake2xs: menuHashBlake2xs.Checked = true; break;
-                    case KeyHash.CShake: menuHashCShake.Checked = true; break;
-                    case KeyHash.Dstu7564: menuHashDstu7564.Checked = true; break;
-                    case KeyHash.RipeMD256: menuHashRipeMD256.Checked = true; break;
-                    case KeyHash.TupleHash: menuHashTupleHash.Checked = true; break;
-                    case KeyHash.Hex: menuHashHex.Checked = true; break;
-                    default:
-                        Area23Log.LogOriginMsg("EncryptForm Hash", $"RadioButtonList: {radioButtonList.SelectedItem.ToString()} => KeyHash = {aKeyHash.ToString()}.");
-                        menuHashEmpty.Checked = true;
-                        break;
-                }
-            }
-
-            Hash_Click(this, new EventArgs());
             if (cPipe != null)
             {
-                cPipe.KHash = aKeyHash;
                 await groupBoxFiles.pictureBoxRunningPipe.SetImageTagVisibleAsync(cPipe?.GenerateEncryptPipeImage());
             }
             await SetInfoMessageAsync($"{GetHash().ToString()} hashed.", ToolTipIcon.Info, 1000);
@@ -393,25 +341,7 @@ namespace EU.CqrXs.Gui.Forms
         /// </summary>
         /// <returns></returns>
         protected internal KeyHash GetHash()
-        {
-            if (menuHashEmpty.Checked) return KeyHash.Empty;
-            if (menuHashBCrypt.Checked) return KeyHash.BCrypt;
-            if (menuHashBlake2xs.Checked) return KeyHash.Blake2xs;
-            if (menuHashHex.Checked) return KeyHash.Hex;
-            if (menuHashMD5.Checked) return KeyHash.MD5;
-            if (menuHashOct.Checked) return KeyHash.Oct;
-            if (menuHashOpenBSDCrypt.Checked) return KeyHash.OpenBSDCrypt;
-            if (menuHashSCrypt.Checked) return KeyHash.SCrypt;
-            if (menuHashSha1.Checked) return KeyHash.Sha1;
-            if (menuHashSha256.Checked) return KeyHash.Sha256;
-            if (menuHashSha384.Checked) return KeyHash.Sha384;
-            if (menuHashSha512.Checked) return KeyHash.Sha512;
-            if (menuHashWhirlpool.Checked) return KeyHash.Whirlpool;
-            if (menuHashCShake.Checked) return KeyHash.CShake;
-            if (menuHashDstu7564.Checked) return KeyHash.Dstu7564;
-            if (menuHashRipeMD256.Checked) return KeyHash.RipeMD256;
-            if (menuHashTupleHash.Checked) return KeyHash.TupleHash;
-
+        {           
             menuHashHex.Checked = true;
             return KeyHash.Hex;
         }
@@ -431,14 +361,7 @@ namespace EU.CqrXs.Gui.Forms
                 mi.Checked = true;
                 string cipherModeString = mi.Name.Replace("menuCipherModeItem", "").Replace("menuMode", "");
 
-                for (ix = 0; ix < comboBoxCipherModes.Items.Count; ix++)
-                {
-                    if (comboBoxCipherModes.Items[ix].ToString() == cipherModeString)
-                        break;
-                }
-                comboBoxCipherModes.SelectedIndex = ix;
-
-                CipherMode2 cmode2 = CipherModeExtensions.ParseText(cipherModeString);
+                CipherMode2 cmode2 = CipherMode2.ECB;
                 CipherMode cmode = cmode2.ToCipherMode();
                 if (cPipe != null)
                 {
@@ -452,48 +375,20 @@ namespace EU.CqrXs.Gui.Forms
 
         protected internal async Task comboCipherMode_Changed(object sender, EventArgs e)
         {
-            switch (comboBoxCipherModes.SelectedItem)
-            {
-                case "CBC": await menuCipherMode_Click(menuCipherModeItemCBC, e); return;
-                // case "CCM": await menuCipherMode_Click(menuCipherModeItemCCM, e); return;
-                case "CFB": await menuCipherMode_Click(menuCipherModeItemCFB, e); return;
-                case "CTS": await menuCipherMode_Click(menuCipherModeItemCTS, e); return;
-                // case "EAX": await menuCipherMode_Click(menuCipherModeItemEAX, e); return;
-                case "ECB": await menuCipherMode_Click(menuCipherModeItemECB, e); return;
-                case "GOFB": await menuCipherMode_Click(menuCipherModeItemGOFB, e); return;
-                default: break;
-            }
-            switch (comboBoxCipherModes.Items[comboBoxCipherModes.SelectedIndex])
-            {
-                case "CBC": await menuCipherMode_Click(menuCipherModeItemCBC, e); return;
-                // case "CCM": await menuCipherMode_Click(menuCipherModeItemCCM, e); return;
-                case "CFB": await menuCipherMode_Click(menuCipherModeItemCFB, e); return;
-                case "CTS": await menuCipherMode_Click(menuCipherModeItemCTS, e); return;
-                // case "EAX": await menuCipherMode_Click(menuCipherModeItemEAX, e); return;
-                case "GOFB": await menuCipherMode_Click(menuCipherModeItemGOFB, e); return;
-                case "ECB":
-                default: await menuCipherMode_Click(menuCipherModeItemECB, e); break;
-            }
+            await menuCipherMode_Click(menuCipherModeItemECB, e);
+            return;
+            // await menuCipherMode_Click(menuCipherModeItemECB, e);            
         }
 
         public CipherMode2 GetCipherMode2()
-        {
-            foreach (var cipherModeItem in mCipherModes)
-            {
-                if (cipherModeItem.Checked)
-                {
-                    string cipherModeString = cipherModeItem.Name.Replace("menuCipherModeItem", "");
-                    CipherMode2 cmode2 = CipherModeExtensions.ParseText(cipherModeString);
-                    return cmode2;
-                }
-            }
-
+        {                       
             menuCipherModeItemECB.Checked = true;
             return CipherMode2.ECB;
         }
 
         protected internal void SetCipherMode(CipherMode2 cMode2)
         {
+            cMode2 = CipherMode2.ECB;
             foreach (var cipherModeItem in mCipherModes)
                 cipherModeItem.Checked = false;
 
@@ -653,7 +548,7 @@ namespace EU.CqrXs.Gui.Forms
                 return;
             }
 
-            cPipe = new AeadCipherPipe(this.textBoxHash.Text, this.textBoxKey.Text, 
+            cPipe = new AeadCipherPipe(this.textBoxHash.Text, this.textBoxKey.Text,
                 GetEncoding(), GetZip(), GetHash(), GetCipherMode2(), menuItemIncludeStreamCiphers.Checked);
             foreach (AeadCipherEnum cipher in cPipe.InPipe)
             {
@@ -695,25 +590,8 @@ namespace EU.CqrXs.Gui.Forms
         /// <param name="e">EventArgs e</param>
         protected internal void RandomText_Click(object sender, EventArgs e)
         {
-            string[] fortunes = ResReader.GetFortunes();
-            if (fortunes.Length > 0)
-            {
-                Random rand = new Random(DateTime.Now.Millisecond + DateTime.Now.Second);
-                int rIdx = rand.Next(0, fortunes.Length - 1);
-                string fortuneNow = fortunes[rIdx];
-                fortuneByte++;
-                while (fortuneByte++ > 0x7 && fortuneNow.Length < 256)
-                {
-                    rand = new Random(DateTime.Now.Millisecond + DateTime.Now.Second);
-                    rIdx = rand.Next(0, fortunes.Length - 1);
-                    fortuneNow = fortunes[rIdx];
-                }
-
-                if (fortuneNow.Length > 1024)
-                    fortuneByte = 0x0;
-
-                this.tabControlWithHexSrc.AsciiSetText(fortunes[rIdx]);
-            }
+            string aFortune = ResReader.GetNextFortune();           
+            this.tabControlWithHexSrc.AsciiSetText(aFortune);
         }
 
 
@@ -736,7 +614,7 @@ namespace EU.CqrXs.Gui.Forms
 
             await this.SetEncodingAsync(menuEncBase64);
             await this.SetCompressionAsync(null, "None");
-            await this.SetHashAsync(menuHashHex, radioButtonListHash);
+            // await this.SetHashAsync(menuHashHex, radioButtonListHash);
             await this.menuCipherMode_Click(menuCipherModeItemCFB, e);
             await this.statusLabelSource.SetTextAsync("");
             await this.statusLabelDestination.SetTextAsync("");
@@ -1110,7 +988,7 @@ namespace EU.CqrXs.Gui.Forms
                             if (miHash.Name.Replace("menuHash", "").Equals(cPipe.KHash.ToString(), StringComparison.CurrentCultureIgnoreCase) ||
                                 miHash.Text.Equals(cPipe.KHash.ToString(), StringComparison.CurrentCultureIgnoreCase))
                             {
-                                SetHashAsync((ToolStripMenuItem)miHash, radioButtonListHash).ConfigureAwait(false);
+                                SetHashAsync((ToolStripMenuItem)miHash, null).ConfigureAwait(false);
 
                                 break;
                             }

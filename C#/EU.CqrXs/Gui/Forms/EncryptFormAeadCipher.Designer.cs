@@ -114,6 +114,7 @@ namespace EU.CqrXs.Gui.Forms
             menuItemCreatePipeSettingsFromFileName = new ToolStripMenuItem();
             menuFileSettingsItemAutomaticallySaveToTemp = new ToolStripMenuItem();
             menuFileSettingsItemSaveSettingsToJson = new ToolStripMenuItem();
+            menuItemIncludeStreamCiphers = new ToolStripMenuItem();
             menuOptionsMenuVisualModes = new ToolStripMenuItem();
             menuVisualModesItemClassic = new ToolStripMenuItem();
             menuVisualModesItemDark = new ToolStripMenuItem();
@@ -147,7 +148,6 @@ namespace EU.CqrXs.Gui.Forms
             comboBoxEncoding = new ComboBox();
             buttonRandomText = new Button();
             buttonHashPipe = new Button();
-            radioButtonListHash = new EU.CqrXs.Gui.Controls.RadioButtonList();
             labelInfoMessage = new Label();
             statusStrip = new StatusStrip();
             statusLabelSource = new ToolStripStatusLabel();
@@ -159,8 +159,6 @@ namespace EU.CqrXs.Gui.Forms
             panelButtonsMessage = new Panel();
             tabControlWithHexSrc = new TextBox();
             tabControlWithHexDest = new TextBox();
-            comboBoxCipherModes = new ComboBox();
-            menuItemIncludeStreamCiphers = new ToolStripMenuItem();
             menuStripEncrypt.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)enumOptionsBindingSource).BeginInit();
             ((System.ComponentModel.ISupportInitialize)pictureBoxKey).BeginInit();
@@ -198,7 +196,7 @@ namespace EU.CqrXs.Gui.Forms
             menuFileOpen.BackColor = SystemColors.Menu;
             menuFileOpen.Name = "menuFileOpen";
             menuFileOpen.ShortcutKeys = Keys.Control | Keys.O;
-            menuFileOpen.Size = new Size(180, 22);
+            menuFileOpen.Size = new Size(170, 22);
             menuFileOpen.Text = "Open";
             menuFileOpen.Click += menuFileOpen_Click;
             // 
@@ -207,7 +205,7 @@ namespace EU.CqrXs.Gui.Forms
             menuMainSave.BackColor = SystemColors.Menu;
             menuMainSave.Name = "menuMainSave";
             menuMainSave.ShortcutKeys = Keys.Control | Keys.S;
-            menuMainSave.Size = new Size(180, 22);
+            menuMainSave.Size = new Size(170, 22);
             menuMainSave.Text = "Save";
             menuMainSave.Click += menuMainSave_Click;
             // 
@@ -215,13 +213,13 @@ namespace EU.CqrXs.Gui.Forms
             // 
             menuMainSeperator0.BackColor = SystemColors.GradientInactiveCaption;
             menuMainSeperator0.Name = "menuMainSeperator0";
-            menuMainSeperator0.Size = new Size(177, 6);
+            menuMainSeperator0.Size = new Size(167, 6);
             // 
             // menuMainSetPipe
             // 
             menuMainSetPipe.BackColor = SystemColors.Menu;
             menuMainSetPipe.Name = "menuMainSetPipe";
-            menuMainSetPipe.Size = new Size(180, 22);
+            menuMainSetPipe.Size = new Size(170, 22);
             menuMainSetPipe.Text = "Set Pipe";
             menuMainSetPipe.Click += SetPipeline_Click;
             // 
@@ -229,7 +227,7 @@ namespace EU.CqrXs.Gui.Forms
             // 
             menuMainHashKey.BackColor = SystemColors.Menu;
             menuMainHashKey.Name = "menuMainHashKey";
-            menuMainHashKey.Size = new Size(180, 22);
+            menuMainHashKey.Size = new Size(170, 22);
             menuMainHashKey.Text = "Hash Key";
             menuMainHashKey.Click += Hash_Click;
             // 
@@ -237,7 +235,7 @@ namespace EU.CqrXs.Gui.Forms
             // 
             menuMainHashPipe.BackColor = SystemColors.Menu;
             menuMainHashPipe.Name = "menuMainHashPipe";
-            menuMainHashPipe.Size = new Size(180, 22);
+            menuMainHashPipe.Size = new Size(170, 22);
             menuMainHashPipe.Text = "Hash Pipe";
             menuMainHashPipe.Click += Hash_Pipe_Click;
             // 
@@ -245,27 +243,27 @@ namespace EU.CqrXs.Gui.Forms
             // 
             menuMainSeperator1.BackColor = SystemColors.GradientInactiveCaption;
             menuMainSeperator1.Name = "menuMainSeperator1";
-            menuMainSeperator1.Size = new Size(177, 6);
+            menuMainSeperator1.Size = new Size(167, 6);
             // 
             // menuMainEncrypt
             // 
             menuMainEncrypt.BackColor = SystemColors.Menu;
             menuMainEncrypt.Name = "menuMainEncrypt";
-            menuMainEncrypt.Size = new Size(180, 22);
+            menuMainEncrypt.Size = new Size(170, 22);
             menuMainEncrypt.Text = "Encrypt";
             // 
             // menuMainDecrypt
             // 
             menuMainDecrypt.BackColor = SystemColors.Menu;
             menuMainDecrypt.Name = "menuMainDecrypt";
-            menuMainDecrypt.Size = new Size(180, 22);
+            menuMainDecrypt.Size = new Size(170, 22);
             menuMainDecrypt.Text = "Decrypt";
             // 
             // menuMainDownloadImage
             // 
             menuMainDownloadImage.BackColor = SystemColors.Menu;
             menuMainDownloadImage.Name = "menuMainDownloadImage";
-            menuMainDownloadImage.Size = new Size(180, 22);
+            menuMainDownloadImage.Size = new Size(170, 22);
             menuMainDownloadImage.Text = "Ramdom Image";
             menuMainDownloadImage.Click += LoadImage_Click;
             // 
@@ -273,7 +271,7 @@ namespace EU.CqrXs.Gui.Forms
             // 
             menuMainRandomText.BackColor = SystemColors.Menu;
             menuMainRandomText.Name = "menuMainRandomText";
-            menuMainRandomText.Size = new Size(180, 22);
+            menuMainRandomText.Size = new Size(170, 22);
             menuMainRandomText.Text = "Random Text";
             menuMainRandomText.Click += RandomText_Click;
             // 
@@ -281,21 +279,21 @@ namespace EU.CqrXs.Gui.Forms
             // 
             menuMainReset.BackColor = SystemColors.Menu;
             menuMainReset.Name = "menuMainReset";
-            menuMainReset.Size = new Size(180, 22);
+            menuMainReset.Size = new Size(170, 22);
             menuMainReset.Text = "Reset";
             // 
             // menuMainSeperator2
             // 
             menuMainSeperator2.BackColor = SystemColors.GradientInactiveCaption;
             menuMainSeperator2.Name = "menuMainSeperator2";
-            menuMainSeperator2.Size = new Size(177, 6);
+            menuMainSeperator2.Size = new Size(167, 6);
             // 
             // menuFileExit
             // 
             menuFileExit.BackColor = SystemColors.Menu;
             menuFileExit.Name = "menuFileExit";
             menuFileExit.ShortcutKeys = Keys.Alt | Keys.F4;
-            menuFileExit.Size = new Size(180, 22);
+            menuFileExit.Size = new Size(170, 22);
             menuFileExit.Text = "Exit";
             menuFileExit.Click += menuFileExit_Click;
             // 
@@ -311,7 +309,7 @@ namespace EU.CqrXs.Gui.Forms
             // 
             menuCipherModeItemCBC.BackColor = SystemColors.Menu;
             menuCipherModeItemCBC.Name = "menuCipherModeItemCBC";
-            menuCipherModeItemCBC.Size = new Size(180, 22);
+            menuCipherModeItemCBC.Size = new Size(106, 22);
             menuCipherModeItemCBC.Text = "CBC";
             // 
             // menuCipherModeItemCCM
@@ -319,21 +317,21 @@ namespace EU.CqrXs.Gui.Forms
             menuCipherModeItemCCM.BackColor = SystemColors.GradientInactiveCaption;
             menuCipherModeItemCCM.Enabled = false;
             menuCipherModeItemCCM.Name = "menuCipherModeItemCCM";
-            menuCipherModeItemCCM.Size = new Size(180, 22);
+            menuCipherModeItemCCM.Size = new Size(106, 22);
             menuCipherModeItemCCM.Text = "CCM";
             // 
             // menuCipherModeItemCFB
             // 
             menuCipherModeItemCFB.BackColor = SystemColors.Menu;
             menuCipherModeItemCFB.Name = "menuCipherModeItemCFB";
-            menuCipherModeItemCFB.Size = new Size(180, 22);
+            menuCipherModeItemCFB.Size = new Size(106, 22);
             menuCipherModeItemCFB.Text = "CFB";
             // 
             // menuCipherModeItemCTS
             // 
             menuCipherModeItemCTS.BackColor = SystemColors.Menu;
             menuCipherModeItemCTS.Name = "menuCipherModeItemCTS";
-            menuCipherModeItemCTS.Size = new Size(180, 22);
+            menuCipherModeItemCTS.Size = new Size(106, 22);
             menuCipherModeItemCTS.Text = "CTS";
             // 
             // menuCipherModeItemEAX
@@ -341,7 +339,7 @@ namespace EU.CqrXs.Gui.Forms
             menuCipherModeItemEAX.BackColor = SystemColors.GradientInactiveCaption;
             menuCipherModeItemEAX.Enabled = false;
             menuCipherModeItemEAX.Name = "menuCipherModeItemEAX";
-            menuCipherModeItemEAX.Size = new Size(180, 22);
+            menuCipherModeItemEAX.Size = new Size(106, 22);
             menuCipherModeItemEAX.Text = "EAX";
             // 
             // menuCipherModeItemECB
@@ -350,14 +348,14 @@ namespace EU.CqrXs.Gui.Forms
             menuCipherModeItemECB.Checked = true;
             menuCipherModeItemECB.CheckState = CheckState.Checked;
             menuCipherModeItemECB.Name = "menuCipherModeItemECB";
-            menuCipherModeItemECB.Size = new Size(180, 22);
+            menuCipherModeItemECB.Size = new Size(106, 22);
             menuCipherModeItemECB.Text = "ECB";
             // 
             // menuCipherModeItemGOFB
             // 
             menuCipherModeItemGOFB.BackColor = SystemColors.Menu;
             menuCipherModeItemGOFB.Name = "menuCipherModeItemGOFB";
-            menuCipherModeItemGOFB.Size = new Size(180, 22);
+            menuCipherModeItemGOFB.Size = new Size(106, 22);
             menuCipherModeItemGOFB.Text = "GOFB";
             // 
             // menuCompression
@@ -374,7 +372,7 @@ namespace EU.CqrXs.Gui.Forms
             zmenu7z.Enabled = false;
             zmenu7z.Name = "zmenu7z";
             zmenu7z.ShortcutKeys = Keys.Control | Keys.D7;
-            zmenu7z.Size = new Size(180, 22);
+            zmenu7z.Size = new Size(169, 22);
             zmenu7z.Text = "7z";
             // 
             // zmenuBZip2
@@ -383,7 +381,7 @@ namespace EU.CqrXs.Gui.Forms
             zmenuBZip2.Enabled = false;
             zmenuBZip2.Name = "zmenuBZip2";
             zmenuBZip2.ShortcutKeys = Keys.Control | Keys.B;
-            zmenuBZip2.Size = new Size(180, 22);
+            zmenuBZip2.Size = new Size(169, 22);
             zmenuBZip2.Text = "BZip2";
             // 
             // zmenuGZip
@@ -391,7 +389,7 @@ namespace EU.CqrXs.Gui.Forms
             zmenuGZip.BackColor = SystemColors.Menu;
             zmenuGZip.Name = "zmenuGZip";
             zmenuGZip.ShortcutKeys = Keys.Control | Keys.G;
-            zmenuGZip.Size = new Size(180, 22);
+            zmenuGZip.Size = new Size(169, 22);
             zmenuGZip.Text = "GZip";
             // 
             // zmenuZip
@@ -399,7 +397,7 @@ namespace EU.CqrXs.Gui.Forms
             zmenuZip.BackColor = SystemColors.Menu;
             zmenuZip.Name = "zmenuZip";
             zmenuZip.ShortcutKeys = Keys.Control | Keys.Z;
-            zmenuZip.Size = new Size(180, 22);
+            zmenuZip.Size = new Size(169, 22);
             zmenuZip.Text = "Zip";
             // 
             // zmenuNone
@@ -409,7 +407,7 @@ namespace EU.CqrXs.Gui.Forms
             zmenuNone.CheckState = CheckState.Checked;
             zmenuNone.Name = "zmenuNone";
             zmenuNone.ShortcutKeys = Keys.Control | Keys.N;
-            zmenuNone.Size = new Size(180, 22);
+            zmenuNone.Size = new Size(169, 22);
             zmenuNone.Text = "None";
             // 
             // menuEncoding
@@ -425,7 +423,7 @@ namespace EU.CqrXs.Gui.Forms
             // 
             menuEncNone.BackColor = SystemColors.Menu;
             menuEncNone.Name = "menuEncNone";
-            menuEncNone.Size = new Size(180, 22);
+            menuEncNone.Size = new Size(130, 22);
             menuEncNone.Text = "None";
             menuEncNone.ToolTipText = "no encoding, let it be binary as it is";
             // 
@@ -433,7 +431,7 @@ namespace EU.CqrXs.Gui.Forms
             // 
             menuEncBase16.BackColor = SystemColors.Menu;
             menuEncBase16.Name = "menuEncBase16";
-            menuEncBase16.Size = new Size(180, 22);
+            menuEncBase16.Size = new Size(130, 22);
             menuEncBase16.Text = "Base16";
             menuEncBase16.ToolTipText = "base16 en-/decoding";
             // 
@@ -441,7 +439,7 @@ namespace EU.CqrXs.Gui.Forms
             // 
             menuEncHex16.BackColor = SystemColors.Menu;
             menuEncHex16.Name = "menuEncHex16";
-            menuEncHex16.Size = new Size(180, 22);
+            menuEncHex16.Size = new Size(130, 22);
             menuEncHex16.Text = "Hex16";
             menuEncHex16.ToolTipText = "hexadecimal half byte encoding";
             // 
@@ -449,7 +447,7 @@ namespace EU.CqrXs.Gui.Forms
             // 
             menuEncBase32.BackColor = SystemColors.Menu;
             menuEncBase32.Name = "menuEncBase32";
-            menuEncBase32.Size = new Size(180, 22);
+            menuEncBase32.Size = new Size(130, 22);
             menuEncBase32.Text = "Base32";
             menuEncBase32.ToolTipText = "base32 en-/decoding";
             // 
@@ -457,14 +455,14 @@ namespace EU.CqrXs.Gui.Forms
             // 
             menuEncHex32.BackColor = SystemColors.Menu;
             menuEncHex32.Name = "menuEncHex32";
-            menuEncHex32.Size = new Size(180, 22);
+            menuEncHex32.Size = new Size(130, 22);
             menuEncHex32.Text = "Hex32";
             // 
             // menuEncHex64
             // 
             menuEncHex64.BackColor = SystemColors.Menu;
             menuEncHex64.Name = "menuEncHex64";
-            menuEncHex64.Size = new Size(180, 22);
+            menuEncHex64.Size = new Size(130, 22);
             menuEncHex64.Text = "Hex64";
             menuEncHex64.ToolTipText = "base64 mime en-/decoding";
             // 
@@ -474,7 +472,7 @@ namespace EU.CqrXs.Gui.Forms
             menuEncBase64.Checked = true;
             menuEncBase64.CheckState = CheckState.Checked;
             menuEncBase64.Name = "menuEncBase64";
-            menuEncBase64.Size = new Size(180, 22);
+            menuEncBase64.Size = new Size(130, 22);
             menuEncBase64.Text = "Base64";
             menuEncBase64.ToolTipText = "base64 mime en-/decoding";
             // 
@@ -482,7 +480,7 @@ namespace EU.CqrXs.Gui.Forms
             // 
             menuEncUu.BackColor = SystemColors.Menu;
             menuEncUu.Name = "menuEncUu";
-            menuEncUu.Size = new Size(180, 22);
+            menuEncUu.Size = new Size(130, 22);
             menuEncUu.Text = "Uu";
             menuEncUu.ToolTipText = "unix 2 unix en-/decoding, see uuencode, uudecode";
             // 
@@ -490,14 +488,14 @@ namespace EU.CqrXs.Gui.Forms
             // 
             menuEncXx.BackColor = SystemColors.Menu;
             menuEncXx.Name = "menuEncXx";
-            menuEncXx.Size = new Size(180, 22);
+            menuEncXx.Size = new Size(130, 22);
             menuEncXx.Text = "Xx";
             // 
             // menuEncAscii85
             // 
             menuEncAscii85.BackColor = SystemColors.Menu;
             menuEncAscii85.Name = "menuEncAscii85";
-            menuEncAscii85.Size = new Size(180, 22);
+            menuEncAscii85.Size = new Size(130, 22);
             menuEncAscii85.Text = "Ascii85";
             menuEncAscii85.ToolTipText = "Ascii85 en-/decoding, see base85 encoding or pdf btoa.";
             // 
@@ -514,11 +512,9 @@ namespace EU.CqrXs.Gui.Forms
             // menuMainFormComplex
             // 
             menuMainFormComplex.BackColor = SystemColors.Menu;
-            menuMainFormComplex.Checked = true;
-            menuMainFormComplex.CheckState = CheckState.Checked;
             menuMainFormComplex.ForeColor = SystemColors.MenuText;
             menuMainFormComplex.Name = "menuMainFormComplex";
-            menuMainFormComplex.Size = new Size(180, 22);
+            menuMainFormComplex.Size = new Size(202, 22);
             menuMainFormComplex.Text = "Complex mode";
             // 
             // menuMainFormSimple
@@ -526,16 +522,18 @@ namespace EU.CqrXs.Gui.Forms
             menuMainFormSimple.BackColor = SystemColors.Menu;
             menuMainFormSimple.ForeColor = SystemColors.MenuText;
             menuMainFormSimple.Name = "menuMainFormSimple";
-            menuMainFormSimple.Size = new Size(180, 22);
+            menuMainFormSimple.Size = new Size(202, 22);
             menuMainFormSimple.Text = "Simple mode";
             // 
             // menuMainFormAeadCipher
             // 
             menuMainFormAeadCipher.BackColor = SystemColors.Menu;
+            menuMainFormAeadCipher.Checked = true;
+            menuMainFormAeadCipher.CheckState = CheckState.Checked;
             menuMainFormAeadCipher.Enabled = false;
             menuMainFormAeadCipher.ForeColor = SystemColors.MenuText;
             menuMainFormAeadCipher.Name = "menuMainFormAeadCipher";
-            menuMainFormAeadCipher.Size = new Size(180, 22);
+            menuMainFormAeadCipher.Size = new Size(202, 22);
             menuMainFormAeadCipher.Text = "Aead Cipher mode";
             // 
             // menuMainFormOneTwoThreeFish
@@ -543,7 +541,7 @@ namespace EU.CqrXs.Gui.Forms
             menuMainFormOneTwoThreeFish.BackColor = SystemColors.Menu;
             menuMainFormOneTwoThreeFish.ForeColor = SystemColors.MenuText;
             menuMainFormOneTwoThreeFish.Name = "menuMainFormOneTwoThreeFish";
-            menuMainFormOneTwoThreeFish.Size = new Size(180, 22);
+            menuMainFormOneTwoThreeFish.Size = new Size(202, 22);
             menuMainFormOneTwoThreeFish.Text = "123-Fish";
             // 
             // menuMainFormZenMatrix
@@ -551,7 +549,7 @@ namespace EU.CqrXs.Gui.Forms
             menuMainFormZenMatrix.BackColor = SystemColors.Menu;
             menuMainFormZenMatrix.ForeColor = SystemColors.MenuText;
             menuMainFormZenMatrix.Name = "menuMainFormZenMatrix";
-            menuMainFormZenMatrix.Size = new Size(180, 22);
+            menuMainFormZenMatrix.Size = new Size(202, 22);
             menuMainFormZenMatrix.Text = "ZenMatrixTest";
             // 
             // menuHash
@@ -568,7 +566,7 @@ namespace EU.CqrXs.Gui.Forms
             menuHashEmpty.Checked = true;
             menuHashEmpty.CheckState = CheckState.Checked;
             menuHashEmpty.Name = "menuHashEmpty";
-            menuHashEmpty.Size = new Size(180, 22);
+            menuHashEmpty.Size = new Size(170, 22);
             menuHashEmpty.Tag = "";
             menuHashEmpty.Text = "Empty";
             // 
@@ -576,54 +574,54 @@ namespace EU.CqrXs.Gui.Forms
             // 
             menuHashSeparator0.BackColor = SystemColors.GradientInactiveCaption;
             menuHashSeparator0.Name = "menuHashSeparator0";
-            menuHashSeparator0.Size = new Size(177, 6);
+            menuHashSeparator0.Size = new Size(167, 6);
             // 
             // menuHashBCrypt
             // 
             menuHashBCrypt.BackColor = SystemColors.MenuBar;
             menuHashBCrypt.Name = "menuHashBCrypt";
-            menuHashBCrypt.Size = new Size(180, 22);
+            menuHashBCrypt.Size = new Size(170, 22);
             menuHashBCrypt.Text = "B-Crypt";
             // 
             // menuHashBlake2xs
             // 
             menuHashBlake2xs.BackColor = SystemColors.MenuBar;
             menuHashBlake2xs.Name = "menuHashBlake2xs";
-            menuHashBlake2xs.Size = new Size(180, 22);
+            menuHashBlake2xs.Size = new Size(170, 22);
             menuHashBlake2xs.Text = "Blake2xs";
             // 
             // menuHashCShake
             // 
             menuHashCShake.BackColor = SystemColors.MenuBar;
             menuHashCShake.Name = "menuHashCShake";
-            menuHashCShake.Size = new Size(180, 22);
+            menuHashCShake.Size = new Size(170, 22);
             menuHashCShake.Text = "CShake";
             // 
             // menuHashDstu7564
             // 
             menuHashDstu7564.BackColor = SystemColors.MenuBar;
             menuHashDstu7564.Name = "menuHashDstu7564";
-            menuHashDstu7564.Size = new Size(180, 22);
+            menuHashDstu7564.Size = new Size(170, 22);
             menuHashDstu7564.Text = "Dstu7564";
             // 
             // menuHashSeparator1
             // 
             menuHashSeparator1.BackColor = SystemColors.GradientInactiveCaption;
             menuHashSeparator1.Name = "menuHashSeparator1";
-            menuHashSeparator1.Size = new Size(177, 6);
+            menuHashSeparator1.Size = new Size(167, 6);
             // 
             // menuHashHex
             // 
             menuHashHex.BackColor = SystemColors.Menu;
             menuHashHex.Name = "menuHashHex";
-            menuHashHex.Size = new Size(180, 22);
+            menuHashHex.Size = new Size(170, 22);
             menuHashHex.Text = "Hex";
             // 
             // menuHashMD5
             // 
             menuHashMD5.BackColor = SystemColors.Menu;
             menuHashMD5.Name = "menuHashMD5";
-            menuHashMD5.Size = new Size(180, 22);
+            menuHashMD5.Size = new Size(170, 22);
             menuHashMD5.Tag = "";
             menuHashMD5.Text = "MD5";
             // 
@@ -631,7 +629,7 @@ namespace EU.CqrXs.Gui.Forms
             // 
             menuHashOct.BackColor = SystemColors.Menu;
             menuHashOct.Name = "menuHashOct";
-            menuHashOct.Size = new Size(180, 22);
+            menuHashOct.Size = new Size(170, 22);
             menuHashOct.Tag = "";
             menuHashOct.Text = "Oct";
             // 
@@ -639,82 +637,82 @@ namespace EU.CqrXs.Gui.Forms
             // 
             menuHashSeparator2.BackColor = SystemColors.GradientInactiveCaption;
             menuHashSeparator2.Name = "menuHashSeparator2";
-            menuHashSeparator2.Size = new Size(177, 6);
+            menuHashSeparator2.Size = new Size(167, 6);
             // 
             // menuHashOpenBSDCrypt
             // 
             menuHashOpenBSDCrypt.BackColor = SystemColors.MenuBar;
             menuHashOpenBSDCrypt.Name = "menuHashOpenBSDCrypt";
-            menuHashOpenBSDCrypt.Size = new Size(180, 22);
+            menuHashOpenBSDCrypt.Size = new Size(170, 22);
             menuHashOpenBSDCrypt.Text = "OpenBSDCrypt";
             // 
             // menuHashRipeMD256
             // 
             menuHashRipeMD256.BackColor = SystemColors.MenuBar;
             menuHashRipeMD256.Name = "menuHashRipeMD256";
-            menuHashRipeMD256.Size = new Size(180, 22);
+            menuHashRipeMD256.Size = new Size(170, 22);
             menuHashRipeMD256.Text = "RipeMD256";
             // 
             // menuHashSeparator3
             // 
             menuHashSeparator3.BackColor = SystemColors.GradientInactiveCaption;
             menuHashSeparator3.Name = "menuHashSeparator3";
-            menuHashSeparator3.Size = new Size(177, 6);
+            menuHashSeparator3.Size = new Size(167, 6);
             // 
             // menuHashSha1
             // 
             menuHashSha1.BackColor = SystemColors.Menu;
             menuHashSha1.MergeAction = MergeAction.Insert;
             menuHashSha1.Name = "menuHashSha1";
-            menuHashSha1.Size = new Size(180, 22);
+            menuHashSha1.Size = new Size(170, 22);
             menuHashSha1.Text = "Sha1";
             // 
             // menuHashSha256
             // 
             menuHashSha256.BackColor = SystemColors.Menu;
             menuHashSha256.Name = "menuHashSha256";
-            menuHashSha256.Size = new Size(180, 22);
+            menuHashSha256.Size = new Size(170, 22);
             menuHashSha256.Text = "Sha256";
             // 
             // menuHashSha384
             // 
             menuHashSha384.BackColor = SystemColors.Menu;
             menuHashSha384.Name = "menuHashSha384";
-            menuHashSha384.Size = new Size(180, 22);
+            menuHashSha384.Size = new Size(170, 22);
             menuHashSha384.Text = "Sha384";
             // 
             // menuHashSha512
             // 
             menuHashSha512.BackColor = SystemColors.Menu;
             menuHashSha512.Name = "menuHashSha512";
-            menuHashSha512.Size = new Size(180, 22);
+            menuHashSha512.Size = new Size(170, 22);
             menuHashSha512.Text = "Sha512";
             // 
             // menuHashSeparator4
             // 
             menuHashSeparator4.BackColor = SystemColors.GradientInactiveCaption;
             menuHashSeparator4.Name = "menuHashSeparator4";
-            menuHashSeparator4.Size = new Size(177, 6);
+            menuHashSeparator4.Size = new Size(167, 6);
             // 
             // menuHashSCrypt
             // 
             menuHashSCrypt.BackColor = SystemColors.MenuBar;
             menuHashSCrypt.Name = "menuHashSCrypt";
-            menuHashSCrypt.Size = new Size(180, 22);
+            menuHashSCrypt.Size = new Size(170, 22);
             menuHashSCrypt.Text = "S-Crypt";
             // 
             // menuHashTupleHash
             // 
             menuHashTupleHash.BackColor = SystemColors.MenuBar;
             menuHashTupleHash.Name = "menuHashTupleHash";
-            menuHashTupleHash.Size = new Size(180, 22);
+            menuHashTupleHash.Size = new Size(170, 22);
             menuHashTupleHash.Text = "TupleHash";
             // 
             // menuHashWhirlpool
             // 
             menuHashWhirlpool.BackColor = SystemColors.MenuBar;
             menuHashWhirlpool.Name = "menuHashWhirlpool";
-            menuHashWhirlpool.Size = new Size(180, 22);
+            menuHashWhirlpool.Size = new Size(170, 22);
             menuHashWhirlpool.Text = "Whirlpool";
             // 
             // optionsToolStripMenuItem
@@ -824,6 +822,14 @@ namespace EU.CqrXs.Gui.Forms
             menuFileSettingsItemSaveSettingsToJson.Size = new Size(346, 22);
             menuFileSettingsItemSaveSettingsToJson.Text = "Save Settings to json file";
             // 
+            // menuItemIncludeStreamCiphers
+            // 
+            menuItemIncludeStreamCiphers.BackColor = SystemColors.Menu;
+            menuItemIncludeStreamCiphers.CheckOnClick = true;
+            menuItemIncludeStreamCiphers.Name = "menuItemIncludeStreamCiphers";
+            menuItemIncludeStreamCiphers.Size = new Size(346, 22);
+            menuItemIncludeStreamCiphers.Text = "Include StreamCiphers";
+            // 
             // menuOptionsMenuVisualModes
             // 
             menuOptionsMenuVisualModes.BackColor = SystemColors.MenuBar;
@@ -838,7 +844,7 @@ namespace EU.CqrXs.Gui.Forms
             menuVisualModesItemClassic.BackColor = SystemColors.Menu;
             menuVisualModesItemClassic.ForeColor = SystemColors.MenuText;
             menuVisualModesItemClassic.Name = "menuVisualModesItemClassic";
-            menuVisualModesItemClassic.Size = new Size(180, 22);
+            menuVisualModesItemClassic.Size = new Size(130, 22);
             menuVisualModesItemClassic.Text = "Classic";
             // 
             // menuVisualModesItemDark
@@ -846,7 +852,7 @@ namespace EU.CqrXs.Gui.Forms
             menuVisualModesItemDark.BackColor = SystemColors.Menu;
             menuVisualModesItemDark.ForeColor = SystemColors.MenuText;
             menuVisualModesItemDark.Name = "menuVisualModesItemDark";
-            menuVisualModesItemDark.Size = new Size(180, 22);
+            menuVisualModesItemDark.Size = new Size(130, 22);
             menuVisualModesItemDark.Text = "Dark";
             // 
             // menuVisualModesItemSystem
@@ -854,7 +860,7 @@ namespace EU.CqrXs.Gui.Forms
             menuVisualModesItemSystem.BackColor = SystemColors.Menu;
             menuVisualModesItemSystem.ForeColor = SystemColors.MenuText;
             menuVisualModesItemSystem.Name = "menuVisualModesItemSystem";
-            menuVisualModesItemSystem.Size = new Size(180, 22);
+            menuVisualModesItemSystem.Size = new Size(130, 22);
             menuVisualModesItemSystem.Text = "System";
             // 
             // menuSerialize
@@ -999,7 +1005,7 @@ namespace EU.CqrXs.Gui.Forms
             pictureBoxHash.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             pictureBoxHash.BackColor = SystemColors.Control;
             pictureBoxHash.Image = Properties.Resources.a_hash1;
-            pictureBoxHash.Location = new Point(6, 104);
+            pictureBoxHash.Location = new Point(6, 60);
             pictureBoxHash.Margin = new Padding(1);
             pictureBoxHash.Name = "pictureBoxHash";
             pictureBoxHash.Size = new Size(34, 26);
@@ -1012,11 +1018,11 @@ namespace EU.CqrXs.Gui.Forms
             textBoxHash.BackColor = SystemColors.Control;
             textBoxHash.Font = new Font("Lucida Sans Typewriter", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
             textBoxHash.ForeColor = SystemColors.GrayText;
-            textBoxHash.Location = new Point(48, 105);
+            textBoxHash.Location = new Point(48, 61);
             textBoxHash.Margin = new Padding(1);
             textBoxHash.Name = "textBoxHash";
             textBoxHash.ReadOnly = true;
-            textBoxHash.Size = new Size(823, 22);
+            textBoxHash.Size = new Size(949, 22);
             textBoxHash.TabIndex = 9;
             // 
             // buttonSetPipeline
@@ -1170,23 +1176,6 @@ namespace EU.CqrXs.Gui.Forms
             buttonHashPipe.UseVisualStyleBackColor = false;
             buttonHashPipe.Click += Hash_Pipe_Click;
             // 
-            // radioButtonListHash
-            // 
-            radioButtonListHash.BackColor = SystemColors.Control;
-            radioButtonListHash.BorderStyle = BorderStyle.None;
-            radioButtonListHash.Font = new Font("Lucida Sans Typewriter", 9F);
-            radioButtonListHash.ForeColor = SystemColors.ControlText;
-            radioButtonListHash.FormattingEnabled = true;
-            radioButtonListHash.HorizontalExtent = 1;
-            radioButtonListHash.Items.AddRange(new object[] { "BCrypt", "Blake2xs", "CShake", "Dstu7564", "Empty", "Hex", "MD5", "OpenBSDCrypt", "RipeMD256", "SCrypt", "Sha1", "Sha256", "Sha384", "Sha512", "TupleHash", "Whirlpool" });
-            radioButtonListHash.Location = new Point(6, 64);
-            radioButtonListHash.Margin = new Padding(1);
-            radioButtonListHash.MultiColumn = true;
-            radioButtonListHash.Name = "radioButtonListHash";
-            radioButtonListHash.Size = new Size(996, 34);
-            radioButtonListHash.Sorted = true;
-            radioButtonListHash.TabIndex = 7;
-            // 
             // labelInfoMessage
             // 
             labelInfoMessage.BackColor = SystemColors.Info;
@@ -1250,7 +1239,7 @@ namespace EU.CqrXs.Gui.Forms
             groupBoxFiles.AllowDrop = true;
             groupBoxFiles.BackColor = SystemColors.Control;
             groupBoxFiles.Font = new Font("Lucida Sans Typewriter", 8F);
-            groupBoxFiles.Location = new Point(0, 176);
+            groupBoxFiles.Location = new Point(0, 134);
             groupBoxFiles.Margin = new Padding(1);
             groupBoxFiles.Name = "groupBoxFiles";
             groupBoxFiles.Padding = new Padding(1);
@@ -1270,7 +1259,7 @@ namespace EU.CqrXs.Gui.Forms
             panelPipe.Controls.Add(comboBoxCompression);
             panelPipe.Controls.Add(comboBoxEncoding);
             panelPipe.ForeColor = SystemColors.GrayText;
-            panelPipe.Location = new Point(1, 136);
+            panelPipe.Location = new Point(1, 92);
             panelPipe.Margin = new Padding(1);
             panelPipe.Name = "panelPipe";
             panelPipe.Size = new Size(1008, 38);
@@ -1285,7 +1274,7 @@ namespace EU.CqrXs.Gui.Forms
             panelButtonsMessage.Controls.Add(buttonEncrypt);
             panelButtonsMessage.Controls.Add(buttonRandomText);
             panelButtonsMessage.Controls.Add(labelInfoMessage);
-            panelButtonsMessage.Location = new Point(1, 336);
+            panelButtonsMessage.Location = new Point(1, 297);
             panelButtonsMessage.Margin = new Padding(1);
             panelButtonsMessage.Name = "panelButtonsMessage";
             panelButtonsMessage.Size = new Size(1008, 40);
@@ -1295,52 +1284,27 @@ namespace EU.CqrXs.Gui.Forms
             // 
             tabControlWithHexSrc.BackColor = SystemColors.Control;
             tabControlWithHexSrc.Font = new Font("Lucida Sans Typewriter", 9F);
-            tabControlWithHexSrc.Location = new Point(1, 380);
+            tabControlWithHexSrc.Location = new Point(1, 340);
             tabControlWithHexSrc.Margin = new Padding(1);
             tabControlWithHexSrc.MaxLength = 1048576;
             tabControlWithHexSrc.Multiline = true;
             tabControlWithHexSrc.Name = "tabControlWithHexSrc";
             tabControlWithHexSrc.ScrollBars = ScrollBars.Vertical;
-            tabControlWithHexSrc.Size = new Size(500, 306);
+            tabControlWithHexSrc.Size = new Size(500, 346);
             tabControlWithHexSrc.TabIndex = 40;
             // 
             // tabControlWithHexDest
             // 
             tabControlWithHexDest.BackColor = SystemColors.Control;
             tabControlWithHexDest.Font = new Font("Lucida Console", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            tabControlWithHexDest.Location = new Point(507, 380);
+            tabControlWithHexDest.Location = new Point(507, 340);
             tabControlWithHexDest.Margin = new Padding(1);
             tabControlWithHexDest.MaxLength = 1048576;
             tabControlWithHexDest.Multiline = true;
             tabControlWithHexDest.Name = "tabControlWithHexDest";
             tabControlWithHexDest.ScrollBars = ScrollBars.Vertical;
-            tabControlWithHexDest.Size = new Size(500, 306);
+            tabControlWithHexDest.Size = new Size(500, 346);
             tabControlWithHexDest.TabIndex = 46;
-            // 
-            // comboBoxCipherModes
-            // 
-            comboBoxCipherModes.BackColor = SystemColors.Control;
-            comboBoxCipherModes.DropDownStyle = ComboBoxStyle.DropDownList;
-            comboBoxCipherModes.DropDownWidth = 144;
-            comboBoxCipherModes.Font = new Font("Lucida Sans Typewriter", 10F);
-            comboBoxCipherModes.FormattingEnabled = true;
-            comboBoxCipherModes.Items.AddRange(new object[] { "None", "Base16", "Hex16", "Base32", "Hex32", "Base64", "Uu", "Xx" });
-            comboBoxCipherModes.Location = new Point(876, 105);
-            comboBoxCipherModes.Margin = new Padding(1);
-            comboBoxCipherModes.MaxDropDownItems = 32;
-            comboBoxCipherModes.Name = "comboBoxCipherModes";
-            comboBoxCipherModes.Size = new Size(121, 23);
-            comboBoxCipherModes.TabIndex = 47;
-            // 
-            // menuItemIncludeStreamCiphers
-            // 
-            menuItemIncludeStreamCiphers.BackColor = SystemColors.Menu;
-            menuItemIncludeStreamCiphers.Checked = false;
-            menuItemIncludeStreamCiphers.CheckOnClick = true;
-            menuItemIncludeStreamCiphers.CheckState = CheckState.Unchecked;
-            menuItemIncludeStreamCiphers.Name = "menuItemIncludeStreamCiphers";
-            menuItemIncludeStreamCiphers.Size = new Size(346, 22);
-            menuItemIncludeStreamCiphers.Text = "Include StreamCiphers";
             // 
             // EncryptFormAeadCipher
             // 
@@ -1348,7 +1312,6 @@ namespace EU.CqrXs.Gui.Forms
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.Control;
             ClientSize = new Size(1008, 729);
-            Controls.Add(comboBoxCipherModes);
             Controls.Add(tabControlWithHexDest);
             Controls.Add(tabControlWithHexSrc);
             Controls.Add(panelButtonsMessage);
@@ -1356,7 +1319,6 @@ namespace EU.CqrXs.Gui.Forms
             Controls.Add(groupBoxFiles);
             Controls.Add(progressBar);
             Controls.Add(statusStrip);
-            Controls.Add(radioButtonListHash);
             Controls.Add(buttonHashPipe);
             Controls.Add(buttonSetPipeline);
             Controls.Add(textBoxHash);
@@ -1400,7 +1362,6 @@ namespace EU.CqrXs.Gui.Forms
         protected internal Button buttonSetPipeline;
         protected internal ComboBox comboBoxCompression;
         protected internal Button buttonHashPipe;
-        protected internal Controls.RadioButtonList radioButtonListHash;
         protected internal MenuStrip menuStripEncrypt;
         protected internal ToolStripMenuItem toolMenuMain;
         protected internal ToolStripMenuItem menuFileOpen;
@@ -1498,7 +1459,6 @@ namespace EU.CqrXs.Gui.Forms
         private ToolStripMenuItem menuCipherModeItemEAX;
         private ToolStripMenuItem menuCipherModeItemECB;
         private ToolStripMenuItem menuCipherModeItemGOFB;
-        protected internal ComboBox comboBoxCipherModes;
         internal ToolStripMenuItem menuEncAscii85;
         internal ToolStripMenuItem menuHashEmpty;
         private ToolStripSeparator menuHashSeparator0;

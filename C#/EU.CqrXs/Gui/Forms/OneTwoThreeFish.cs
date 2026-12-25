@@ -539,13 +539,8 @@ namespace EU.CqrXs.Gui.Forms
         /// <param name="e">EventArgs e</param>
         protected internal void RandomText_Click(object sender, EventArgs e)
         {
-            string[] fortunes = ResReader.GetFortunes();
-            if (fortunes.Length > 0)
-            {
-                Random rand = new Random(DateTime.Now.Millisecond + DateTime.Now.Second);
-                int rIdx = rand.Next(0, fortunes.Length - 1);
-                this.tabControlWithHexSrc.Text = fortunes[rIdx];
-            }
+            string aFortune = ResReader.GetNextFortune();
+            this.tabControlWithHexSrc.Text = aFortune;
         }
 
         /// <summary>

@@ -257,8 +257,9 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.Vmpc:
                 case CipherEnum.VmpcKsa3:
                     return true;
+                default: 
+                    return false;
             }
-            return false;
         }
        
 
