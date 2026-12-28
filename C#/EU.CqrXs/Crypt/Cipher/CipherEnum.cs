@@ -217,7 +217,7 @@ namespace EU.CqrXs.Crypt.Cipher
                 case CipherEnum.RC2Wrap: return 'o';
 
                 case CipherEnum.Rfc3211Wrap: return 'x';
-                case CipherEnum.Rfc5649Wrap: return 'X';
+                case CipherEnum.Rfc5649Wrap: return 'y';
                 case CipherEnum.AsconAead128: return 'Y';
                 // case CipherEnum.Ff3_1Fpe: return 'y';
 
