@@ -235,9 +235,9 @@
             android:layout_column="0">
             <ImageView
                 android:id="@+id/imgViewCipherPipe"
-                android:layout_width="600dp"
-                android:layout_height="84dp"
-                android:layout_marginTop="2dp"
+                android:layout_width="match_parent"
+                android:layout_height="180px"
+                android:layout_marginTop="1dp"
                 android:scaleX="1"
                 android:scaleY="1"
                 android:src="@drawable/cipherpipeblank"

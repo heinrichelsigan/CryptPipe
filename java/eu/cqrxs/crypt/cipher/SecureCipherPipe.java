@@ -353,7 +353,7 @@ public class SecureCipherPipe extends CipherPipe {
 
             default:
 				// if (cipherAlgo != CipherEnum.XTea) {
-                    decryptBytes = new BlockCipherBC(cpParams, false).decrypt(cipherBytes);
+                    decryptBytes = new BlockCipherBC(cpParams, false).decrypt(cipherBytes, true);
                 //else {
                 //    CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
                 //    decryptBytes = cryptBounceCastle.decrypt(cipherBytes);

@@ -544,7 +544,7 @@ public class BlockCipherBC implements BlockCipher {
      * @param cipherData encrypted byte[] arrey
      * @return decrypted plain byte[] data
      */
-    public byte[] decrypt(byte[] cipherData) {
+    public byte[] decrypt(byte[] cipherData, boolean isSecurePipe) {
 
         int outputSize = padBufBlockChiph.getOutputSize(cipherData.length);
         int finalSize = outputSize;
@@ -576,10 +576,15 @@ public class BlockCipherBC implements BlockCipher {
         finalSize = result + endelta;
         DbgWriter.msg(String.format("%-15s %d => %d", "DeCrypt", cipherData.length, finalSize), false);
 
-        return cryptoBlockCipher.getAlgorithmName() == "RC564" ||
-                cryptoBlockCipher.getAlgorithmName() == "RC5-64" ?
-                EnDeCodeHelper.getBytesTrimNulls(plainData) :
-                CryptHelper.stretchCutToLength(plainData, finalSize);
+
+        if (cryptoBlockCipher.getAlgorithmName() == "RC564" ||
+            cryptoBlockCipher.getAlgorithmName() == "RC5-64")
+            EnDeCodeHelper.getBytesTrimNulls(plainData);
+
+        if (isSecurePipe)
+            CryptHelper.stretchCutToLength(plainData, finalSize + 1);
+
+        return CryptHelper.stretchCutToLength(plainData, finalSize);
 
         // return plainData;
     }

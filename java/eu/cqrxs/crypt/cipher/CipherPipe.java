@@ -418,7 +418,8 @@ public class CipherPipe {
             String secretKey,
             String hash,
             KeyHash keyHash,
-            CipherMode2 cmode2)
+            CipherMode2 cmode2,
+            boolean isGzip)
             throws InvalidCipherTextException {
         if (secretKey == null || secretKey.length() == 0)
             throw new IllegalArgumentException("seretkey");
@@ -513,7 +514,7 @@ public class CipherPipe {
             case ZenMatrix2:
             default:
                 //if (cipherAlgo == CipherEnum.XTea)
-                    decryptBytes =  new BlockCipherBC(cpParams, false).decrypt(cipherBytes);
+                    decryptBytes =  new BlockCipherBC(cpParams, false).decrypt(cipherBytes, isGzip);
                 //}
                 //else {
                 //    CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
@@ -594,10 +595,12 @@ public class CipherPipe {
         cipherHash = hash;
 		cMode2 = cmode2;
 
+        if (zType == ZipType.GZip)
+
         DbgWriter.msg(String.format("%-16s %d", "D", cipherBytes.length), false);
         byte[] decryptedBytes = new byte[cipherBytes.length];
         for (CipherEnum cipher : getOutPipe()) {
-            decryptedBytes = decryptBytesFast(cipherBytes, cipher, cipherKey, cipherHash, getKeyHash(), cmode2);
+            decryptedBytes = decryptBytesFast(cipherBytes, cipher, cipherKey, cipherHash, getKeyHash(), cmode2, (zType == ZipType.GZip));
             cipherBytes = decryptedBytes;
             stageSize[stageCnt++] = decryptedBytes.length;
         }
