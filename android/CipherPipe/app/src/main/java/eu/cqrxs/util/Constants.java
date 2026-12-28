@@ -28,9 +28,9 @@ public class Constants {
 	public final static  int PIPE_MODULO_ALL = 0x30;
 
 
-	public final static  int ANDROID_PIPE_IMG_HEIGHT =  40;
-	public final static  int ANDROID_PIPE_IMG_WIDTH = 360; // 960;
-	public final static  int ANDROID_PIPE_IMG_WIDTH_OFFSET = 36; // 57
+	public final static  int ANDROID_PIPE_IMG_HEIGHT =  168;
+	public final static  int ANDROID_PIPE_IMG_WIDTH = 1700; // 960;
+	public final static  int ANDROID_PIPE_IMG_WIDTH_OFFSET = 150; // 57
 
 	public final static boolean CQR_ENCRYPT = true;
 	public final static boolean ZEN_MATRIX_SYMMETRIC = false;

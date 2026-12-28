@@ -47,6 +47,8 @@ public class CipherPipe {
     protected String cipherKey = "", cipherHash = "";
     protected ZipType zType = ZipType.None;
     protected CipherEnum[] inPipe;
+    public long[] stageSize = new long[11];
+    public int stageCnt = 0;
     protected EncodeEnum  encodeType = EncodeEnum.Base64;
     protected KeyHash kHash = KeyHash.Hex;
     protected CipherMode2 cMode2 = CipherMode2.ECB;
@@ -554,11 +556,11 @@ public class CipherPipe {
         byte[] encryptedBytes = new byte[inBytes.length];
         System.arraycopy(inBytes, 0, encryptedBytes, 0, inBytes.length);
 
-        DbgWriter.msg(String.format("%-16s %d", "e", inBytes.length), false);
         for (CipherEnum cipher : inPipe)
         {
             encryptedBytes = encryptBytesFast(inBytes, cipher, cipherKey, cipherHash, getKeyHash(), cmode2);
             inBytes = encryptedBytes;
+            stageSize[stageCnt++] = inBytes.length;
         }
         DbgWriter.msg(String.format("%-16s %d", "E", inBytes.length), false);
 
@@ -597,6 +599,7 @@ public class CipherPipe {
         for (CipherEnum cipher : getOutPipe()) {
             decryptedBytes = decryptBytesFast(cipherBytes, cipher, cipherKey, cipherHash, getKeyHash(), cmode2);
             cipherBytes = decryptedBytes;
+            stageSize[stageCnt++] = decryptedBytes.length;
         }
         DbgWriter.msg(String.format("%-16s %d", "d", cipherBytes.length), false);
 
@@ -714,13 +717,18 @@ public class CipherPipe {
         zType = zipBefore;
         encodeType = encoding;
 		cMode2 = cmode2;
-		
+        stageCnt = 0;
+        stageSize = new long[11];
+        stageSize[stageCnt++] = inBytes.length;
+
         try {
             byte[] zippedBytes = (zipBefore != ZipType.None) ? zipBefore.zip(inBytes) : inBytes;
             inBytes = zippedBytes;
         } catch (Exception exZip) {
             DbgWriter.msgex(exZip, true);
         }
+
+        stageSize[stageCnt++] = inBytes.length;
         // perform multi crypt pipe stages
         byte[] encryptedBytes = merryGoRoundEncrpyt(inBytes, cryptKey, hashIv, cMode2);
 

@@ -989,6 +989,7 @@ public class CipherPipe {
         int xoffset = 0, zoffset = Constants.ANDROID_PIPE_IMG_WIDTH_OFFSET;
         Paint paint = new Paint();
 
+
         Bitmap combined = Bitmap.createBitmap(width, h, Bitmap.Config.ARGB_8888);
         // paint both images, preserving the alpha channels
         Canvas cv = new Canvas(combined);
