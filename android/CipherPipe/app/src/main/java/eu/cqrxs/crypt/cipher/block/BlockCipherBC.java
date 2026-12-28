@@ -579,10 +579,10 @@ public class BlockCipherBC implements BlockCipher {
         if (cryptoBlockCipher.getAlgorithmName() == "RC564" ||
                 cryptoBlockCipher.getAlgorithmName() == "RC5-64")
             return EnDeCodeHelper.getBytesTrimNulls(plainData);
-        if (isSecurePipe)
+        if (!isSecurePipe)
             return CryptHelper.stretchCutToLength(plainData, finalSize + 1);
 
-        return CryptHelper.stretchCutToLength(plainData, finalSize);
+        return  plainData;
 
         // return plainData;
     }
