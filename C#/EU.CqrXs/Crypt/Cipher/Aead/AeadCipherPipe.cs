@@ -130,6 +130,8 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             zType = ZipType.None;
             kHash = KeyHash.Empty;
             CMode2 = CipherModeExtensions.defaultCipherMode2;
+            stages = new long[11];
+            stageIdx = 0;
         }
 
 
@@ -157,6 +159,8 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             zType = zpType;
             kHash = kh;
             CMode2 = cmode2;
+            stages = new long[11];
+            stageIdx = 0;
         }
 
         /// <summary>
@@ -198,6 +202,8 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             kHash = kh;
             zType = zpType;
             CMode2 = cmode2;
+            stages = new long[11];
+            stageIdx = 0;
         }
 
         /// <summary>
@@ -249,7 +255,8 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             encodeType = encType;
             kHash = kh;
             CMode2 = cmode2;
-
+            stages = new long[11];
+            stageIdx = 0;
         }
 
         /// <summary>
@@ -565,6 +572,7 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             {
                 encryptedBytes = EncryptBytesFast(inBytes, cipher, cipherKey, cipherHash, KHash, CMode2);
                 inBytes = encryptedBytes;
+                stages[stageIdx++] = encryptedBytes.LongLength;
 #if STAGE_DICT_PIPE_DBG
                     stageDictionary.Add(cipher, encryptedBytes);
 #endif
@@ -604,6 +612,7 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             {
                 decryptedBytes = DecryptBytesFast(cipherBytes, cipher, cipherKey, cipherHash, KHash, cmode2);
                 cipherBytes = decryptedBytes;
+                stages[stageIdx++] = decryptedBytes.LongLength;
 #if STAGE_DICT_PIPE_DBG
                     stageDictionary.Add(cipher, cipherBytes);
 #endif
@@ -624,21 +633,29 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
         /// GenerateEncryptPipeImage - generates image for symmetric cipher encryption pipeline
         /// </summary>
         /// <returns><see cref="Image">the image</see></returns>
-        public override Image GenerateEncryptPipeImage()
+        public override Image GenerateEncryptPipeImage(bool showBytes = false)
         {
             System.Drawing.Bitmap mergeimg = new Bitmap(Properties.Resource.BlankEncrypt_640x108, new Size(Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT)), ximage;
             System.Drawing.Bitmap? gifStartImage = new Bitmap(Properties.Resource.BlankEncrypt_640x108, new Size(Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT));
             List<Bitmap> bitmaps = new List<Bitmap>();
-
-            string bmpName = "";
+            
+            string bmpName = ""; stageIdx = 0;
+            Color gcol = ColorTranslator.FromHtml("#aaccee");
+            Font gFont = new Font("Microsoft Sans Serif", 10, FontStyle.Regular);
+            SolidBrush gBrush = new SolidBrush(gcol);
+            StringFormat gFormat = new StringFormat();
+            gFormat.FormatFlags = StringFormatFlags.NoWrap;
+            float gy = 93.0F;
+            string gString = "";
             int w = Constants.PIPE_IMG_WIDTH_OFFSET, offset = 0, startset = 0;
+            int ws = Constants.PIPE_IMG_WIDTH_OFFSET_START_END;
+
             if (this.ZType != ZipType.None)
             {
                 using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(mergeimg))
-                {
-                    w = Constants.PIPE_IMG_WIDTH_OFFSET;
-                    ximage = new Bitmap(Properties.Resource.block_arrow_right_zip, new Size(64, 64));
-                    g.DrawImage(ximage, new System.Drawing.Rectangle(0, 20, w, 64));
+                {                    
+                    ximage = new Bitmap(Properties.Resource.block_arrow_right_zip, new Size(ws, 64));
+                    g.DrawImage(ximage, new System.Drawing.Rectangle(0, 20, ws, 64));
                     string drawString = this.ZType.ToString();
                     Font drawFont = new Font("Microsoft Sans Serif", 12, FontStyle.Bold);
                     SolidBrush drawBrush = new SolidBrush(ColorTranslator.FromHtml("#df0fef"));
@@ -647,8 +664,16 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
                     StringFormat drawFormat = new StringFormat();
                     drawFormat.FormatFlags = StringFormatFlags.FitBlackBox;
                     g.DrawString(drawString, drawFont, drawBrush, x, y, drawFormat);
-                    offset += w;
-                    startset += w;
+                    offset += ws;
+                    startset += ws;
+
+                    if (showBytes)
+                    {
+                        gString = ShowBytes(stages[stageIdx++]);
+                        gFormat = new StringFormat();
+                        gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                        g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
+                    }
                 }
                 gifStartImage = new Bitmap(mergeimg, Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT);
                 bitmaps.Add(gifStartImage);
@@ -670,6 +695,15 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
                     object obj = Properties.Resource.ResourceManager.GetObject(bmpName, CultureInfo.CurrentCulture);
                     ximage = new Bitmap(((System.Drawing.Bitmap)(obj)));
                     g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, w, 64));
+
+                    if (showBytes)
+                    {
+                        gString = ShowBytes(stages[stageIdx++]);
+                        gFormat = new StringFormat();
+                        gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                        g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
+                    }
+
                     offset += w;
                 }
                 if (gifStartImage == null)
@@ -694,9 +728,9 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
                         case 0: y = 0.5F; break;
                         case 1: x = offset - 1.0F; y = 79F; break;
                         case 2: x = offset - 1.5F; y = 2F; break;
-                        case 3: x = offset - 2.0F; y = 80F; break;
+                        case 3: x = offset - 2.0F; y = 79F; break;
                         case 4: x = offset - 2.5F; y = 4F; break;
-                        case 5: x = offset - 3.0F; y = 80F; break;
+                        case 5: x = offset - 3.0F; y = 79F; break;
                         case 6: x = offset - 3.5F; y = 0.5F; break;
                         case 7: x = offset - 4.0F; y = 79F; break;
                         default: y = 1F + ((i % 4) * 23.0F); break;
@@ -704,6 +738,7 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
                     StringFormat drawFormat = new StringFormat();
                     drawFormat.FormatFlags = StringFormatFlags.FitBlackBox;
                     g.DrawString(drawString, drawFont, drawBrush, x, y, drawFormat);
+
                     offset += w;
                 }
             }
@@ -712,9 +747,8 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             {
                 using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(mergeimg))
                 {
-                    w = Constants.PIPE_IMG_WIDTH_OFFSET;
-                    ximage = new Bitmap(Properties.Resource.encoding_right_end_0, new Size(64, 64));
-                    g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, w, 64));
+                    ximage = new Bitmap(Properties.Resource.encoding_right_end_0, new Size(ws, 64));
+                    g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, ws, 64));
                     string drawString = this.EncodeType.ToString();
                     Font drawFont = new Font("Microsoft Sans Serif", 11, FontStyle.Bold);
                     SolidBrush drawBrush = new SolidBrush(ColorTranslator.FromHtml("#bf0fef"));
@@ -723,6 +757,16 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
                     StringFormat drawFormat = new StringFormat();
                     drawFormat.FormatFlags = StringFormatFlags.FitBlackBox;
                     g.DrawString(drawString, drawFont, drawBrush, x, y, drawFormat);
+
+                    if (showBytes)
+                    {
+                        gString = ShowBytes(stages[stageIdx++]);
+                        gFormat = new StringFormat();
+                        gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                        g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
+                    }
+
+                    offset += ws;
                 }
             }
 
@@ -732,16 +776,13 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
             #region commented out animated gif encoder
             using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(gifStartImage))
             {
-                Color gcol = ColorTranslator.FromHtml("#90b0a0");
-                string gString = this.CipherBytesString;
-                Font gFont = new Font("Microsoft Sans Serif", 10, FontStyle.Regular);
-                SolidBrush gBrush = new SolidBrush(gcol);
-                float gx = 0.0F;
-                float gy = 93.0F;
-                StringFormat gFormat = new StringFormat();
-                gFormat.FormatFlags = StringFormatFlags.NoWrap;
-                g.DrawString(gString, gFont, gBrush, gx, gy, gFormat);
-
+                if (showBytes)
+                {
+                    gString = ShowBytes(stages[stageIdx++]);
+                    gFormat = new StringFormat();
+                    gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                    g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
+                }
 
                 Color scol = ColorTranslator.FromHtml("#809070");
                 string sString = this.PipeString;
@@ -762,19 +803,30 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
         /// GenerateDecryptPipeImage generates an image for decrypt symmetric cipher pipeline 
         /// </summary>
         /// <returns><see cref="Image">the image</see></returns>
-        public override Image GenerateDecryptPipeImage()
+        public override Image GenerateDecryptPipeImage(bool showBytes = false)
         {
             System.Drawing.Bitmap mergeimg = new Bitmap(Properties.Resource.BlankDecrypt_640x108, new Size(Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT)), ximage;
             // mergeimg = new Bitmap(Constants.PIPE_IMG_WIDTH,  Constants.PIPE_IMG_HEIGHT);
-            string bmpName = "";
+            string bmpName = ""; stageIdx = 0;
+            Color gcol = ColorTranslator.FromHtml("#aaccee");
+            Font gFont = new Font("Microsoft Sans Serif", 10, FontStyle.Regular);
+            SolidBrush gBrush = new SolidBrush(gcol);
+            StringFormat gFormat = new StringFormat();
+            gFormat.FormatFlags = StringFormatFlags.NoWrap;
+            float gy = 93.0F;
+            string gString = "";
+
+            int w = Constants.PIPE_IMG_WIDTH_OFFSET, offset = 0, startset = 0;
+            int ws = Constants.PIPE_IMG_WIDTH_OFFSET_START_END;
+
             using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(mergeimg))
             {
-                int w = Constants.PIPE_IMG_WIDTH_OFFSET, offset = 0, startset = 0;
+                
                 if (this.EncodeType != EU.CqrXs.Crypt.EnDeCoding.EncodingType.None)
                 {
                     w = Constants.PIPE_IMG_WIDTH_OFFSET;
-                    ximage = new Bitmap(Properties.Resource.encoding_right_0, new Size(64, 64));
-                    g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, w, 64));
+                    ximage = new Bitmap(Properties.Resource.encoding_right_0, new Size(ws, 64));
+                    g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, ws, 64));
                     string drawString = this.EncodeType.ToString();
                     Font drawFont = new Font("Microsoft Sans Serif", 12, FontStyle.Regular);
                     SolidBrush drawBrush = new SolidBrush(ColorTranslator.FromHtml("#fa0ade"));
@@ -783,8 +835,17 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
                     StringFormat drawFormat = new StringFormat();
                     drawFormat.FormatFlags = StringFormatFlags.FitBlackBox;
                     g.DrawString(drawString, drawFont, drawBrush, x, y, drawFormat);
-                    offset += w;
-                    startset += w;
+
+                    if (showBytes)
+                    {
+                        gString = ShowBytes(stages[stageIdx++]);
+                        gFormat = new StringFormat();
+                        gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                        g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
+                    }
+
+                    offset += ws;
+                    startset += ws;
                 }
 
                 for (int i = 0; (i < this.OutPipe.Length); i++)
@@ -802,6 +863,15 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
                     object obj = Properties.Resource.ResourceManager.GetObject(bmpName, CultureInfo.CurrentCulture);
                     ximage = new Bitmap(((System.Drawing.Bitmap)(obj)), new Size(64, 64));
                     g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, w, 64));
+
+                    if (showBytes)
+                    {
+                        gString = ShowBytes(stages[stageIdx++]);
+                        gFormat = new StringFormat();
+                        gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                        g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
+                    }
+
                     offset += w;
                 }
 
@@ -821,9 +891,9 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
                         case 0: y = 1.5F; y = 2.5F; break;
                         case 1: x = offset - 1.0F; y = 79F; break;
                         case 2: x = offset - 1.5F; y = 1F; break;
-                        case 3: x = offset - 2.0F; y = 81F; break;
+                        case 3: x = offset - 2.0F; y = 79F; break;
                         case 4: x = offset - 2.5F; y = 2F; break;
-                        case 5: x = offset - 3.0F; y = 80F; break;
+                        case 5: x = offset - 3.0F; y = 79F; break;
                         case 6: x = offset - 3.5F; y = 1.0F; break;
                         case 7: x = offset - 4.0F; y = 79F; break;
                         default: y = 1F + ((i % 4) * 23.0F); break;
@@ -836,9 +906,8 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
 
                 if (this.ZType != ZipType.None)
                 {
-                    w = Constants.PIPE_IMG_WIDTH_OFFSET;
-                    ximage = new Bitmap(Properties.Resource.compress_right_end_0, new Size(64, 64));
-                    g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, w, 64));
+                    ximage = new Bitmap(Properties.Resource.compress_right_end_0, new Size(ws, 64));
+                    g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, ws, 64));
                     string drawString = this.ZType.GetUnzipString();
                     Font drawFont = new Font("Microsoft Sans Serif", 12, FontStyle.Regular);
                     SolidBrush drawBrush = new SolidBrush(ColorTranslator.FromHtml("#fa0ade"));
@@ -847,19 +916,26 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
                     StringFormat drawFormat = new StringFormat();
                     drawFormat.FormatFlags = StringFormatFlags.FitBlackBox;
                     g.DrawString(drawString, drawFont, drawBrush, x, y, drawFormat);
-                    offset += w;
+
+                    if (showBytes)
+                    {
+                        gString = ShowBytes(stages[stageIdx++]);
+                        gFormat = new StringFormat();
+                        gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                        g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
+                    }
+
+                    offset += ws;
                 }
 
                 #region comment
-                Color gcol = ColorTranslator.FromHtml("#90b0a0");
-                string gString = this.CipherBytesString;
-                Font gFont = new Font("Microsoft Sans Serif", 10, FontStyle.Regular);
-                SolidBrush gBrush = new SolidBrush(gcol);
-                float gx = 0.0F;
-                float gy = 93.0F;
-                StringFormat gFormat = new StringFormat();
-                gFormat.FormatFlags = StringFormatFlags.NoWrap;
-                g.DrawString(gString, gFont, gBrush, gx, gy, gFormat);
+                if (showBytes)
+                {
+                    gString = ShowBytes(stages[stageIdx++]);
+                    gFormat = new StringFormat();
+                    gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                    g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
+                }
 
                 Color scol = ColorTranslator.FromHtml("#809070");
                 string sString = this.PipeString;
@@ -880,13 +956,6 @@ namespace EU.CqrXs.Crypt.Cipher.Aead
 #pragma warning restore CA1416 // Validate platform compatibility
 
         #endregion graphics bmp creation
-
-        #region old code out commented
-        //public static CipherEnum SymmCipherToCipher(SymmCipherEnum sCipher)
-        //{
-        //    return sCipher.ToCipherEnum();
-        //}
-        #endregion old code out commented
 
     }
 

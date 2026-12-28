@@ -8,6 +8,8 @@ using EU.CqrXs.Gui.Sound;
 using EU.CqrXs.Util;
 using EU.CqrXs.Zip;
 using System.Diagnostics;
+using System.Net;
+using System.Text;
 
 namespace EU.CqrXs.Gui.Forms
 {
@@ -358,7 +360,28 @@ namespace EU.CqrXs.Gui.Forms
         /// GetEmailFromRegistry reads user email address from registry database
         /// </summary>
         /// <returns>user email adddress or anonymous ftp.cdrom.com</returns>
-        public string GetEmailFromRegistry() => RegistryAccessor.GetEmailFromRegistry();
+        public string GetEmailFromRegistry()
+        {
+            Task<string> task = Task<string>.Run<string>(async () => await GetEmailOrIpAsync());
+            return task.Result;
+        }
+
+        public async Task<string> GetEmailOrIpAsync()
+        {
+            string keyFromSession = (string)AppDomain.CurrentDomain.GetData(Constants.PIPE_KEY_ID);
+            if (!string.IsNullOrEmpty(keyFromSession))
+                return keyFromSession;
+
+            string email = RegistryAccessor.GetEmailFromRegistry();
+            string clientName = await EU.CqrXs.Net.Address.GetConnectedIpAddressHostNameAsync();
+            if (!string.IsNullOrEmpty(clientName.ToString()))
+            {
+                email = clientName;
+            }
+
+            AppDomain.CurrentDomain.SetData(Constants.PIPE_KEY_ID, email);
+            return email;
+        }
 
         #endregion getter methods
 
@@ -487,6 +510,198 @@ namespace EU.CqrXs.Gui.Forms
             System.Windows.Forms.Help.ShowHelp(this, Resources.HelpUrl, HelpNavigator.TableOfContents, "cqrxs.eu");
         }
 
+
+
+        /// <summary>
+        /// Switches to complex WinForm <see cref="EncryptFormMultiControls"/>
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        /// <returns><see cref="Task"/></returns>
+        protected internal virtual void menuMainComplex_Click(object sender, EventArgs e)
+        {
+            if (Program.formComplex == null || Program.formComplex.Disposing)
+            {
+                Program.formComplex = new EncryptFormMultiControls();
+            }
+            try
+            {
+                Program.formComplex.Show();
+            }
+            catch (Exception exShow)
+            {
+                Area23Log.LogOriginEx("menuMainComplex_Click", exShow, 1);
+                Program.formComplex = new EncryptFormMultiControls();
+                Program.formComplex.Show();
+            }
+            try
+            {
+                HideAllOtherForms("EncryptFormMultiControls");
+            }
+            catch (Exception exHide)
+            {
+                Area23Log.LogOriginEx("menuMainComplex_Click", exHide, 1);
+            }
+
+            this.Hide();
+            Program.formComplex.Focus();
+        }
+
+
+        internal void menuMainFormSimple_Click(object sender, EventArgs e)
+        {
+            if (Program.formSimple == null || Program.formSimple.Disposing)
+            {
+                Program.formSimple = new EncryptFormSimple();
+            }
+            try
+            {
+                Program.formSimple.Show();
+            }
+            catch (Exception exShow)
+            {
+                Area23Log.LogOriginEx("menuMainFormSimple_Click", exShow, 1);
+                Program.formSimple = new EncryptFormSimple();
+                Program.formSimple.Show();
+            }
+            try
+            {
+                HideAllOtherForms("EncryptFormSimple");
+            }
+            catch (Exception exHide)
+            {
+                Area23Log.LogOriginEx("menuMainFormSimple_Click", exHide, 1);
+            }
+            this.Hide();
+
+            Program.formSimple.Focus();
+        }
+
+        protected internal void menuMainFormAeadCipher_Click(object sender, EventArgs e)
+        {
+            if (Program.formAead == null || Program.formAead.Disposing)
+            {
+                Program.formAead = new EncryptFormAeadCipher();
+            }
+            try
+            {
+                Program.formAead.Show();
+            }
+            catch (Exception exShow)
+            {
+                Area23Log.LogOriginEx("menuMainFormAeadCipher_Click", exShow, 1);
+                Program.formAead = new EncryptFormAeadCipher();
+                Program.formAead.Show();
+            }
+            try
+            {
+                HideAllOtherForms("EncryptFormAeadCipher");
+            }
+            catch (Exception exHide)
+            {
+                Area23Log.LogOriginEx("menuMainFormAeadCipher_Click", exHide, 1);
+            }
+            this.Hide();
+
+            Program.formAead.Focus();
+        }
+
+
+        /// <summary>
+        /// Shows OneTwoThreeFish Demo form 
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        /// <returns><see cref="T:Task"</returns>
+        protected internal virtual void menuMainFormOneTwoThreeFish_Click(object sender, EventArgs e)
+        {
+            if (Program.form123Fish == null || Program.form123Fish.Disposing)
+            {
+                Program.form123Fish = new OneTwoThreeFish();
+            }
+            try
+            {
+                Program.form123Fish.Show();
+            }
+            catch (Exception exShow)
+            {
+                Area23Log.LogOriginEx("menuMainFormOneTwoThreeFish_Click", exShow, 1);
+                Program.form123Fish = new OneTwoThreeFish();
+                Program.form123Fish.Show();
+            }
+            try
+            {
+                HideAllOtherForms("OneTwoThreeFish");
+            }
+            catch (Exception exHide)
+            {
+                Area23Log.LogOriginEx("menuMainItemOneTwoThreeFish_Click", exHide, 1);
+            }
+            this.Hide();
+
+            Program.form123Fish.Focus();
+        }
+
+
+        internal void menuOptionsModeZenMatrix_Click(object sender, EventArgs e)
+        {
+            if (Program.formZenMatrix == null || Program.formZenMatrix.Disposing)
+            {
+                Program.formZenMatrix = new ZenMatrixForm();
+            }
+            try
+            {
+                Program.formZenMatrix.Show();
+            }
+            catch (Exception exShow)
+            {
+                Area23Log.LogOriginEx("menuMainItemZenMatrixTest_Click", exShow, 1);
+                Program.formZenMatrix = new ZenMatrixForm();
+                Program.formZenMatrix.Show();
+            }
+            try
+            {
+                HideAllOtherForms("ZenMatrixForm");
+            }
+            catch (Exception exHide)
+            {
+                Area23Log.LogOriginEx("menuMainItemZenMatrixTest_Click", exHide, 1);
+            }
+            this.Hide();
+
+            Program.formZenMatrix.Focus();
+        }
+
+
+        protected internal virtual void HideAllOtherForms(string formToKeepVisibleName, bool closeInsteadHide = false)
+        {
+            if (Program.formZenMatrix != null && !Program.formZenMatrix.Disposing && Program.formZenMatrix.Name != formToKeepVisibleName)
+            {
+                Program.formZenMatrix.Hide();
+                if (closeInsteadHide && Program.formZenMatrix != null && !Program.formZenMatrix.Disposing)
+                    Program.formZenMatrix.Close();
+            }
+            if (Program.form123Fish != null && !Program.form123Fish.Disposing && Program.form123Fish.Name != formToKeepVisibleName)
+            {
+                Program.form123Fish.Hide();
+                if (closeInsteadHide && Program.form123Fish != null && !Program.form123Fish.Disposing)
+                    Program.form123Fish.Close();
+            }
+            if (Program.formSimple != null && !Program.formSimple.Disposing && Program.formSimple.Name != formToKeepVisibleName)
+            {
+                Program.formSimple.Hide();
+                // if (closeInsteadHide && Program.formSimple != null && !Program.formSimple.Disposing)
+                // Program.formSimple.Close();
+            }
+            if (Program.formComplex != null && !Program.formComplex.Disposing && Program.formComplex.Name != formToKeepVisibleName)
+            {
+                Program.formComplex.Hide();
+                // if (closeInsteadHide && Program.formComplex != null && !Program.formComplex.Disposing)
+                //     Program.formComplex.Close();
+            }
+        }
+
+
         protected internal virtual void menuFileExit_Click(object sender, EventArgs e)
         {
             menuFileExit_Close(sender, new FormClosedEventArgs(CloseReason.UserClosing));
@@ -524,6 +739,14 @@ namespace EU.CqrXs.Gui.Forms
                 if (Program.formComplex != null && this.Name != Program.formComplex.Name && !Program.formComplex.Disposing)
                 {
                     Program.formComplex.Dispose();
+                }
+                if (Program.formAead != null && this.Name != Program.formAead.Name && !Program.formAead.Disposing)
+                {
+                    Program.formAead.Dispose();
+                }
+                if (Program.formZenMatrix != null && this.Name != Program.formZenMatrix.Name && !Program.formZenMatrix.Disposing)
+                {
+                    Program.formZenMatrix.Dispose();
                 }
             }
             catch (Exception ex)
@@ -667,32 +890,5 @@ namespace EU.CqrXs.Gui.Forms
 
         #endregion verify output file
 
-        protected internal virtual void HideAllOtherForms(string formToKeepVisibleName, bool closeInsteadHide = false)
-        {
-            if (Program.formZenMatrix != null && !Program.formZenMatrix.Disposing && Program.formZenMatrix.Name != formToKeepVisibleName)
-            {
-                Program.formZenMatrix.Hide();
-                if (closeInsteadHide && Program.formZenMatrix != null && !Program.formZenMatrix.Disposing)
-                    Program.formZenMatrix.Close();
-            }
-            if (Program.form123Fish != null && !Program.form123Fish.Disposing && Program.form123Fish.Name != formToKeepVisibleName)
-            {
-                Program.form123Fish.Hide();
-                if (closeInsteadHide && Program.form123Fish != null && !Program.form123Fish.Disposing)
-                    Program.form123Fish.Close();
-            }
-            if (Program.formSimple != null && !Program.formSimple.Disposing && Program.formSimple.Name != formToKeepVisibleName)
-            {
-                Program.formSimple.Hide();
-                // if (closeInsteadHide && Program.formSimple != null && !Program.formSimple.Disposing)
-                // Program.formSimple.Close();
-            }
-            if (Program.formComplex != null && !Program.formComplex.Disposing && Program.formComplex.Name != formToKeepVisibleName)
-            {
-                Program.formComplex.Hide();
-                // if (closeInsteadHide && Program.formComplex != null && !Program.formComplex.Disposing)
-                //     Program.formComplex.Close();
-            }        
-        }
     }
 }

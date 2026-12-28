@@ -367,13 +367,13 @@
             <param name="cmode2"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherMode2"/></param>
             <returns><see cref="T:byte[]"/> plain bytes</returns>
         </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.GenerateEncryptPipeImage">
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.GenerateEncryptPipeImage(System.Boolean)">
             <summary>
             GenerateEncryptPipeImage - generates image for symmetric cipher encryption pipeline
             </summary>
             <returns><see cref="T:System.Drawing.Image">the image</see></returns>
         </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.GenerateDecryptPipeImage">
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.GenerateDecryptPipeImage(System.Boolean)">
             <summary>
             GenerateDecryptPipeImage generates an image for decrypt symmetric cipher pipeline 
             </summary>
@@ -1734,13 +1734,13 @@
             <param name="cmode2"></param>
             <returns>transformed byte array</returns>
         </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.CipherPipe.GenerateEncryptPipeImage">
+        <member name="M:EU.CqrXs.Crypt.Cipher.CipherPipe.GenerateEncryptPipeImage(System.Boolean)">
             <summary>
             GenerateEncryptPipeImage - generates image for symmetric cipher encryption pipeline
             </summary>
             <returns><see cref="T:System.Drawing.Image">the image</see></returns>
         </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.CipherPipe.GenerateDecryptPipeImage">
+        <member name="M:EU.CqrXs.Crypt.Cipher.CipherPipe.GenerateDecryptPipeImage(System.Boolean)">
             <summary>
             GenerateDecryptPipeImage generates an image for decrypt symmetric cipher pipeline 
             </summary>
@@ -2726,6 +2726,108 @@
             <param name="fileName">optional filename to add after hash</param>
             <returns>Sha512 hash with optional fileName</returns>
         </member>
+        <member name="M:EU.CqrXs.Net.Address.GetMacAddress">
+            <summary>
+            GetMacAddress returns Mac Address
+            </summary>
+            <returns><see cref="T:System.Collections.Generic.List`1"/></returns>
+        </member>
+        <member name="M:EU.CqrXs.Net.Address.GetIpAddresses">
+            <summary>
+            GetIpAddresses gets all IPAddresses except loopback adapter
+            </summary>
+            <returns><see cref="T:System.Collections.Generic.List`1"/></returns>
+        </member>
+        <member name="M:EU.CqrXs.Net.Address.GetConnectedIpAddressHostName">
+            <summary>
+            GetConnectedIpAddresses gets connected IPAddress list.
+            </summary>
+            <returns><see cref="T:System.Collections.Generic.List`1"/></returns>
+        </member>
+        <member name="M:EU.CqrXs.Net.Address.GetConnectedIpAddressHostNameAsync">
+            <summary>
+            GetConnectedIpAddressesAsync
+            </summary>
+            <returns><see cref="!:Task&lt;List&lt;IPAddress&gt;&gt;"/></returns>
+        </member>
+        <member name="T:EU.CqrXs.Net.NameService.DnsHelper">
+            <summary>
+            Dns Domain Name Service Helper
+            </summary>
+        </member>
+        <member name="M:EU.CqrXs.Net.NameService.DnsHelper.GetHostEntryByHostName(System.String)">
+            <summary>
+            GetHostEntryByHostName gets an IPHostEntry for a dns hostname
+            </summary>
+            <param name="hostname">hostname</param>
+            <returns><see cref="T:System.Net.IPHostEntry"/></returns>
+        </member>
+        <member name="M:EU.CqrXs.Net.NameService.DnsHelper.GetIpAddrsByHostName(System.String)">
+            <summary>
+            GetIpAddrsByHostName get all ip addresses except loopback for a dns hostname
+            </summary>
+            <param name="hostname">hostname</param>
+            <returns><see cref="T:System.Collections.Generic.List`1">IEnumerable{IPAddress}</see></returns>
+        </member>
+        <member name="M:EU.CqrXs.Net.NameService.DnsHelper.GetHostNamesByHostName(System.String)">
+            <summary>
+            GetDnsHostNamesByHostName gets official reverse lookup hostname for a hostname
+            </summary>
+            <param name="hostname"></param>
+            <returns><see cref="!:IList&lt;string&gt;"/></returns>
+        </member>
+        <member name="T:EU.CqrXs.Net.WebHttp.HttpClientRequest">
+            <summary>
+            HttpClientRequest encapsulation
+            </summary>
+        </member>
+        <member name="T:EU.CqrXs.Net.WebHttp.TcpClientWebRequest">
+            <summary>
+            <see cref="T:EU.CqrXs.Net.WebHttp.TcpClientWebRequest"/> performs web request raw on tcp socket 
+            </summary>
+        </member>
+        <member name="M:EU.CqrXs.Net.WebHttp.TcpClientWebRequest.MakeWebRequest(System.Net.IPAddress,System.Collections.Generic.List{System.Net.IPAddress}@,System.Int32)">
+            <summary>
+            MakeWebRequest
+            </summary>
+            <param name="serverIp">server ip address</param>
+            <param name="serverPort">server port (default 80)</param>
+            <returns>client address as string</returns>
+        </member>
+        <member name="M:EU.CqrXs.Net.WebHttp.TcpClientWebRequest.MakeWebRequestAsync(System.Net.IPAddress,System.Int32)">
+            <summary>
+            MakeWebRequestAsync
+            </summary>
+            <param name="serverIp">server ip address</param>
+            <param name="serverPort">server port (default 80)</param>
+            <returns><see cref="!:Task&lt;object&gt;"/></returns>
+        </member>
+        <!-- Badly formed XML comment ignored for member "T:EU.CqrXs.Net.WebHttp.WebClientRequest" -->
+        <member name="M:EU.CqrXs.Net.WebHttp.WebClientRequest.#cctor">
+            <summary>
+            static constructor
+            </summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "M:EU.CqrXs.Net.WebHttp.WebClientRequest.DownloadString(System.String,System.String,System.String,System.Text.Encoding)" -->
+        <member name="M:EU.CqrXs.Net.WebHttp.WebClientRequest.ExternalClientIpFromServer(System.String,System.Text.Encoding)">
+            <summary>
+            ExternalClientIpFromServer gets external network ip for client from server
+            </summary>
+            <param name="url">default: https://cqrxs.eu/net/R.aspx https://cqrxs.eu/net/R.aspx</param>
+            <param name="encoding"><see cref="T:System.Text.Encoding"/></param>
+            <returns>external official gateway <see cref="T:System.Net.IPAddress">ip address</see> of client</returns>
+        </member>
+        <member name="M:EU.CqrXs.Net.WebHttp.WebClientRequest.PostMessage(System.String,System.String,System.String,System.String,System.Text.Encoding)">
+            <summary>
+            PostMessage posts message via <see cref="M:System.Net.WebClient.UploadString(System.String,System.String)"/>
+            </summary>
+            <param name="msg"></param>
+            <param name="url"></param>
+            <param name="hostname"></param>
+            <param name="serverIp"></param>
+            <param name="encoding"></param>
+            <returns></returns>
+        </member>
         <member name="T:EU.CqrXs.Zip.ZipTypeExtensions">
             <summary>
             Extension methods for <see cref="T:ZipType"/>
@@ -3138,6 +3240,11 @@
             </summary>
         </member>
         <member name="P:EU.CqrXs.Properties.Resource.BlankDecrypt_640x108">
+            <summary>
+              Looks up a localized resource of type System.Drawing.Bitmap.
+            </summary>
+        </member>
+        <member name="P:EU.CqrXs.Properties.Resource.BlankDecrypt_640x96">
             <summary>
               Looks up a localized resource of type System.Drawing.Bitmap.
             </summary>

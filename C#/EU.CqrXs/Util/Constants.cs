@@ -44,6 +44,8 @@ namespace EU.CqrXs.Util
         public const int PIPE_IMG_HEIGHT = 108;
         public const int PIPE_IMG_WIDTH = 640; // 960; 
         public const int PIPE_IMG_WIDTH_OFFSET = 60; // 57;
+
+        public const int PIPE_IMG_WIDTH_OFFSET_START_END = 56; // 57;
         public const int PIPE_REVERSE_FROM = 7; // 0xb;
         public const int PIPE_KEY_HASH_LEN = 0x10; // 0x20;
 
@@ -54,7 +56,9 @@ namespace EU.CqrXs.Util
 
         public const bool PIPE_BUILD_MULTI_SAME_CIPHERS = false;
 
-        
+        public static readonly string PIPE_KEY_ID = "PipeKeyId";
+
+
         public static readonly byte[] GCM_MAC_BYTES =  { (byte)0x1c, (byte)0x79, (byte)0x2d, (byte)0x3e, (byte)0x38, (byte)0x62 };
         public static readonly string GCM_MAC = "1c:79:2d:3e:38:62".Replace(":", "");
 

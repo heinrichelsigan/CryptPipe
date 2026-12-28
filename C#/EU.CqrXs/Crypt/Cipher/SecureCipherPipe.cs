@@ -8,6 +8,7 @@ using EU.CqrXs.Crypt.Hash;
 using EU.CqrXs.Util;
 using EU.CqrXs.Zip;
 using Newtonsoft.Json;
+using Org.BouncyCastle.Bcpg.Sig;
 using Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Tls;
@@ -635,6 +636,7 @@ namespace EU.CqrXs.Crypt.Cipher
 
                 encryptedBytes = EncryptBytesFast(inBytes, cipher, cipherHashKey, CMode2);
                 inBytes = encryptedBytes;
+                stages[stageIdx++] = encryptedBytes.LongLength;
             }
 
             return encryptedBytes;
@@ -667,6 +669,7 @@ namespace EU.CqrXs.Crypt.Cipher
 
                 decryptedBytes = DecryptBytesFast(cipherBytes, cipher, cipherHashKey, cmode2);
                 cipherBytes = decryptedBytes;
+                stages[stageIdx++] = decryptedBytes.LongLength;
             }
 
             return decryptedBytes;
@@ -685,16 +688,20 @@ namespace EU.CqrXs.Crypt.Cipher
             cipherKeyHash = (string.IsNullOrEmpty(cryptKey)) ? cipherKeyHash : cryptKey;
 
             // Transform string to bytes
-            // byte[] inBytes = EnDeCodeHelper.GetBytesFromString(inString);
             byte[] inBytes = System.Text.Encoding.UTF8.GetBytes(inString);
+            stageIdx = 0;
+            stages[stageIdx++] = inBytes.LongLength;
+
             // zip if requested
             byte[] zippedBytes = (ZType != ZipType.None) ? ZType.Zip(inBytes) : inBytes;
+            stages[stageIdx++] = zippedBytes.LongLength;
 
             // now encrypt with pipe
             byte[] encryptedBytes = MerryGoRoundEncrpyt(zippedBytes, cipherKeyHash, CMode2);
 
             // Encode pipes by encodingType, e.g. base64, uu, hex16, ...
             string encrypted = encodeType.GetEnCoder().Encode(encryptedBytes);
+            stages[stageIdx++] = encrypted.Length;
 
             return encrypted;
         }
@@ -712,16 +719,19 @@ namespace EU.CqrXs.Crypt.Cipher
 
             cipherKeyHash = (string.IsNullOrEmpty(cryptKey)) ? cipherKeyHash : cryptKey;
 
+            stageIdx = 0;
+            stages[stageIdx++] = cryptedEncodedMsg.Length;
             // Decoded encoded bytes first, if necessary
             byte[] cipherBytes = (encodeType != EncodingType.None) ?
                 encodeType.GetEnCoder().Decode(cryptedEncodedMsg) :
                 System.Text.Encoding.UTF8.GetBytes(cryptedEncodedMsg);
-
+            stages[stageIdx++] = cipherBytes.LongLength;
 
             // perform multi crypt pipe stages
             byte[] intermediatBytes = DecrpytRoundGoMerry(cipherBytes, cipherKeyHash, CMode2);
             // Unzip after all, if it's necessary
             byte[] decryptedBytes = (ZType != ZipType.None) ? ZType.Unzip(intermediatBytes) : intermediatBytes;
+            stages[stageIdx++] = decryptedBytes.LongLength;
 
             string decrypted = System.Text.Encoding.UTF8.GetString(decryptedBytes);
 
@@ -738,8 +748,13 @@ namespace EU.CqrXs.Crypt.Cipher
             cipherKeyHash = (string.IsNullOrEmpty(secretKey)) ? cipherKeyHash : secretKey;
             CMode2 = cmode2;
 
+            stageIdx = 0;
+            stages[stageIdx++] = inBytes.LongLength;
+
             // zip if requested
-            byte[] zippedBytes = zType.Zip(inBytes);
+            byte[] zippedBytes = (ZType != ZipType.None) ? ZType.Zip(inBytes) : inBytes;
+            stages[stageIdx++] = zippedBytes.LongLength;
+
             // encrypt in a marry go round way
             return MerryGoRoundEncrpyt(zippedBytes, cipherKeyHash, cmode2);
         }
@@ -750,10 +765,14 @@ namespace EU.CqrXs.Crypt.Cipher
             cipherKeyHash = (string.IsNullOrEmpty(secretKey)) ? cipherKeyHash : secretKey;
             CMode2 = cmode2;
 
+            stageIdx = 0;
+            stages[stageIdx++] = cipherBytes.LongLength;
             // perform multi crypt pipe stages
             byte[] intermediatBytes = DecrpytRoundGoMerry(cipherBytes, cipherKeyHash, cmode2);
+            
             // Unzip after if necessary
             byte[] decryptedBytes = ZType.Unzip(intermediatBytes);
+            stages[stageIdx++] = decryptedBytes.LongLength;
 
             return decryptedBytes;
         }
@@ -764,15 +783,23 @@ namespace EU.CqrXs.Crypt.Cipher
             cipherKeyHash = (string.IsNullOrEmpty(secretKey)) ? cipherKeyHash : secretKey;
             CMode2 = cmode2;
 
+            stageIdx = 0;
+            stages[stageIdx++] = inBytes.LongLength;
+
             // zip if requested
             byte[] zippedBytes = (ZType != ZipType.None) ? ZType.Zip(inBytes) : inBytes;
+            stages[stageIdx++] = zippedBytes.LongLength;
+
             // now encrypt with pipe
             byte[] outBytes = MerryGoRoundEncrpyt(zippedBytes, cipherKeyHash, CMode2);
             // encode after encryption pipe
             if (encodeType == EncodingType.None)
                 return outBytes;
 
-            return System.Text.Encoding.UTF8.GetBytes(encodeType.GetEnCoder().Encode(outBytes));
+            byte[] encryptEncodedBytes = System.Text.Encoding.UTF8.GetBytes(encodeType.GetEnCoder().Encode(outBytes));
+            stages[stageIdx++] = encryptEncodedBytes.LongLength;
+
+            return encryptEncodedBytes;
         }
 
         public virtual byte[] DecodeDecrpytBytes(byte[] encodedBytes, string secretKey, CipherMode2 cmode2)
@@ -780,14 +807,20 @@ namespace EU.CqrXs.Crypt.Cipher
             cipherKeyHash = (string.IsNullOrEmpty(secretKey)) ? cipherKeyHash : secretKey;
             CMode2 = cmode2;
 
+            stageIdx = 0;
+            stages[stageIdx++] = encodedBytes.LongLength;
+
             // Decoded encoded bytes first, if necessary
             byte[] cipherBytes = (encodeType != EncodingType.None) ?
                 encodeType.GetEnCoder().Decode(System.Text.Encoding.UTF8.GetString(encodedBytes)) :
                 encodedBytes;
+            stages[stageIdx++] = cipherBytes.LongLength;
+
             // perform multi crypt pipe stages
             byte[] intermediatBytes = DecrpytRoundGoMerry(cipherBytes, cipherKeyHash, CMode2);
             // Unzip after all, if it's necessary
             byte[] decryptedBytes = (ZType != ZipType.None) ? ZType.Unzip(intermediatBytes) : intermediatBytes;
+            stages[stageIdx++] = decryptedBytes.LongLength;
 
             return decryptedBytes;
         }

@@ -8,7 +8,7 @@
     <Copyright>Copyleft © 2000-2040</Copyright>
 	<PackageProjectUrl>https://github.com/heinrichelsigan/CryptPipe/</PackageProjectUrl>
 	<RepositoryUrl>https://github.com/heinrichelsigan/PermAgainCrypt</RepositoryUrl>
-    <AssemblyVersion>2.26.1226</AssemblyVersion>
+    <AssemblyVersion>2.26.1228</AssemblyVersion>
     <FileVersion>2.26.1226</FileVersion>
     <IncludeSymbols>true</IncludeSymbols>
     <Title>EU.CqrXs [minimalistic]</Title>
@@ -48,6 +48,11 @@
     <Compile Include="Crypt\Cipher\Wrap\WrapCipherEnum.cs" />
     <Compile Include="Crypt\Cipher\Stream\StreamCipherBC.cs" />
     <Compile Include="Crypt\Cipher\Wrap\WrapCipher.cs" />
+    <Compile Include="Net\Address.cs" />
+    <Compile Include="Net\NameService\DnsHelper.cs" />
+    <Compile Include="Net\WebHttp\HttpClientRequest.cs" />
+    <Compile Include="Net\WebHttp\TcpClientWebRequest.cs" />
+    <Compile Include="Net\WebHttp\WebClientRequest.cs" />
     <Compile Include="Zip\ZipTypeExtensions.cs" />
     <EmbeddedResource Remove="Cipher\**" />
     <EmbeddedResource Remove="**" />

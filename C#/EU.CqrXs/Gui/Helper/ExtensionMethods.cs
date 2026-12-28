@@ -380,20 +380,31 @@ namespace EU.CqrXs.Gui.Helper
 
         public static EncodingType GetEncodíngTypeFromCheckMenuItem(ToolStripMenuItem[] items)
         {
-            EncodingType encodingType = EncodingType.None;
-            foreach (ToolStripMenuItem item in items)
+            try
             {
-                if (item.Checked)
+                EncodingType encType = EncodingType.None;
+                foreach (ToolStripMenuItem item in items)
                 {
-                    string enncodingName = string.IsNullOrEmpty(item.Tag.ToString() ?? "") ?
-                         item.Name.Replace("menuEnc", "") : item.Tag.ToString();
-                    encodingType = Enum.Parse<EncodingType>(enncodingName);
-                    return encodingType;
+                    try
+                    {
+                        if (item.Checked)
+                        {
+                            string enncodingName = string.IsNullOrEmpty(item.Tag.ToString() ?? "") ?
+                                 item.Name.Replace("menuEnc", "") : item.Tag.ToString();
+                            if (Enum.TryParse<EncodingType>(enncodingName, true, out encType))
+                                return encType;
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        Area23Log.LogOriginMsgEx("Extensions", "GetEncodíngTypeFromCheckMenuItem", e);
+                    }
                 }
-            }
-            return EncodingType.None; ;
+            } 
+            catch { }
+            return EncodingType.Base64; 
         }
 
-
     }
+
 }

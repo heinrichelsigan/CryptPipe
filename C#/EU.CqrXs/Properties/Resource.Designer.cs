@@ -482,6 +482,16 @@ namespace EU.CqrXs.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap BlankDecrypt_640x96 {
+            get {
+                object obj = ResourceManager.GetObject("BlankDecrypt_640x96", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap BlankDecrypt_920x108 {
             get {
                 object obj = ResourceManager.GetObject("BlankDecrypt_920x108", resourceCulture);

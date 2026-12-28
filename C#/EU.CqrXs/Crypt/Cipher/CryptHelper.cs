@@ -18,7 +18,7 @@ namespace EU.CqrXs.Crypt.Cipher
         /// </summary>
         /// <param name="secretKey">users private secret key</param>
         /// <returns>doubled concatendated string of secretKey</returns>
-        [Obsolete("PrivateUserKey(string secretKey) is obsolete.", false)]
+        [Obsolete("PrivateUserKey(string secretKey) is obsolete.", true)]
         internal static string PrivateUserKey(string secretKey)
         {
             return string.IsNullOrEmpty(secretKey) ? Constants.AUTHOR_EMAIL : secretKey;
@@ -31,7 +31,7 @@ namespace EU.CqrXs.Crypt.Cipher
         /// <param name="hashedKey">users private secret key hash</param>
         /// <returns>doubled concatendated string of (secretKey + hash)</returns>
         /// <exception cref="ArgumentNullException"></exception>
-        [Obsolete("PrivateKeyWithUserHash((string secKey, string hashedKey) is obsolete.", false)]
+        [Obsolete("PrivateKeyWithUserHash((string secKey, string hashedKey) is obsolete.", true)]
         internal static string PrivateKeyWithUserHash(string secKey, string hashedKey)
         {
             if (string.IsNullOrEmpty(secKey))
@@ -51,6 +51,7 @@ namespace EU.CqrXs.Crypt.Cipher
         /// <param name="merge">do merge</param>
         /// <returns>doubled concatendated string of (secretKey + hash)</returns>
         /// <exception cref="ArgumentNullException"></exception>        
+        [Obsolete("KeyUserHashBytes(string key, string keyHash, bool merge = true, int keyLen = 32) is obsolete.", false)]
         internal static byte[] KeyUserHashBytes(string key, string keyHash, bool merge = true, int keyLen = 32) =>
                                 KeyHashBytes(Encoding.UTF8.GetBytes(key), Encoding.UTF8.GetBytes(keyHash), merge);
 
@@ -215,42 +216,6 @@ namespace EU.CqrXs.Crypt.Cipher
 
         #endregion GetUserKeyBytes
 
-        /*
-        public static ParamStruct GetKeyIvParams(ICipherParameters cipherParams) => GetKeyIvParams(cipherParams, 0, 0);
-        
-        public static ParamStruct GetKeyIvParams(ICipherParameters cipherParams, int keyLen, int ivLen)
-        {
-            byte[] keyBytes = new byte[0];
-            byte[] ivBytes = new byte[0];
-            ParamStruct paramS = new ParamStruct();
-            
-            if (cipherParams is KeyParameter)
-            {
-                keyBytes = ((KeyParameter)cipherParams).GetKey();
-                keyBytes = keyBytes == null || keyBytes.Length == 0 ? new byte[0] : keyBytes;
-                paramS = new ParamStruct(keyBytes);
-            }
-            if (cipherParams is ParametersWithIV)
-            {
-                if (((ParametersWithIV)cipherParams).Parameters is KeyParameter)
-                {
-                    keyBytes = ((KeyParameter)((ParametersWithIV)cipherParams).Parameters).GetKey();
-                    keyBytes = keyBytes == null || keyBytes.Length == 0 ? new byte[0] : keyBytes;
-                }
-
-                ivBytes = ((ParametersWithIV)cipherParams).GetIV();
-                ivBytes = ivBytes == null || ivBytes.Length == 0 ? new byte[0] : ivBytes;
-                paramS = new ParamStruct(keyBytes, keyLen, ivBytes, ivLen);
-            }
-            
-            if (keyBytes.Length == 0 && ivBytes.Length == 0)
-                throw new ArgumentNullException("parameters", 
-                    "KeyParameter and/or ParametersWithIV contain a null or empty key or iv.");
-
-
-            return paramS;
-        }
-        */
     }
 
 }

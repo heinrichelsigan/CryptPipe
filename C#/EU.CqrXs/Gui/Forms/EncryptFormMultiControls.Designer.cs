@@ -517,6 +517,7 @@ namespace EU.CqrXs.Gui.Forms
             menuMainFormComplex.Checked = true;
             menuMainFormComplex.CheckState = CheckState.Checked;
             menuMainFormComplex.ForeColor = SystemColors.MenuText;
+            menuMainFormComplex.Enabled = false;
             menuMainFormComplex.Name = "menuMainFormComplex";
             menuMainFormComplex.Size = new Size(180, 22);
             menuMainFormComplex.Text = "Complex mode";

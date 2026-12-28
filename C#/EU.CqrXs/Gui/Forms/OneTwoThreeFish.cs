@@ -66,9 +66,8 @@ namespace EU.CqrXs.Gui.Forms
             menuHelpHelp.Click += new System.EventHandler(async (sender, e)
                 => await menuHelp_Click(sender, e));
 
-            menuOptionsModesComplex.Click += menuOptionsModesComplex_Click;
-            menuOptionsModesSimple.Click += new System.EventHandler(async (sender, e)
-                 => await menuOptionsModesSimple_Click(sender, e));
+            menuOptionsModesComplex.Click += menuMainComplex_Click; 
+            menuOptionsModesSimple.Click += menuMainFormSimple_Click;
             menuOptionsModesAeadCipher.Click += menuMainFormAeadCipher_Click;
             menuOptionsModeZenMatrix.Click += menuOptionsModeZenMatrix_Click;
 
@@ -416,6 +415,10 @@ namespace EU.CqrXs.Gui.Forms
         /// <param name="e">EventArgs e</param>
         protected internal void textBoxKey_TextChanged(object sender, EventArgs e)
         {
+            if (!string.IsNullOrEmpty(this.textBoxKey.Text))
+            {
+                AppDomain.CurrentDomain.SetData(Constants.PIPE_KEY_ID, this.textBoxKey.Text);
+            }
             Hash_Click(sender, e);
         }
 
@@ -1259,139 +1262,7 @@ namespace EU.CqrXs.Gui.Forms
         }
 
         #endregion OpenSave    
-
-        #region change forms
-
-        /// <summary>
-        /// Switches to complex WinForm <see cref="EncryptFormMultiControls"/>
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>              
-        protected internal virtual void menuOptionsModesComplex_Click(object sender, EventArgs e)
-        {
-            if (Program.formComplex == null || Program.formComplex.Disposing)
-            {
-                Program.formComplex = new EncryptFormMultiControls();
-            }
-            try
-            {
-                Program.formComplex.Show();
-            }
-            catch (Exception exShow)
-            {
-                Area23Log.LogOriginEx("OneTwoThreeFish.menuOptionsModesComplex_Click", exShow, 1);
-                Program.formComplex = new EncryptFormMultiControls();
-                Program.formComplex.Show();
-            }
-            try
-            {
-                HideAllOtherForms("EncryptFormMultiControls");
-            }
-            catch (Exception exHide)
-            {
-                Area23Log.LogOriginEx("OneTwoThreeFish.menuOptionsModesComplex_Click", exHide, 1);
-            }
-            this.Hide();
-            Program.formComplex.Focus();
-        }
-
-        /// <summary>
-        /// menuOptionsModesSimple_Click - Shows menuMainSimple 
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        /// <returns><see cref="T:Task"</returns>
-        protected internal virtual async Task menuOptionsModesSimple_Click(object sender, EventArgs e)
-        {            
-            if (Program.formSimple == null || Program.formSimple.Disposing)
-            {
-                Program.formSimple = new EncryptFormSimple();
-            }            
-            try
-            {
-                Program.formSimple.Show();
-            }
-            catch (Exception exShow)
-            {
-                Area23Log.LogOriginEx("OneTwoThreeFish.menuOptionsModesSimple_Click", exShow, 1);
-                Program.formSimple = new EncryptFormSimple();
-                await Program.formSimple.ShowAsync();
-            }
-            try
-            {
-                HideAllOtherForms("EncryptFormSimple");
-            }
-            catch (Exception exHide)
-            {
-                Area23Log.LogOriginEx("OneTwoThreeFish.menuOptionsModesSimple_Click", exHide, 1);
-            }
-            this.Hide();
-
-            Program.formSimple.Focus();
-        }
-
-
-        protected internal void menuMainFormAeadCipher_Click(object sender, EventArgs e)
-        {
-            if (Program.formAead == null || Program.formAead.Disposing)
-            {
-                Program.formAead = new EncryptFormAeadCipher();
-            }
-            try
-            {
-                Program.formAead.Show();
-            }
-            catch (Exception exShow)
-            {
-                Area23Log.LogOriginEx("EncryptFormMultiControls.menuMainFormAeadCipher_Click", exShow, 1);
-                Program.formAead = new EncryptFormAeadCipher();
-                Program.formAead.Show();
-            }
-            try
-            {
-                HideAllOtherForms("EncryptFormAeadCipher");
-            }
-            catch (Exception exHide)
-            {
-                Area23Log.LogOriginEx("EncryptFormMultiControls.menuMainFormAeadCipher_Click", exHide, 1);
-            }
-            this.Hide();
-
-            Program.formAead.Focus();
-        }
-
-
-
-        internal void menuOptionsModeZenMatrix_Click(object sender, EventArgs e)
-        {
-            if (Program.formZenMatrix == null || Program.formZenMatrix.Disposing)
-            {
-                Program.formZenMatrix = new ZenMatrixForm();
-            }
-            try
-            {
-                Program.formZenMatrix.Show();
-            }
-            catch (Exception exShow)
-            {
-                Area23Log.LogOriginEx("EncryptFormMultiControls.menuMainItemZenMatrixTest_Click", exShow, 1);
-                Program.formZenMatrix = new ZenMatrixForm();
-                Program.formZenMatrix.Show();
-            }
-            try
-            {
-                HideAllOtherForms("ZenMatrixForm");
-            }
-            catch (Exception exHide)
-            {
-                Area23Log.LogOriginEx("EncryptFormMultiControls.menuMainItemZenMatrixTest_Click", exHide, 1);
-            }
-            this.Hide();
-
-            Program.formZenMatrix.Focus();
-        }
-
-        #endregion change forms
+        
 
         #region Media Methods
 

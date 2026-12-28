@@ -502,14 +502,13 @@ namespace EU.CqrXs.Gui.Forms
             // menuOptionsModesAeadCipher
             // 
             menuOptionsModesAeadCipher.BackColor = SystemColors.Menu;
-            menuOptionsModesAeadCipher.Name = "menuOptionsModesComplex";
+            menuOptionsModesAeadCipher.Name = "menuOptionsModesAeadCipher";
             menuOptionsModesAeadCipher.Size = new Size(170, 22);
-            menuOptionsModesComplex.Text = "Mode Aead Cipher";
+            menuOptionsModesAeadCipher.Text = "Mode Aead Cipher";
             // 
             // menuOptionsModeZenMatrix
             // 
-            menuOptionsModeZenMatrix.BackColor = SystemColors.Menu;
-            menuOptionsModeZenMatrix.Enabled = true;            
+            menuOptionsModeZenMatrix.BackColor = SystemColors.Menu;           
             menuOptionsModeZenMatrix.Name = "menuOptionsModeZenMatrix";
             menuOptionsModeZenMatrix.Size = new Size(170, 22);
             menuOptionsModeZenMatrix.Text = "ZenMatrix";

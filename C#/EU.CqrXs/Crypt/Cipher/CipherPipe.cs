@@ -49,6 +49,9 @@ namespace EU.CqrXs.Crypt.Cipher
         protected internal EncodingType encodeType = EncodingType.Base64;
         protected internal KeyHash kHash = KeyHash.Empty;
         protected internal bool includeStremCiphers = false;
+
+        protected internal long[] stages = new long[11];
+        protected internal int stageIdx = 0;
         // private readonly string pipeString;
 
         /// <summary>
@@ -169,6 +172,8 @@ namespace EU.CqrXs.Crypt.Cipher
             zType = ZipType.None;
             kHash = KeyHash.Empty;
             CMode2 = CipherModeExtensions.defaultCipherMode2;
+            stages = new long[11];
+            stageIdx = 0;
         }
 
 
@@ -196,6 +201,8 @@ namespace EU.CqrXs.Crypt.Cipher
             zType = zpType;
             kHash = kh;
             CMode2 = cmode2;
+            stages = new long[11];
+            stageIdx = 0;
         }
 
         /// <summary>
@@ -209,7 +216,7 @@ namespace EU.CqrXs.Crypt.Cipher
         /// <param name="cmode2"><see cref="CipherMode2"/></param>
         public CipherPipe(string[] cipherAlgos, uint maxpipe = Constants.PIPE_MAX_LEN, EncodingType encType = EncodingType.Base64,
             ZipType zpType = ZipType.None, KeyHash kh = KeyHash.Hex,
-            CipherMode2 cmode2 = CipherMode2.ECB)
+            CipherMode2 cmode2 = CipherMode2.ECB) 
         {
             // What ever is entered here as parameter, maxpipe has to be not greater Constants.PIPE_MAX_LEN, because of no such agency
             maxpipe = (maxpipe > Constants.PIPE_MAX_LEN) ? Constants.PIPE_MAX_LEN : maxpipe; // if somebody wants more, he/she/it gets less
@@ -237,6 +244,8 @@ namespace EU.CqrXs.Crypt.Cipher
             kHash = kh;
             zType = zpType;
             CMode2 = cmode2;
+            stages = new long[11];
+            stageIdx = 0;
         }
 
         /// <summary>
@@ -254,6 +263,8 @@ namespace EU.CqrXs.Crypt.Cipher
             EncodingType encType = EncodingType.Base64, ZipType zpType = ZipType.None, KeyHash kh = KeyHash.Hex,
             CipherMode2 cmode2 = CipherMode2.ECB, bool streamCiphers = false)
         {
+            stages = new long[11];
+            stageIdx = 0;
             includeStremCiphers = streamCiphers;
             int moduloMax = (includeStremCiphers) ? 
                 Constants.PIPE_STREAM_AUTO_MODULO_MAX :
@@ -779,6 +790,7 @@ namespace EU.CqrXs.Crypt.Cipher
             {
                 encryptedBytes = EncryptBytesFast(inBytes, cipher, cipherKey, cipherHash, KHash, CMode2);
                 inBytes = encryptedBytes;
+                stages[stageIdx++] = encryptedBytes.LongLength;
 #if STAGE_DICT_PIPE_DBG
                     stageDictionary.Add(cipher, encryptedBytes);
 #endif
@@ -818,6 +830,7 @@ namespace EU.CqrXs.Crypt.Cipher
             {
                 decryptedBytes = DecryptBytesFast(cipherBytes, cipher, cipherKey, cipherHash, KHash, cmode2);
                 cipherBytes = decryptedBytes;
+                stages[stageIdx++] = decryptedBytes.LongLength;
 #if STAGE_DICT_PIPE_DBG
                     stageDictionary.Add(cipher, cipherBytes);
 #endif
@@ -853,16 +866,24 @@ namespace EU.CqrXs.Crypt.Cipher
                 cipherHash = hashIv;
 
             // Transform string to bytes
-            // byte[] inBytes = EnDeCodeHelper.GetBytesFromString(inString);
             byte[] inBytes = System.Text.Encoding.UTF8.GetBytes(inString);
+            stageIdx = 0;
+            stages[stageIdx++] = inBytes.LongLength;
+
             // zip if requested
-            byte[] zippedBytes = (zipBefore != ZipType.None) ? zipBefore.Zip(inBytes) : inBytes;
+            byte[] zippedBytes = inBytes;
+            if (zipBefore != ZipType.None)
+            {
+                zippedBytes = zipBefore.Zip(inBytes);
+                stages[stageIdx++] = zippedBytes.LongLength;
+            }            
 
             // now encrypt with pipe
             byte[] encryptedBytes = MerryGoRoundEncrpyt(zippedBytes, cryptKey, cipherHash, CMode2);
 
             // Encode pipes by encodingType, e.g. base64, uu, hex16, ...
             string encrypted = encoding.EnCode(encryptedBytes);
+            stages[stageIdx++] = encrypted.Length;
 
             return encrypted;
         }
@@ -893,26 +914,34 @@ namespace EU.CqrXs.Crypt.Cipher
             cipherHash = (string.IsNullOrEmpty(hashIv)) ?
                 ((!string.IsNullOrEmpty(cryptKey)) ? keyHash.Hash(cryptKey) : "") : hashIv;
 
+            stageIdx = 0;
+            stages[stageIdx++] = cryptedEncodedMsg.Length;
+
             // Decoded encoded bytes first, if necessary
             byte[] cipherBytes = (decoding != EncodingType.None) ?
                 decoding.GetEnCoder().Decode(cryptedEncodedMsg) :
                 System.Text.Encoding.UTF8.GetBytes(cryptedEncodedMsg);
-
+            stages[stageIdx++] = cipherBytes.LongLength;
 
             // perform multi crypt pipe stages
             byte[] intermediatBytes = DecrpytRoundGoMerry(cipherBytes, cipherKey, cipherHash, CMode2);
+            byte[] decryptedBytes = intermediatBytes;
+
             // Unzip after all, if it's necessary
-            byte[] decryptedBytes = (unzipAfter != ZipType.None) ? unzipAfter.Unzip(intermediatBytes) : intermediatBytes;
+            if (ZType != ZipType.None)
+            {
+                decryptedBytes = ZType.Unzip(intermediatBytes);
+                stages[stageIdx++] = decryptedBytes.LongLength;
+            }
 
             string decrypted = System.Text.Encoding.UTF8.GetString(decryptedBytes);
-
             if ((idx = decrypted.IndexOf('\0')) > -1)
             {
                 int lastIdx = decrypted.LastIndexOf('\0');
                 decrypted = decrypted.Substring(0, lastIdx - 1);
                 if (((idx = decrypted.IndexOf('\0')) > -1) && lastIdx > idx)
                     decrypted = decrypted.Substring(0, idx);
-            }
+            }            
 
             return decrypted;
         }
@@ -931,8 +960,18 @@ namespace EU.CqrXs.Crypt.Cipher
             cipherKey = (!string.IsNullOrEmpty(secretKey)) ? secretKey : cipherKey;
             cipherHash = keyHash.Hash(secretKey);
             CMode2 = cmode2;
+
+            stageIdx = 0;
+            stages[stageIdx++] = inBytes.LongLength;
+
             // zip if requested
-            byte[] zippedBytes = (zipBefore != ZipType.None) ? zipBefore.Zip(inBytes) : inBytes;
+            byte[] zippedBytes = inBytes;
+            if (zType != ZipType.None)
+            {
+                zippedBytes = zType.Zip(inBytes);
+                stages[stageIdx++] = zippedBytes.LongLength;
+            }            
+
             // encrypt in a marry go round way
             return MerryGoRoundEncrpyt(zippedBytes, secretKey, cipherHash, cmode2);
         }
@@ -951,10 +990,18 @@ namespace EU.CqrXs.Crypt.Cipher
             KHash = keyHash;
             CMode2 = cmode2;
 
+            stageIdx = 0;
+            stages[stageIdx++] = cipherBytes.LongLength;
             // perform multi crypt pipe stages
             byte[] intermediatBytes = DecrpytRoundGoMerry(cipherBytes, secretKey, keyHash.Hash(secretKey), cmode2);
+
             // Unzip after if necessary
-            byte[] decryptedBytes = (unzipAfter != ZipType.None) ? unzipAfter.Unzip(intermediatBytes) : intermediatBytes;
+            byte[] decryptedBytes = intermediatBytes;
+            if (unzipAfter != ZipType.None) 
+            {
+                decryptedBytes = unzipAfter.Unzip(intermediatBytes);
+                stages[stageIdx++] = decryptedBytes.LongLength;
+            }
 
             return decryptedBytes;
         }
@@ -991,15 +1038,27 @@ namespace EU.CqrXs.Crypt.Cipher
                 cipherHash = hashIV;
             CMode2 = cmode2;
 
+            stageIdx = 0;
+            stages[stageIdx++] = inBytes.LongLength;
+
             // zip if requested
-            byte[] zippedBytes = (zipBefore != ZipType.None) ? zipBefore.Zip(inBytes) : inBytes;
+            byte[] zippedBytes = inBytes;
+            if (zipBefore != ZipType.None)
+            {
+                zippedBytes = zipBefore.Zip(inBytes);
+                stages[stageIdx++] = zippedBytes.LongLength;
+            }            
+
             // now encrypt with pipe
             byte[] outBytes = MerryGoRoundEncrpyt(zippedBytes, secretKey, cipherHash, CMode2);
             // encode after encryption pipe
             if (encType == EncodingType.None)
                 return outBytes;
 
-            return System.Text.Encoding.UTF8.GetBytes(encType.EnCode(outBytes));
+            byte[] encryptEncodedBytes = System.Text.Encoding.UTF8.GetBytes(encType.EnCode(outBytes));
+            stages[stageIdx++] = encryptEncodedBytes.LongLength;
+
+            return encryptEncodedBytes;
         }
 
 
@@ -1034,14 +1093,24 @@ namespace EU.CqrXs.Crypt.Cipher
                 cipherHash = hashIV;
             cipherHash = hashIV;
 
+            stageIdx = 0;
+            stages[stageIdx++] = encodedBytes.LongLength;
+
             // Decoded encoded bytes first, if necessary
             byte[] cipherBytes = (encType != EncodingType.None) ?
                 encodeType.GetEnCoder().Decode(System.Text.Encoding.UTF8.GetString(encodedBytes)) :
                 encodedBytes;
+            stages[stageIdx++] = cipherBytes.LongLength;
+
             // perform multi crypt pipe stages
             byte[] intermediatBytes = DecrpytRoundGoMerry(cipherBytes, secretKey, cipherHash, CMode2);
+
             // Unzip after all, if it's necessary
-            byte[] decryptedBytes = (unzipAfter != ZipType.None) ? unzipAfter.Unzip(intermediatBytes) : intermediatBytes;
+            byte[] decryptedBytes = intermediatBytes;
+            if (unzipAfter != ZipType.None) {
+                decryptedBytes = unzipAfter.Unzip(intermediatBytes);
+                stages[stageIdx++] = decryptedBytes.LongLength;
+            }
 
             return decryptedBytes;
         }
@@ -1087,21 +1156,27 @@ namespace EU.CqrXs.Crypt.Cipher
         /// GenerateEncryptPipeImage - generates image for symmetric cipher encryption pipeline
         /// </summary>
         /// <returns><see cref="Image">the image</see></returns>
-        public virtual Image GenerateEncryptPipeImage()
+        public virtual Image GenerateEncryptPipeImage(bool showBytes = false)
         {
             System.Drawing.Bitmap mergeimg = new Bitmap(Properties.Resource.BlankEncrypt_640x108, new Size(Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT)), ximage;
             System.Drawing.Bitmap? gifStartImage = new Bitmap(Properties.Resource.BlankEncrypt_640x108, new Size(Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT));
             List<Bitmap> bitmaps = new List<Bitmap>();
+            Color gcol = ColorTranslator.FromHtml("#aaccee");
+            Font gFont = new Font("Microsoft Sans Serif", 10, FontStyle.Regular);
+            SolidBrush gBrush = new SolidBrush(gcol);
+            StringFormat gFormat = new StringFormat();
+            gFormat.FormatFlags = StringFormatFlags.NoWrap;
+            float gy = 93.0F;
+            string bmpName = "", gString = "";
+            int w = Constants.PIPE_IMG_WIDTH_OFFSET, offset = 0, startset = 0; stageIdx = 0;
+            int ws = Constants.PIPE_IMG_WIDTH_OFFSET_START_END;
 
-            string bmpName = "";
-            int w = Constants.PIPE_IMG_WIDTH_OFFSET, offset = 0, startset = 0;
             if (this.ZType != ZipType.None)
             {
                 using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(mergeimg))
-                {
-                    w = Constants.PIPE_IMG_WIDTH_OFFSET;
-                    ximage = new Bitmap(Properties.Resource.block_arrow_right_zip, new Size(64, 64));
-                    g.DrawImage(ximage, new System.Drawing.Rectangle(0, 20, w, 64));
+                {                    
+                    ximage = new Bitmap(Properties.Resource.block_arrow_right_zip, new Size(ws, 64));
+                    g.DrawImage(ximage, new System.Drawing.Rectangle(0, 20, ws, 64));
                     string drawString = this.ZType.ToString();
                     Font drawFont = new Font("Microsoft Sans Serif", 12, FontStyle.Bold);
                     SolidBrush drawBrush = new SolidBrush(ColorTranslator.FromHtml("#df0fef"));
@@ -1110,8 +1185,17 @@ namespace EU.CqrXs.Crypt.Cipher
                     StringFormat drawFormat = new StringFormat();
                     drawFormat.FormatFlags = StringFormatFlags.FitBlackBox;
                     g.DrawString(drawString, drawFont, drawBrush, x, y, drawFormat);
-                    offset += w;
-                    startset += w;
+
+                    if (showBytes)
+                    {
+                        gString = ShowBytes(stages[stageIdx++]);
+                        gFormat = new StringFormat();
+                        gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                        g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
+                    }
+
+                    offset += ws; 
+                    startset += ws; 
                 }
                 gifStartImage = new Bitmap(mergeimg, Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT);
                 bitmaps.Add(gifStartImage);
@@ -1137,6 +1221,15 @@ namespace EU.CqrXs.Crypt.Cipher
                     object obj = Properties.Resource.ResourceManager.GetObject(bmpName, CultureInfo.CurrentCulture);
                     ximage = new Bitmap(((System.Drawing.Bitmap)(obj)));
                     g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, w, 64));
+
+                    if (showBytes)
+                    {
+                        gString = ShowBytes(stages[stageIdx++]);
+                        gFormat = new StringFormat();
+                        gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                        g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
+                    }
+
                     offset += w;
                 }
                 if (gifStartImage == null)
@@ -1161,9 +1254,9 @@ namespace EU.CqrXs.Crypt.Cipher
                         case 0: y = 0.5F; break;
                         case 1: x = offset - 1.0F; y = 79F; break;
                         case 2: x = offset - 1.5F; y = 2F; break;
-                        case 3: x = offset - 2.0F; y = 80F; break;
+                        case 3: x = offset - 2.0F; y = 79F; break;
                         case 4: x = offset - 2.5F; y = 4F; break;
-                        case 5: x = offset - 3.0F; y = 80F; break;
+                        case 5: x = offset - 3.0F; y = 79F; break;
                         case 6: x = offset - 3.5F; y = 0.5F; break;
                         case 7: x = offset - 4.0F; y = 79F; break;
                         default: y = 1F + ((i % 4) * 23.0F); break;
@@ -1171,6 +1264,7 @@ namespace EU.CqrXs.Crypt.Cipher
                     StringFormat drawFormat = new StringFormat();
                     drawFormat.FormatFlags = StringFormatFlags.FitBlackBox;
                     g.DrawString(drawString, drawFont, drawBrush, x, y, drawFormat);
+
                     offset += w;
                 }
             }
@@ -1179,9 +1273,8 @@ namespace EU.CqrXs.Crypt.Cipher
             {
                 using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(mergeimg))
                 {
-                    w = Constants.PIPE_IMG_WIDTH_OFFSET;
-                    ximage = new Bitmap(Properties.Resource.encoding_right_end_0, new Size(64, 64));
-                    g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, w, 64));
+                    ximage = new Bitmap(Properties.Resource.encoding_right_end_0, new Size(ws, 64));
+                    g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, ws, 64));
                     string drawString = this.EncodeType.ToString();
                     Font drawFont = new Font("Microsoft Sans Serif", 11, FontStyle.Bold);
                     SolidBrush drawBrush = new SolidBrush(ColorTranslator.FromHtml("#bf0fef"));
@@ -1190,7 +1283,17 @@ namespace EU.CqrXs.Crypt.Cipher
                     StringFormat drawFormat = new StringFormat();
                     drawFormat.FormatFlags = StringFormatFlags.FitBlackBox;
                     g.DrawString(drawString, drawFont, drawBrush, x, y, drawFormat);
-                }                
+
+                    if (showBytes)
+                    {
+                        gString = ShowBytes(stages[stageIdx++]);
+                        gFormat = new StringFormat();
+                        gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                        g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
+                    }
+
+                    offset += ws;
+                }
             }
 
             bitmaps.Add(new Bitmap(mergeimg, Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT));
@@ -1199,16 +1302,13 @@ namespace EU.CqrXs.Crypt.Cipher
             #region commented out animated gif encoder
             using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(gifStartImage))
             {
-                Color gcol = ColorTranslator.FromHtml("#90b0a0");
-                string gString = this.CipherBytesString;
-                Font gFont = new Font("Microsoft Sans Serif", 10, FontStyle.Regular);
-                SolidBrush gBrush = new SolidBrush(gcol);
-                float gx = 0.0F;
-                float gy = 93.0F;
-                StringFormat gFormat = new StringFormat();
-                gFormat.FormatFlags = StringFormatFlags.NoWrap;
-                g.DrawString(gString, gFont, gBrush, gx, gy, gFormat);
-
+                if (showBytes)
+                {
+                    gString = stages[stageIdx++].ToString();
+                    gFormat = new StringFormat();
+                    gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                    g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
+                }
 
                 Color scol = ColorTranslator.FromHtml("#809070");
                 string sString = this.PipeString;
@@ -1229,19 +1329,27 @@ namespace EU.CqrXs.Crypt.Cipher
         /// GenerateDecryptPipeImage generates an image for decrypt symmetric cipher pipeline 
         /// </summary>
         /// <returns><see cref="Image">the image</see></returns>
-        public virtual Image GenerateDecryptPipeImage()
+        public virtual Image GenerateDecryptPipeImage(bool showBytes = false)
         {
             System.Drawing.Bitmap mergeimg = new Bitmap(Properties.Resource.BlankDecrypt_640x108, new Size(Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT)), ximage;
             // mergeimg = new Bitmap(Constants.PIPE_IMG_WIDTH,  Constants.PIPE_IMG_HEIGHT);
-            string bmpName = "";
+            string bmpName = ""; stageIdx = 0;
+            Color gcol = ColorTranslator.FromHtml("#aaccee");
+            Font gFont = new Font("Microsoft Sans Serif", 10, FontStyle.Regular);
+            SolidBrush gBrush = new SolidBrush(gcol);
+            StringFormat gFormat = new StringFormat();
+            gFormat.FormatFlags = StringFormatFlags.NoWrap;
+            float gy = 93.0F;
+            string gString = "";
+            int w = Constants.PIPE_IMG_WIDTH_OFFSET, offset = 0, startset = 0;
+            int ws = Constants.PIPE_IMG_WIDTH_OFFSET_START_END;
             using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(mergeimg))
-            {
-                int w = Constants.PIPE_IMG_WIDTH_OFFSET, offset = 0, startset = 0;
+            {                
                 if (this.EncodeType != EU.CqrXs.Crypt.EnDeCoding.EncodingType.None)
                 {
                     w = Constants.PIPE_IMG_WIDTH_OFFSET;
-                    ximage = new Bitmap(Properties.Resource.encoding_right_0, new Size(64, 64));
-                    g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, w, 64));
+                    ximage = new Bitmap(Properties.Resource.encoding_right_0, new Size(ws, 64));
+                    g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, ws, 64));
                     string drawString = this.EncodeType.ToString();
                     Font drawFont = new Font("Microsoft Sans Serif", 12, FontStyle.Regular);
                     SolidBrush drawBrush = new SolidBrush(ColorTranslator.FromHtml("#fa0ade"));
@@ -1250,8 +1358,17 @@ namespace EU.CqrXs.Crypt.Cipher
                     StringFormat drawFormat = new StringFormat();
                     drawFormat.FormatFlags = StringFormatFlags.FitBlackBox;
                     g.DrawString(drawString, drawFont, drawBrush, x, y, drawFormat);
-                    offset += w;
-                    startset += w;
+
+                    if (showBytes)
+                    {
+                        gString = ShowBytes(stages[stageIdx++]);
+                        gFormat = new StringFormat();
+                        gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                        g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
+                    }
+
+                    offset += ws;
+                    startset += ws;
                 }
 
                 for (int i = 0; (i < this.OutPipe.Length); i++)
@@ -1272,6 +1389,15 @@ namespace EU.CqrXs.Crypt.Cipher
                     object obj = Properties.Resource.ResourceManager.GetObject(bmpName, CultureInfo.CurrentCulture);
                     ximage = new Bitmap(((System.Drawing.Bitmap)(obj)), new Size(64, 64));
                     g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, w, 64));
+
+                    if (showBytes)
+                    {
+                        gString = ShowBytes(stages[stageIdx++]); ;
+                        gFormat = new StringFormat();
+                        gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                        g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
+                    }
+
                     offset += w;
                 }
 
@@ -1291,9 +1417,9 @@ namespace EU.CqrXs.Crypt.Cipher
                         case 0: y = 1.5F; y = 2.5F; break;
                         case 1: x = offset - 1.0F; y = 79F; break;
                         case 2: x = offset - 1.5F; y = 1F; break;
-                        case 3: x = offset - 2.0F; y = 81F; break;
+                        case 3: x = offset - 2.0F; y = 79F; break;
                         case 4: x = offset - 2.5F; y = 2F; break;
-                        case 5: x = offset - 3.0F; y = 80F; break;
+                        case 5: x = offset - 3.0F; y = 79F; break;
                         case 6: x = offset - 3.5F; y = 1.0F; break;
                         case 7: x = offset - 4.0F; y = 79F; break;
                         default: y = 1F + ((i % 4) * 23.0F); break;
@@ -1306,9 +1432,8 @@ namespace EU.CqrXs.Crypt.Cipher
 
                 if (this.ZType != ZipType.None)
                 {
-                    w = Constants.PIPE_IMG_WIDTH_OFFSET;
-                    ximage = new Bitmap(Properties.Resource.compress_right_end_0, new Size(64, 64));
-                    g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, w, 64));
+                    ximage = new Bitmap(Properties.Resource.compress_right_end_0, new Size(ws, 64));
+                    g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, ws, 64));
                     string drawString = this.ZType.GetUnzipString();
                     Font drawFont = new Font("Microsoft Sans Serif", 12, FontStyle.Regular);
                     SolidBrush drawBrush = new SolidBrush(ColorTranslator.FromHtml("#fa0ade"));
@@ -1317,19 +1442,26 @@ namespace EU.CqrXs.Crypt.Cipher
                     StringFormat drawFormat = new StringFormat();
                     drawFormat.FormatFlags = StringFormatFlags.FitBlackBox;
                     g.DrawString(drawString, drawFont, drawBrush, x, y, drawFormat);
-                    offset += w;
+
+                    if (showBytes)
+                    {
+                        gString = ShowBytes(stages[stageIdx++]);
+                        gFormat = new StringFormat();
+                        gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                        g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
+                    }
+
+                    offset += ws;
                 }
 
-                #region comment
-                Color gcol = ColorTranslator.FromHtml("#90b0a0");
-                string gString = this.CipherBytesString;
-                Font gFont = new Font("Microsoft Sans Serif", 10, FontStyle.Regular);
-                SolidBrush gBrush = new SolidBrush(gcol);
-                float gx = 0.0F;
-                float gy = 93.0F;
-                StringFormat gFormat = new StringFormat();
-                gFormat.FormatFlags = StringFormatFlags.NoWrap;
-                g.DrawString(gString, gFont, gBrush, gx, gy, gFormat);
+                #region comment    
+                if (showBytes)
+                {
+                    gString = ShowBytes(stages[stageIdx++]);
+                    gFormat = new StringFormat();
+                    gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                    g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
+                }
 
                 Color scol = ColorTranslator.FromHtml("#809070");
                 string sString = this.PipeString;
@@ -1351,12 +1483,22 @@ namespace EU.CqrXs.Crypt.Cipher
 
         #endregion graphics bmp creation
 
-        #region old code out commented
-        //public static CipherEnum SymmCipherToCipher(SymmCipherEnum sCipher)
-        //{
-        //    return sCipher.ToCipherEnum();
-        //}
-        #endregion old code out commented
+        public static string ShowBytes(long len)
+        {
+            string bytestring = len.ToString();
+            if (len > 4194304)
+            {
+                long mblen = (long)(len / (1024 * 1024));
+                bytestring = mblen.ToString();
+            }
+            else if (len > 8192)
+            {
+                long kblen = (long)(len / 1024);
+                bytestring = kblen.ToString();
+            }
+
+            return bytestring;
+        }
 
     }
 
