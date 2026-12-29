@@ -1161,12 +1161,12 @@ namespace EU.CqrXs.Crypt.Cipher
             System.Drawing.Bitmap mergeimg = new Bitmap(Properties.Resource.BlankEncrypt_640x108, new Size(Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT)), ximage;
             System.Drawing.Bitmap? gifStartImage = new Bitmap(Properties.Resource.BlankEncrypt_640x108, new Size(Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT));
             List<Bitmap> bitmaps = new List<Bitmap>();
-            Color gcol = ColorTranslator.FromHtml("#aaccee");
+            Color gcol = ColorTranslator.FromHtml("#aceace");
             Font gFont = new Font("Microsoft Sans Serif", 10, FontStyle.Regular);
             SolidBrush gBrush = new SolidBrush(gcol);
             StringFormat gFormat = new StringFormat();
             gFormat.FormatFlags = StringFormatFlags.NoWrap;
-            float gy = 93.0F;
+            float gy = 93.5F;
             string bmpName = "", gString = "";
             int w = Constants.PIPE_IMG_WIDTH_OFFSET, offset = 0, startset = 0; stageIdx = 0;
             int ws = Constants.PIPE_IMG_WIDTH_OFFSET_START_END;
@@ -1334,12 +1334,12 @@ namespace EU.CqrXs.Crypt.Cipher
             System.Drawing.Bitmap mergeimg = new Bitmap(Properties.Resource.BlankDecrypt_640x108, new Size(Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT)), ximage;
             // mergeimg = new Bitmap(Constants.PIPE_IMG_WIDTH,  Constants.PIPE_IMG_HEIGHT);
             string bmpName = ""; stageIdx = 0;
-            Color gcol = ColorTranslator.FromHtml("#aaccee");
+            Color gcol = ColorTranslator.FromHtml("#aceace");
             Font gFont = new Font("Microsoft Sans Serif", 10, FontStyle.Regular);
             SolidBrush gBrush = new SolidBrush(gcol);
             StringFormat gFormat = new StringFormat();
             gFormat.FormatFlags = StringFormatFlags.NoWrap;
-            float gy = 93.0F;
+            float gy = 93.5F;
             string gString = "";
             int w = Constants.PIPE_IMG_WIDTH_OFFSET, offset = 0, startset = 0;
             int ws = Constants.PIPE_IMG_WIDTH_OFFSET_START_END;
@@ -1489,12 +1489,12 @@ namespace EU.CqrXs.Crypt.Cipher
             if (len > 4194304)
             {
                 long mblen = (long)(len / (1024 * 1024));
-                bytestring = mblen.ToString();
+                bytestring = mblen.ToString() + " KB";
             }
             else if (len > 8192)
             {
                 long kblen = (long)(len / 1024);
-                bytestring = kblen.ToString();
+                bytestring = kblen.ToString() + " KB";
             }
 
             return bytestring;

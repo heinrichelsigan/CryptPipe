@@ -373,12 +373,11 @@ namespace EU.CqrXs.Gui.Forms
                 return keyFromSession;
 
             string email = RegistryAccessor.GetEmailFromRegistry();
-            string clientName = await EU.CqrXs.Net.Address.GetConnectedIpAddressHostNameAsync();
-            if (!string.IsNullOrEmpty(clientName.ToString()))
-            {
-                email = clientName;
-            }
-
+            // string clientName = await EU.CqrXs.Net.Address.GetConnectedIpAddressHostNameAsync();
+            // if (!string.IsNullOrEmpty(clientName.ToString()))
+            // {
+            // email = clientName;
+            // }
             AppDomain.CurrentDomain.SetData(Constants.PIPE_KEY_ID, email);
             return email;
         }

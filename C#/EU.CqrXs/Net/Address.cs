@@ -105,11 +105,12 @@ namespace EU.CqrXs.Net
             foreach (IPAddress serverIp in serverIps)
             {
                 string resp = string.Empty;
+                IPAddress cIp;
                 try
                 {
-                    IPAddress cIp = WebClientRequest.ExternalClientIpFromServer("https://cqrxs.eu/net/R.aspx", System.Text.Encoding.UTF8);
+                    cIp = WebClientRequest.ExternalClientIpFromServer("https://cqrxs.eu/net/R.aspx", System.Text.Encoding.UTF8);
                     // resp = (string) await TcpClientWebRequest.MakeWebRequestAsync(serverIp);
-                    // IPAddress.Parse(resp);
+                    // cIp = IPAddress.Parse(resp);
                     if (!clientIPaddrs.Contains(cIp))
                     {
                         clientIPaddrs.Add(cIp);

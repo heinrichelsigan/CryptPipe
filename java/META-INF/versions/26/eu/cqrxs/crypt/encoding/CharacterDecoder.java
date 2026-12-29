@@ -30,6 +30,8 @@ package cqrxs.eu.fw.crypt.endecoding;
  */
 package eu.cqrxs.crypt.encoding.uu;
 
+import eu.cqrxs.util.CFormatException;
+import eu.cqrxs.util.CStreamExhausted;
 import java.io.OutputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -85,7 +87,7 @@ import java.nio.charset.StandardCharsets;
  * referenced in the See Also list below.
  *
  * @author      Chuck McManis
- * @see         CEFormatException
+ * @see         CFormatException
  * @see         CharacterEncoder
  * @see         eu.cqrxs.cipherpipe.crypt.encoding.uu.UUEncoder
  * @see         eu.cqrxs.cipherpipe.crypt.encoding.uu.UUDecoder
@@ -130,7 +132,7 @@ public abstract class CharacterDecoder {
      * method how many bytes are required. This is always <= bytesPerAtom().
      */
     protected void decodeAtom(PushbackInputStream aStream, OutputStream bStream, int l) throws IOException {
-        throw new CEStreamExhausted();
+        throw new CStreamExhausted();
     }
 
     /**
@@ -152,8 +154,8 @@ public abstract class CharacterDecoder {
      * Decode the text from the InputStream and write the decoded
      * octets to the OutputStream. This method runs until the stream
      * is exhausted.
-     * @exception CEFormatException An error has occurred while decoding
-     * @exception CEStreamExhausted The input stream is unexpectedly out of data
+     * @exception CFormatException An error has occurred while decoding
+     * @exception CStreamExhausted The input stream is unexpectedly out of data
      */
     public void decodeBuffer(InputStream aStream, OutputStream bStream) throws IOException {
         int     i;
@@ -178,7 +180,7 @@ public abstract class CharacterDecoder {
                     totalBytes += (length - i);
                 }
                 decodeLineSuffix(ps, bStream);
-            } catch (CEStreamExhausted e) {
+            } catch (CStreamExhausted e) {
                 break;
             }
         }
@@ -188,7 +190,7 @@ public abstract class CharacterDecoder {
     /**
      * Alternate decode interface that takes a String containing the encoded
      * buffer and returns a byte array containing the data.
-     * @exception CEFormatException An error has occurred while decoding
+     * @exception CFormatException An error has occurred while decoding
      */
     public byte[] decodeBuffer(String inputString) throws IOException { 
         byte inputBuffer[] = inputString.getBytes(StandardCharsets.US_ASCII); 

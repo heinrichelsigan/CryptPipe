@@ -32,6 +32,8 @@ package cqrxs.eu.fw.crypt.endecoding;
  */
 package eu.cqrxs.crypt.encoding.uu;
 
+import eu.cqrxs.util.CFormatException;
+import eu.cqrxs.util.CStreamExhausted;
 import java.io.PushbackInputStream;
 import java.io.OutputStream;
 import java.io.IOException;
@@ -70,7 +72,7 @@ import java.nio.charset.StandardCharsets;
  * the word 'end[newline]'
  *
  * If an error is encountered during decoding this class throws a
- * CEFormatException. The specific detail messages are:
+ * CFormatException. The specific detail messages are:
  *
  * <pre>
  *      "UUDecoder: No begin line."
@@ -84,7 +86,7 @@ import java.nio.charset.StandardCharsets;
  * @see         CharacterDecoder
  * @see         UUEncoder
  */
-public class UUDecoder extends CharacterDecoder {
+public class UUDecoder extends eu.cqrxs.crypt.encoding.uu.CharacterDecoder {
     
     /**
      * This string contains the name that was in the buffer being decoded.
@@ -136,7 +138,7 @@ public class UUDecoder extends CharacterDecoder {
         for (i = 0; i < 4; i++) {
             c1 = inStream.read();
             if (c1 == -1) {
-                throw new CEStreamExhausted();
+                throw new CStreamExhausted();
             }
             x.append((char)c1);
             decoderBuffer[i] = (byte) ((c1 - ' ') & 0x3f);
@@ -172,7 +174,7 @@ public class UUDecoder extends CharacterDecoder {
         while (true) {
             c = inStream.read();
             if (c == -1) {
-                throw new CEFormatException("UUDecoder: No begin line.");
+                throw new CFormatException("UUDecoder: No begin line.");
             }
             if ((c == 'b')  && sawNewLine){
                 c = inStream.read();
@@ -189,7 +191,7 @@ public class UUDecoder extends CharacterDecoder {
         while ((c != '\n') && (c != '\r')) {
             c = inStream.read();
             if (c == -1) {
-                throw new CEFormatException("UUDecoder: No begin line.");
+                throw new CFormatException("UUDecoder: No begin line.");
             }
             if ((c != '\n') && (c != '\r')) {
                 q.append((char)c);
@@ -197,7 +199,7 @@ public class UUDecoder extends CharacterDecoder {
         }
         r = q.toString();
         if (r.indexOf(' ') != 3) {
-                throw new CEFormatException("UUDecoder: Malformed begin line.");
+                throw new CFormatException("UUDecoder: Malformed begin line.");
         }
         mode = Integer.parseInt(r.substring(4,7));
         bufferName = r.substring(r.indexOf(' ',6)+1);
@@ -226,14 +228,14 @@ public class UUDecoder extends CharacterDecoder {
             c = inStream.read(); /* check for a second one  */
             if ((c != '\n') && (c != -1))
                 inStream.unread (c);
-            throw new CEStreamExhausted();
+            throw new CStreamExhausted();
         } else if (c == -1) {
-            throw new CEFormatException("UUDecoder: Short Buffer.");
+            throw new CFormatException("UUDecoder: Short Buffer.");
         }
 
         c = (c - ' ') & 0x3f;
         if (c > bytesPerLine()) {
-            throw new CEFormatException("UUDecoder: Bad Line Length.");
+            throw new CFormatException("UUDecoder: Bad Line Length.");
         }
         return (c);
     }
@@ -249,7 +251,7 @@ public class UUDecoder extends CharacterDecoder {
         while (true) {
             c = inStream.read();
             if (c == -1) {
-                throw new CEStreamExhausted();
+                throw new CStreamExhausted();
             }
             if (c == '\n') {
                 break;
@@ -283,7 +285,7 @@ public class UUDecoder extends CharacterDecoder {
             (decoderBuffer[2] != 'd')) {
             String decoded = new String(decoderBuffer, StandardCharsets.US_ASCII); 
             for (int dc = 0; dc < decoderBuffer.length; decoded += " " + String.valueOf((int)(decoderBuffer[dc++])));
-            throw new CEFormatException("UUDecoder: Missing 'end' line; c=" + String.valueOf(c) + ";decoderBuffer.length=" + decoderBuffer.length + "; decoderBuffer=" +  decoded);
+            throw new CFormatException("UUDecoder: Missing 'end' line; c=" + String.valueOf(c) + ";decoderBuffer.length=" + decoderBuffer.length + "; decoderBuffer=" +  decoded);
         }
     }
 

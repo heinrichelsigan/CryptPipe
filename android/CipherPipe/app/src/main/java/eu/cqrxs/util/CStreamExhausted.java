@@ -9,31 +9,38 @@
  */
 
 package eu.cqrxs.util;
-
-import java.io.Serializable;
+// package jdk.unsupported;
+// package sun.misc;
 
 /**
- * CFormatException extends {@link java.io.IOException}
- * is thrown, when IO error occurred
+ * CStreamExhausted extends {@link java.io.IOException}
+ * This exception is thrown when EOF is reached
  */
-public class CFormatException extends java.io.IOException {
+public class CStreamExhausted extends java.io.IOException {
 
-    private static final long serialVersionUID = -7139121221067081482L;
+    private static final long serialVersionUID = -5889118049525891904L;
+
+    /*
+     * StreamExhausted is thrown when EOF is reached"
+     */
+    public CStreamExhausted()  {
+        this("CStreamExhausted is thrown when EOF is reached.");
+    }
 
     /**
 	 * calling ctor in super {@link java.io.IOException(String)}
 	 * @param sMessage {@link String} for exception message
 	 */
-	public CFormatException(String sMessage) {
-		super(sMessage);
-	}
+	public CStreamExhausted(String sMessage) {
+        super(sMessage);
+    }
 
 	/**
 	 * standard ctor called before {@link #initCause(Throwable throwable)}
 	 * @param message {@link String} for exception
 	 * @param throwable {@link Throwable} inner exception
 	 */
-	public CFormatException(String message, Throwable throwable) {
+	public CStreamExhausted(String message, Throwable throwable) {
 		this(message);
 		super.initCause(throwable);
 	}

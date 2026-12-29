@@ -94,8 +94,8 @@ public class WrapCipher implements Wrapper {
 		blockSize = 8;
 
 		if (wrapCipher == WrapCipherEnum.AriaWrapPad ||
-				  ciph == CipherEnum.AesWrapPad) {
-
+				  ciph == CipherEnum.AriaWrapPad) {
+			
 		 	cipherParams = cryptParams.setKeyIvLen(16, 4, false);
 		 	wrapEngine = new ARIAWrapPadEngine();
 
@@ -107,8 +107,8 @@ public class WrapCipher implements Wrapper {
 
 		} else if (wrapCipher == WrapCipherEnum.Des3Wrap ||
 						 ciph == CipherEnum.Des3Wrap) {
-
-			cipherParams =  cryptParams.setKeyIvLen(16, 8, !forWrapping);
+			
+			cipherParams = cryptParams.setSizeKeyIvLen(128, 16, 8, !forWrapping);
 			wrapEngine = new DESedeWrapEngine();
 
 		} else if (wrapCipher == WrapCipherEnum.DstuWrap ||
@@ -121,13 +121,13 @@ public class WrapCipher implements Wrapper {
 		} else if (wrapCipher == WrapCipherEnum.RC2Wrap ||
 						 ciph == CipherEnum.RC2Wrap)  {
 
-			cipherParams =  cryptParams.setKeyIvLen(16, 8, !forWrapping);
+			cipherParams = cryptParams.setSizeKeyIvLen(128, 16, 8, !forWrapping);
 			wrapEngine = new RC2WrapEngine();
 
 		} else if (wrapCipher == WrapCipherEnum.Rfc3211Wrap ||
 						 ciph == CipherEnum.Rfc3211Wrap)  {
 
-			cipherParams = cryptParams.setCipherParameters(false);
+			cipherParams =  cryptParams.setSizeKeyIvLen(128, 32, 16, false);
 			BlockCipher blockCipher = new AESEngine();
 			wrapEngine = new RFC3211WrapEngine(blockCipher);
 
@@ -154,7 +154,7 @@ public class WrapCipher implements Wrapper {
 		} else if (wrapCipher == WrapCipherEnum.AesWrapPad ||
 						 ciph == CipherEnum.AesWrapPad) {
 
-			cipherParams = cryptParams.setKeyIvLen(16, 4, false);
+			cipherParams =  cryptParams.setSizeKeyIvLen(128, 16, 4, false);
 			wrapEngine = new AESWrapPadEngine();
 		}
 
@@ -166,6 +166,7 @@ public class WrapCipher implements Wrapper {
 					// new IllegalArgumentException("cryptParams.cipher");
 		}
 
+		blockSize = cryptParams.size;
 
 		init(forWrapping, cipherParams);
 

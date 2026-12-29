@@ -11,19 +11,20 @@
 package eu.cqrxs.util;
 
 import java.io.Serializable;
-import java.lang.RuntimeException;
 
 /**
- * CException extends {@link RuntimeException}
- * is thrown, when state of PermAgainCrypt tool is invalid
+ * CFormatException extends {@link java.io.IOException}
+ * is thrown, when IO error occurred
  */
-public class CException extends RuntimeException implements Serializable  {
+public class CFormatException extends java.io.IOException {
 
-	/**
-	 * calling ctor in super {@link RuntimeException(String)}
+    private static final long serialVersionUID = -7139121221067081482L;
+
+    /**
+	 * calling ctor in super {@link java.io.IOException(String)}
 	 * @param sMessage {@link String} for exception message
 	 */
-	public CException(String sMessage) {
+	public CFormatException(String sMessage) {
 		super(sMessage);
 	}
 
@@ -32,21 +33,9 @@ public class CException extends RuntimeException implements Serializable  {
 	 * @param message {@link String} for exception
 	 * @param throwable {@link Throwable} inner exception
 	 */
-	public CException(String message, Throwable throwable) {
+	public CFormatException(String message, Throwable throwable) {
 		this(message);
 		super.initCause(throwable);
 	}
-
-	/**
-	 * constructor with (@link IllegalStateException) as {@link Throwable} inner exception
-	 * @param column board {@link COLUMN} column indexer
-	 * @param row    board {@link Integer} row indexer
-
-	public CException(COLUMN column, int row) {
-		this("accessor out of board area at field: " + column.getName() + row + ".",
-			((IndexOutOfBoundsException) 
-				(new Throwable("out of bounds at colunn=" + column.getValue() + ", row=" + row))));
-	}
-		 */
 		 
 }

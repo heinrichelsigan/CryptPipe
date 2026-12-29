@@ -165,7 +165,7 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
 
             blockSize = cparams.Size;
 
-           
+
             Init(forWrapping, cipherParameters);        
 
         }
