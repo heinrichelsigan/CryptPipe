@@ -28,7 +28,7 @@ package sun.misc;
 package jdk.unsupported;
 package cqrxs.eu.fw.crypt.endecoding;
  */
-package eu.cqrxs.crypt.encoding.uu;
+package eu.cqrxs.crypt.encoding;
 
 import eu.cqrxs.util.CFormatException;
 import eu.cqrxs.util.CStreamExhausted;

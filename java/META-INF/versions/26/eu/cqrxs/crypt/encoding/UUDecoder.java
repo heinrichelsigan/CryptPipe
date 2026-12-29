@@ -30,7 +30,7 @@ package sun.misc;
 package jdk.unsupported;
 package cqrxs.eu.fw.crypt.endecoding;
  */
-package eu.cqrxs.crypt.encoding.uu;
+package eu.cqrxs.crypt.encoding;
 
 import eu.cqrxs.util.CFormatException;
 import eu.cqrxs.util.CStreamExhausted;
@@ -86,7 +86,7 @@ import java.nio.charset.StandardCharsets;
  * @see         CharacterDecoder
  * @see         UUEncoder
  */
-public class UUDecoder extends eu.cqrxs.crypt.encoding.uu.CharacterDecoder {
+public class UUDecoder extends eu.cqrxs.crypt.encoding.CharacterDecoder {
     
     /**
      * This string contains the name that was in the buffer being decoded.

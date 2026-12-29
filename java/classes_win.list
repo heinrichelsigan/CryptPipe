@@ -119,6 +119,7 @@ eu\cqrxs\gui\DropPanel$DragUpdate.class
 eu\cqrxs\gui\DropPanel$DropTargetHandler.class
 eu\cqrxs\gui\DropPanel.class
 eu\cqrxs\gui\ImageHelper.class
+eu\cqrxs\util\fortunes.u8
 eu\cqrxs\util\CException.class
 eu\cqrxs\util\Constants.class
 eu\cqrxs\util\ContextLazy.class

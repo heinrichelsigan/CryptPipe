@@ -29,7 +29,7 @@
 package jdk.unsupported;
 package sun.misc;
 */
-package eu.cqrxs.crypt.encoding.uu;
+package eu.cqrxs.crypt.encoding;
 
 
 import java.io.OutputStream;

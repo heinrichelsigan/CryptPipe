@@ -69,33 +69,6 @@ public class CqrJdFrame extends CqrBaseFrame {
 
 	eu.cqrxs.gui.DropPanel dropPanel;
 
-	/*
-	JMenuBar jBar = new JMenuBar();
-	// JMenuBar jMenuBar = new JMenuBar();
-	JMenu menuMain, menuZip, menuEncoding, menuHash, menuCMode2, menuOptions,
-			menuOptions_menuWarnings, menuOptions_verifyEncryption, menuOptions_menuFileSettings,
-			menuHelp = new JMenu();
-	
-	JMenuItem menuMain_itemOpen, menuMain_itemSave, 
-				menuMain_itemSetPipe, menuMain_itemHashKey, menuMain_itemHashPipe, 
-				menuMain_itemEncrypt, menuMain_itemDecrypt, menuMain_itemRandomText, menuMain_itemReset, menuMain_itemShowSimple,
-				menuMain_itemExit = new JMenuItem();
-
-	JMenuItem menuZip_item7z, menuZip_itemGz, menuZip_itemBz, menuZip_itemZip, menuZip_itemNone;
-	
-	JMenuItem menuEncoding_itemNone, menuEncoding_itemBase16, menuEncoding_itemHex16,
-			menuEncoding_itemBase32, menuEncoding_itemUu, menuEncoding_itemXx,
-			menuEncoding_itemHex64, menuEncoding_itemBase64, menuEncoding_itemAscii85;
-	
-	JMenuItem menuHash_Dstu7564, menuHash_Blake2xs, menuHash_BCrypt, menuHash_CShake, menuHash_MD5, menuHash_Hex, menuHash_OpenBSDCrypt,
-				menuHash_RipeMD256, menuHash_Sha1, menuHash_Sha256, menuHash_Sha512, menuHash_SCrypt, menuHash_Whirlpool, menuHash_TupleHash, menuHash_Empty;
-
-	JMenuItem menuCMode2_ECB, menuCMode2_CBC, menuCMode2_CFB, menuCMode2_CCM, menuCMode2_CTS, menuCMode2_EAX, menuCMode2_GOFB;
-
-	JMenuItem menuOptions_otherCiphers, menuOptions_menuWarnings_itemWarnOnEmptyPipe, menuOptions_menuWarnings_itemWarnOnDoubleZipping;
-	
-	JMenuItem menuHelp_itemAbout = new JMenuItem(), menuHelp_itemHelp = new JMenuItem();
-	*/
 	//}}
 
     /**

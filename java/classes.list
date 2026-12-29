@@ -31,8 +31,11 @@
 ./eu/cqrxs/gui/CqrJdFrame$SymAction.class
 ./eu/cqrxs/console/OptEnum.class
 ./eu/cqrxs/console/CryptConsole.class
-./eu/cqrxs/util/CException.class
+./eu/cqrxs/util/fortunes.u8
 ./eu/cqrxs/util/Constants.class
+./eu/cqrxs/util/CException.class
+./eu/cqrxs/util/CStreamExhausted.class
+./eu/cqrxs/util/CFormatException.class
 ./eu/cqrxs/util/StringComparer.class
 ./eu/cqrxs/util/DbgWriter.class
 ./eu/cqrxs/util/NotImplementedError.class
@@ -70,10 +73,8 @@
 ./eu/cqrxs/crypt/encoding/UuCoder.class
 ./eu/cqrxs/crypt/encoding/XxEncoder.class
 ./eu/cqrxs/crypt/encoding/IEncodable.class
-./eu/cqrxs/util/CStreamExhausted.class
 ./eu/cqrxs/crypt/encoding/UUEncoder.class
 ./eu/cqrxs/crypt/encoding/UUDecoder.class
-./eu/cqrxs/util/CFormatException.class
 ./eu/cqrxs/crypt/encoding/CharacterEncoder.class
 ./eu/cqrxs/crypt/encoding/CharacterDecoder.class
 ./eu/cqrxs/crypt/encoding/EnDeCodeHelper.class
@@ -205,6 +206,7 @@
 ./META-INF/versions/26/eu/cqrxs/console/CryptConsole.java
 ./META-INF/versions/26/eu/cqrxs/console/OptEnum.java
 ./META-INF/versions/26/eu/cqrxs/net/addr/NetworkAddresses.java
+./META-INF/versions/26/eu/cqrxs/util/fortunes.u8
 ./META-INF/versions/26/eu/cqrxs/util/NotImplementedError.java
 ./META-INF/versions/26/eu/cqrxs/util/StringComparer.java
 ./META-INF/versions/26/eu/cqrxs/util/ContextLazy.java
@@ -212,6 +214,8 @@
 ./META-INF/versions/26/eu/cqrxs/util/Fortune.java
 ./META-INF/versions/26/eu/cqrxs/util/DbgWriter.java
 ./META-INF/versions/26/eu/cqrxs/util/CException.java
+./META-INF/versions/26/eu/cqrxs/util/CFormatException.java
+./META-INF/versions/26/eu/cqrxs/util/CStreamExhausted.java
 ./META-INF/versions/26/eu/cqrxs/crypt/cipher/asymmetric/RsaCipher.java
 ./META-INF/versions/26/eu/cqrxs/crypt/cipher/wrap/WrapCipherEnum.java
 ./META-INF/versions/26/eu/cqrxs/crypt/cipher/wrap/WrapCipher.java
@@ -238,7 +242,6 @@
 ./META-INF/versions/26/eu/cqrxs/crypt/hash/BCrypt.java
 ./META-INF/versions/26/eu/cqrxs/crypt/hash/Sha256.java
 ./META-INF/versions/26/eu/cqrxs/crypt/encoding/Hex64Coder.java
-./META-INF/versions/26/eu/cqrxs/util/CStreamExhausted.java
 ./META-INF/versions/26/eu/cqrxs/crypt/encoding/Hex16Coder.java
 ./META-INF/versions/26/eu/cqrxs/crypt/encoding/UuCoder.java
 ./META-INF/versions/26/eu/cqrxs/crypt/encoding/IEncodable.java
@@ -247,8 +250,6 @@
 ./META-INF/versions/26/eu/cqrxs/crypt/encoding/EnDeCodeHelper.java
 ./META-INF/versions/26/eu/cqrxs/crypt/encoding/XxEncoder.java
 ./META-INF/versions/26/eu/cqrxs/crypt/encoding/Ascii85Coder.java
-./META-INF/versions/26/eu/cqrxs/util/CStreamExhausted.java
-./META-INF/versions/26/eu/cqrxs/util/CFormatException.java
 ./META-INF/versions/26/eu/cqrxs/crypt/encoding/Base64Coder.java
 ./META-INF/versions/26/eu/cqrxs/crypt/encoding/UUDecoder.java
 ./META-INF/versions/26/eu/cqrxs/crypt/encoding/EncodeEnum.java
