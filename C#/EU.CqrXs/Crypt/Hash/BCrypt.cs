@@ -35,7 +35,7 @@ namespace EU.CqrXs.Crypt.Hash
             }
 
             if (keyBytes.Length > PASSWD_BYTE_LEN)
-                throw new ArgumentException($"BCryptHash(keyBytes) => {Hex16.ToHex16(keyBytes)} Length {keyBytes.LongLength} > {PASSWD_BYTE_LEN} bytes", "keyBytes");
+                throw new ArgumentException($"BCryptHash(keyBytes) => {Hex16.ToHex16(keyBytes)} Length {keyBytes.LongLength} > {PASSWD_BYTE_LEN} bytes", nameof(keyBytes));
 
             byte[] salt = EnDeCodeHelper.KeyBytesToHexBytesSalt(keyBytes, SALT_BYTE_LEN);
 

@@ -1,25 +1,26 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-	<TargetFramework>net11.0</TargetFramework>
+	<TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
     <Copyright>Copyleft © 2000-2040</Copyright>
 	<PackageProjectUrl>https://github.com/heinrichelsigan/CryptPipe/</PackageProjectUrl>
 	<RepositoryUrl>https://github.com/heinrichelsigan/PermAgainCrypt</RepositoryUrl>
-    <AssemblyVersion>2.26.1212</AssemblyVersion>
-    <FileVersion>2.26.1212</FileVersion>
+    <AssemblyVersion>2.26.1228</AssemblyVersion>
+    <FileVersion>2.26.1226</FileVersion>
     <IncludeSymbols>true</IncludeSymbols>
     <Title>EU.CqrXs [minimalistic]</Title>
     <Description>EU.CqrXs is a reduced Area23.At.Framework.Core framework with minimalistic helper methods</Description>
-    <AutoGenerateBindingRedirects>True</AutoGenerateBindingRedirects>
+    <AutoGenerateBindingRedirects>False</AutoGenerateBindingRedirects>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <DocumentationFile>Properties\EU.CqrXs.xml</DocumentationFile>
     <NuGetAuditMode>all</NuGetAuditMode>
     <EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>
     <ProduceReferenceAssembly>False</ProduceReferenceAssembly>
     <PackageReadmeFile>README.MD</PackageReadmeFile>
+    <PackageLicenseFile>LICENSE.md</PackageLicenseFile>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
@@ -39,25 +40,18 @@
     <Compile Remove="**" />
     <Compile Remove="Crypt\CqrJd\**" />
     <Compile Remove="EnDeCoding\**" />
-    <Compile Include="Crypt\Cipher\CipherEnumExtensions.cs" />
-    <Compile Include="Crypt\Cipher\CipherModeExtensions.cs" />
-    <Compile Include="Crypt\Cipher\Aead\ChaCha20Poly.cs" />
-    <Compile Include="Crypt\Cipher\Aead\AsconAeadCipher.cs" />
-    <Compile Include="Crypt\Cipher\Aead\GcmAeadCipher.cs" />
-    <Compile Include="Crypt\Cipher\Aead\CcmAeadCipher.cs" />
+    <Compile Include="Crypt\Cipher\Aead\AeadCipherEnum.cs" />
     <Compile Include="Crypt\Cipher\Aead\AeadCipher.cs" />
-    <Compile Include="Crypt\Cipher\Aead\FF3_1_FPE.cs" />
-    <Compile Include="Crypt\Cipher\ParamStruct.cs" />
-    <Compile Include="Crypt\Cipher\Symmetric\BlockCipherBC.cs" />
-    <Compile Include="Crypt\Cipher\Symmetric\CryptBounceCastle.cs" />
-    <Compile Include="Crypt\Cipher\Symmetric\StreamCipherBC.cs" />
-    <Compile Include="Crypt\Cipher\Wrap\AesWrapPad.cs" />
-    <Compile Include="Crypt\Cipher\Wrap\RC2Wrap.cs" />
-    <Compile Include="Crypt\Cipher\Wrap\Rfc3394Wrap.cs" />
-    <Compile Include="Crypt\Cipher\Wrap\Des3Wrap.cs" />
-    <Compile Include="Crypt\Cipher\Wrap\Rfc3394WrapAround.cs" />
-    <Compile Include="Crypt\Cipher\Wrap\SeedWrap.cs" />
+    <Compile Include="Crypt\Cipher\Block\BlockCipherBC.cs" />
+    <Compile Include="Crypt\Cipher\Aead\AeadCipherPipe.cs" />
+    <Compile Include="Crypt\Cipher\Wrap\WrapCipherEnum.cs" />
+    <Compile Include="Crypt\Cipher\Stream\StreamCipherBC.cs" />
     <Compile Include="Crypt\Cipher\Wrap\WrapCipher.cs" />
+    <Compile Include="Net\Address.cs" />
+    <Compile Include="Net\NameService\DnsHelper.cs" />
+    <Compile Include="Net\WebHttp\HttpClientRequest.cs" />
+    <Compile Include="Net\WebHttp\TcpClientWebRequest.cs" />
+    <Compile Include="Net\WebHttp\WebClientRequest.cs" />
     <Compile Include="Zip\ZipTypeExtensions.cs" />
     <EmbeddedResource Remove="Cipher\**" />
     <EmbeddedResource Remove="**" />
@@ -87,11 +81,11 @@
     <Compile Include="Crypt\Cipher\CipherPipe.cs" />
     <Compile Include="Crypt\Cipher\CryptHelper.cs" />
     <Compile Include="Crypt\Cipher\CryptParams.cs" />
-    <Compile Include="Crypt\Cipher\Symmetric\AesNet.cs" />
-    <Compile Include="Crypt\Cipher\Symmetric\Des3Net.cs" />
+    <Compile Include="Crypt\Cipher\Block\AesNet.cs" />
+    <Compile Include="Crypt\Cipher\Block\Des3Net.cs" />
     <Compile Include="Crypt\Cipher\SecureCipherPipe.cs" />
-    <Compile Include="Crypt\Cipher\Symmetric\ZenMatrix.cs" />
-    <Compile Include="Crypt\Cipher\Symmetric\ZenMatrix2.cs" />
+    <Compile Include="Crypt\Cipher\Block\ZenMatrix.cs" />
+    <Compile Include="Crypt\Cipher\Block\ZenMatrix2.cs" />
     <Compile Include="Crypt\EnDeCoding\Base16.cs" />
     <Compile Include="Crypt\EnDeCoding\Base32.cs" />
     <Compile Include="Crypt\EnDeCoding\Ascii85.cs" />
@@ -139,6 +133,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="LICENSE.md">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
     <None Include="README.md">
       <Pack>True</Pack>
       <PackagePath>\</PackagePath>
@@ -163,9 +161,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.8.0-beta.349" />
     <PackageReference Include="Microsoft.Bcl.TimeProvider" Version="11.0.1" />
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="Newtonsoft.Json" Version="14.0.1-beta2" />
     <PackageReference Include="runtime.osx.10.10-x64.CoreCompat.System.Drawing" Version="6.0.5.128" />
     <PackageReference Include="SharpZipLib" Version="1.4.2" />
     <PackageReference Include="System.Configuration.ConfigurationManager" Version="11.0.1" />

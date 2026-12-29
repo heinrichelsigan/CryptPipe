@@ -13,6 +13,7 @@ import eu.cqrxs.crypt.cipher.CipherEnum;
 import eu.cqrxs.crypt.cipher.CipherPipe;
 import eu.cqrxs.crypt.encoding.EncodeEnum;
 import eu.cqrxs.crypt.hash.KeyHash;
+import eu.cqrxs.net.addr.NetworkAddresses;
 import eu.cqrxs.util.Constants;
 import eu.cqrxs.util.DbgWriter;
 import eu.cqrxs.util.Fortune;
@@ -57,7 +58,7 @@ public class CqrJdFrame extends CqrBaseFrame {
 	public static CqrJdFrame cqrJdFrame;
 	public static CqrJFrameSimple cqrJFrameSimple;
 	JButton jButton_setPipe, jButton_hashPipe, jButton_encrypt, jButton_decrypt, jButton_randomText, jButton_resetForm;
-	JComboBox<String> jComboBox_Hash, jComboBox_Zip, jComboBox_Algo, jComboBox_Encoding;
+	JComboBox<String> jComboBox_Hash, jComboBox_Zip, jComboBox_Algo, jComboBox_Encoding, jComboBox_Key;
 	// JPanel jPanelCenter = new JPanel();
 	JLabel jLabel_statusSource, jLabel_statusDestination,
 			jLabelImgKey, jLabelImgHash, jLabelImgAddAlgo, jLabelImgX;
@@ -68,32 +69,6 @@ public class CqrJdFrame extends CqrBaseFrame {
 
 	eu.cqrxs.gui.DropPanel dropPanel;
 
-	
-	JMenuBar jBar = new JMenuBar();
-	// JMenuBar jMenuBar = new JMenuBar();
-	JMenu menuMain, menuZip, menuEncoding, menuHash, menuCMode2, menuOptions,
-			menuOptions_menuWarnings, menuOptions_verifyEncryption, menuOptions_menuFileSettings,
-			menuHelp = new JMenu();
-	
-	JMenuItem menuMain_itemOpen, menuMain_itemSave, 
-				menuMain_itemSetPipe, menuMain_itemHashKey, menuMain_itemHashPipe, 
-				menuMain_itemEncrypt, menuMain_itemDecrypt, menuMain_itemRandomText, menuMain_itemReset, menuMain_itemShowSimple,
-				menuMain_itemExit = new JMenuItem();
-
-	JMenuItem menuZip_item7z, menuZip_itemGz, menuZip_itemBz, menuZip_itemZip, menuZip_itemNone;
-	
-	JMenuItem menuEncoding_itemNone, menuEncoding_itemBase16, menuEncoding_itemHex16,
-			menuEncoding_itemBase32, menuEncoding_itemUu, menuEncoding_itemXx,
-			menuEncoding_itemHex64, menuEncoding_itemBase64, menuEncoding_itemAscii85;
-	
-	JMenuItem menuHash_Dstu7564, menuHash_Blake2xs, menuHash_BCrypt, menuHash_CShake, menuHash_MD5, menuHash_Hex, menuHash_OpenBSDCrypt,
-				menuHash_RipeMD256, menuHash_Sha1, menuHash_Sha256, menuHash_Sha512, menuHash_SCrypt, menuHash_Whirlpool, menuHash_TupleHash, menuHash_Empty;
-
-	JMenuItem menuCMode2_ECB, menuCMode2_CBC, menuCMode2_CFB, menuCMode2_CCM, menuCMode2_CTS, menuCMode2_EAX, menuCMode2_GOFB;
-
-	JMenuItem menuOptions_otherCiphers, menuOptions_menuWarnings_itemWarnOnEmptyPipe, menuOptions_menuWarnings_itemWarnOnDoubleZipping;
-	
-	JMenuItem menuHelp_itemAbout = new JMenuItem(), menuHelp_itemHelp = new JMenuItem();		
 	//}}
 
     /**
@@ -257,14 +232,6 @@ public class CqrJdFrame extends CqrBaseFrame {
 		menuMain_itemReset.setFont(menuFont);
 		menuMain_itemReset.addActionListener(aSymAction);
 		menuMain.add(menuMain_itemReset);
-		
-        menuMain_itemShowSimple = new JMenuItem();
-		menuMain_itemShowSimple.setHorizontalTextPosition(SwingConstants.RIGHT);
-		menuMain_itemShowSimple.setText("Simple Form");
-		menuMain_itemShowSimple.setActionCommand("Simple Form");
-		menuMain_itemShowSimple.setFont(menuFont);
-		menuMain_itemShowSimple.addActionListener(aSymAction);
-		menuMain.add(menuMain_itemShowSimple);
 
 		menuMain_itemExit.setText("Exit");
 		menuMain_itemExit.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_X, MenuKeyEvent.ALT_DOWN_MASK));
@@ -273,7 +240,33 @@ public class CqrJdFrame extends CqrBaseFrame {
 		menuMain_itemExit.setFont(menuFont);
 		menuMain_itemExit.addActionListener(aSymAction);
 		menuMain.add(menuMain_itemExit);
-		
+
+
+		menuForms = new JMenu();
+		menuForms.setText("Forms");
+		menuForms.setActionCommand("Forms");
+		menuForms.setFont(menuFont);
+		menuForms.setMnemonic((int)'F');
+		jBar.add(menuForms);
+
+		menuForms_itemShowComplex = new JMenuItem();
+		menuForms_itemShowComplex.setHorizontalTextPosition(SwingConstants.RIGHT);
+		menuForms_itemShowComplex.setText("Complex Form");
+		menuForms_itemShowComplex.setEnabled(false);
+		menuForms_itemShowComplex.setActionCommand("Complex Form");
+		menuForms_itemShowComplex.setFont(menuFont);
+		menuForms_itemShowComplex.addActionListener(aSymAction);
+		menuForms.add(menuForms_itemShowComplex);
+
+		menuForms_itemShowSimple = new JMenuItem();
+		menuForms_itemShowSimple.setHorizontalTextPosition(SwingConstants.RIGHT);
+		menuForms_itemShowSimple.setText("Simple Form");
+		menuForms_itemShowSimple.setActionCommand("Simple Form");
+		menuForms_itemShowSimple.setFont(menuFont);
+		menuForms_itemShowSimple.addActionListener(aSymAction);
+		menuForms.add(menuForms_itemShowSimple);
+
+
 		/* Menu Compression */
 		menuZip =  new JMenu();
 		menuZip.setFont(menuFont);
@@ -707,15 +700,24 @@ public class CqrJdFrame extends CqrBaseFrame {
 		getContentPane().add(jLabelImgKey);
 
 		jTextField_Key = new JTextField();
-		jTextField_Key.setText(Constants.AUTHOR_EMAIL);
+		jTextField_Key.setText(Constants.KEYS);
 		jTextField_Key.setBounds(48,30,640,25);
+		// jTextField_Key.setBounds(48,30,400,25);
 		jTextField_Key.setFont(cryptFont);
 		TextBoxKeyListener textBoxListener = new TextBoxKeyListener(jTextField_Key);
 		jTextField_Key.getDocument().addDocumentListener(textBoxListener);
-
 		jTextField_Key.addActionListener(lSymAction);
 		getContentPane().add(jTextField_Key);
-		
+
+		// jComboBox_Key = new JComboBox<>(NetworkAddresses.getMacStrings());
+		// jComboBox_Key.setName("jComboBox_Key");
+		// jComboBox_Key.setBounds(460,30,220,25);
+		// jComboBox_Key.setFont(cryptFont);
+		// // TextBoxKeyListener textBoxListener = new TextBoxKeyListener(jComboBox_Key);
+		// // jTextField_Key.getDocument().addDocumentListener(textBoxListener);
+		// jComboBox_Key.addItemListener(new JComboBoxChangeListener());
+		// getContentPane().add(jComboBox_Key);
+
 		jButton_setPipe = new JButton();
 		jButton_setPipe.setBounds(876,30,120,25);
 		jButton_setPipe.setText("Set Pipe");
@@ -805,7 +807,7 @@ public class CqrJdFrame extends CqrBaseFrame {
 			cqrJdFrame = (CqrJdFrame)(getRootPane().getParent());
 		dropPanel = new DropPanel(cqrJdFrame);
 		dropPanel.setFont(cryptFont);
-		dropPanel.setBounds(8, 136, 960, 96);
+		dropPanel.setBounds(8, 137, 960, 96);
 		dropPanel.setName("DropPanel");
 		// dropPanel.jLabelImgIn.addMouseListener(aSymMouse);
 		// dropPanel.jLabelImgOut.addMouseListener(aSymMouse);
@@ -939,6 +941,10 @@ public class CqrJdFrame extends CqrBaseFrame {
 					encodeString = encodeType.toString();
 					setInfoMsg("Set EncodeType to " + encodeString + ".");
 				}
+				// if (sender == jComboBox_Key) {
+				// 	if (selectedItem != null && !selectedItem.isEmpty())
+				// 		jTextField_Key.setText(selectedItem);
+				// }
 			}
 		}       
 	}
@@ -991,7 +997,8 @@ public class CqrJdFrame extends CqrBaseFrame {
 				dropPanel.setPipeImg(pipeImg, pipe.getPipeString());
 
 			} else if (object.equals(jLabelImgKey)) {
-				; // keyHash.Hash(
+				Constants.saveKey(jTextField_Key.getText());
+				setWarnMsg("Key \"" + Constants.KEYS + "\" saved.");
 			} else if (object.equals(jLabelImgHash)) {
 				hashKey_action();
 			} else if (object.equals(jLabelImgX)) {
@@ -1140,7 +1147,7 @@ public class CqrJdFrame extends CqrBaseFrame {
 					randomText_action(event);
 				else if (object.equals(jButton_resetForm) || object.equals(menuMain_itemReset))
 					resetForm_action(event);
-				else if (object.equals(menuMain_itemShowSimple))
+				else if (object.equals(menuForms_itemShowSimple))
 					showSimple_action(event);
 			}
 		}
@@ -1220,7 +1227,7 @@ public class CqrJdFrame extends CqrBaseFrame {
 			dropPanel.jLabelFileIn.setText(openFileName);
 			jButton_encrypt.requestFocus();
 		} catch (Exception e){
-			setInfoMsg("Exception during file open.");
+			setWarnMsg("Exception during file open.");
 			JOptionPane.showMessageDialog(null, e);
 			DbgWriter.msgex(e, true);
 		}
@@ -1261,8 +1268,8 @@ public class CqrJdFrame extends CqrBaseFrame {
 			// dropPanel.jLabelFileIn.setText(openFileName);
 			jButton_encrypt.requestFocus();
 		} catch (Exception e){
-			setInfoMsg("Exception during file open.");
-			JOptionPane.showMessageDialog(null, e);
+			setWarnMsg("Exception during file open;\n" + e.toString());
+			// JOptionPane.showMessageDialog(null, e);
 			DbgWriter.msgex(e, true);
 		}
 
@@ -1304,8 +1311,8 @@ public class CqrJdFrame extends CqrBaseFrame {
 			else 
 				throw new java.lang.IllegalStateException("saveFileBytes is null or len == 0");
 		} catch (Exception ex) {
-			setInfoMsg("Exception during file save: " + ex.getMessage());
-			JOptionPane.showMessageDialog(null, ex);
+			setWarnMsg("Exception during file save: " + ex.getMessage());
+			// JOptionPane.showMessageDialog(null, ex);
 
 			DbgWriter.msgex(ex, true);
 		}
@@ -1329,6 +1336,7 @@ public class CqrJdFrame extends CqrBaseFrame {
 			jTextField_Hash.setText(hashed);
 			setInfoMsg("Hashed key " + keyValue);
 		} catch (Exception exh) {
+			setWarnMsg("exception in hashKey_action: " + exh.toString());
 			DbgWriter.msgInfoEx("exception in hashKey_action", exh, false);
 		}
 	}
@@ -1348,6 +1356,7 @@ public class CqrJdFrame extends CqrBaseFrame {
 			CipherPipe pipe = new CipherPipe(key, hashed, encodeType, zipType, keyHash, cmode2, otherCiphers);
 
 			CipherEnum[] cipherEnums = pipe.getInPipe();
+
 			String pipeSting = "";
 			for (int ci = 0; ci < cipherEnums.length; ci++)
 				pipeSting = pipeSting + cipherEnums[ci].getName() + ";";
@@ -1357,7 +1366,7 @@ public class CqrJdFrame extends CqrBaseFrame {
 			dropPanel.setPipeImg(pipeImg, pipe.getPipeString());
 
 			if (cipherEnums == null || cipherEnums.length == 0 && isMenuItemChecked(menuOptions_menuWarnings_itemWarnOnEmptyPipe)) {
-				setInfoMsg("Pipe has no cipher algos! ");
+				setWarnMsg("Pipe has no cipher algos! ");
 			} else {
 				setInfoMsg("Hashed pipe to: " + pipe.getPipeString());
 			}
@@ -1391,7 +1400,7 @@ public class CqrJdFrame extends CqrBaseFrame {
 			dropPanel.setPipeImg(pipeImg, pipe.getPipeString());
 
 			if (cipherEnums == null || cipherEnums.length == 0 && isMenuItemChecked(menuOptions_menuWarnings_itemWarnOnEmptyPipe)) {
-				setInfoMsg("Pipe has no cipher algos! ");
+				setWarnMsg("Pipe has no cipher algos! ");
 			} else {
 				setInfoMsg("Hashed pipe to: " + pipe.getPipeString());
 			}
@@ -1423,8 +1432,8 @@ public class CqrJdFrame extends CqrBaseFrame {
 			jTextAreaDestination.setText("");
 			jTextField_Pipe.setText("");
 			jTextField_Hash.setText("");
-			jTextField_Key.setText(Constants.AUTHOR_EMAIL);
-			
+			jTextField_Key.setText(Constants.KEYS);
+
 			// TODO: reset JComboBoxes jComboBox_Algo
 			selectItemByString(jComboBox_Encoding, menuEncoding, "Base64");
 			selectItemByString(jComboBox_Hash, menuHash, "Hex");
@@ -1468,7 +1477,7 @@ public class CqrJdFrame extends CqrBaseFrame {
 			pipeString = pipeString + cipherEnums[ci].getName() + ";";
 
 		if (cipherEnums == null || cipherEnums.length == 0 && isMenuItemChecked(menuOptions_menuWarnings_itemWarnOnEmptyPipe)) {
-			setInfoMsg("Pipe has no cipher algos!");
+			setWarnMsg("Pipe has no cipher algos!");
 			DbgWriter.msg(String.format("Pipe: %s \nEncoding: %s Hashing: %s zipping; %s has no cipher algos!",
 					pipeString, encodeType.getName(), keyHash.getName(), zipType.getName()), false);
 		}  else {
@@ -1519,7 +1528,7 @@ public class CqrJdFrame extends CqrBaseFrame {
             }
 		} catch (Exception ex) {
 			DbgWriter.msgex(ex, true);
-			setInfoMsg("Exception during encrypt.");
+			setWarnMsg("Exception during encrypt: \n" + ex.toString());
 			// jTextAreaDestination.setText(ex.toString());
 		}
 	}
@@ -1552,7 +1561,7 @@ public class CqrJdFrame extends CqrBaseFrame {
 			pipeSting = pipeSting + cipherEnums[ci].getName() + ";";
 
 		if (cipherEnums == null || cipherEnums.length == 0 && isMenuItemChecked(menuOptions_menuWarnings_itemWarnOnEmptyPipe)) {
-			setInfoMsg("Pipe has no cipher algos!");
+			setWarnMsg("Pipe has no cipher algos!");
 			DbgWriter.msg(String.format("Pipe: %s \nEncoding: %s Hashing: %s zipping; %s has no cipher algos!",
 					pipeSting, encodeType.getName(), keyHash.getName(), zipType.getName()), false);
 		} else {
@@ -1605,7 +1614,7 @@ public class CqrJdFrame extends CqrBaseFrame {
 		} catch (Exception ex) {
 			// jTextAreaDestination.setText(ex.toString());
 			DbgWriter.msgex(ex, true);
-			setInfoMsg("Exception during decrypt.");
+			setWarnMsg("Exception during decrypt: "  + ex.toString());
 		}
 	}
 

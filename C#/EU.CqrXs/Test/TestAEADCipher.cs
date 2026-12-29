@@ -8,6 +8,7 @@ using Org.BouncyCastle.Security;
 
 namespace EU.CqrXs.Test
 {
+
     /// <summary>
     /// TestAEADCiphers tests AEAD ciphers encryption / decryption from <see cref="CipherEnum"/> = <see cref="CipherEnumExtensions.GetCipherTypes()" />
     /// </summary>
@@ -27,8 +28,8 @@ namespace EU.CqrXs.Test
                 Email = Constants.AUTHOR_EMAIL;
             }
         }
-        
-           
+
+
         [TestMethod]
         public void TestSingleAEADCiphers()
         {
@@ -46,20 +47,19 @@ namespace EU.CqrXs.Test
             }
             Console.WriteLine($"{DateTime.Now.Area23DateTimeWithSeconds()} \t{className}.{methodBase}() \t[started]");
 
-            DateTime startOp = DateTime.Now, midOp = DateTime.Now, endOp = DateTime.Now;
+            DateTime startOp, midOp, endOp;
             TimeSpan encOpTime, decOpTime, allOpTime = TimeSpan.Zero;
             string fileBytesTest = AppContext.BaseDirectory + Path.DirectorySeparatorChar + "2025-09-23_Stats.gif";
             string fileTextTest = AppContext.BaseDirectory + Path.DirectorySeparatorChar + "README.MD";
             string fileCsvOut = AppContext.BaseDirectory + Path.DirectorySeparatorChar + DateTime.Now.ToString("yyyy-MM-dd_hh_") + $"{className}_{methodBase}.csv";
-            
+
             Assert.IsTrue(File.Exists(fileTextTest));
             CipherEnum[] cipherTypes = { CipherEnum.AesCcm, CipherEnum.AesGcm, CipherEnum.Ascon, CipherEnum.ChachaPoly };
             CipherEnum cipherType = CipherEnum.ChachaPoly;
-            ZipType[] zTypes = new ZipType[] { ZipType.None };
             KeyHash kHash = KeyHash.Hex;
             ZipType zType = ZipType.None;
             EncodingType[] encodingTypes = EncodingTypesExtensions.GetEncodingTypes();
-            EncodingType encType = EncodingType.Base64;            
+            EncodingType encType = EncodingType.Base64;
             string plainText = File.ReadAllText(fileTextTest);
             byte[] plainBytes = File.ReadAllBytes(fileBytesTest);
             foreach (CipherEnum cipherEnum in cipherTypes)
@@ -74,14 +74,14 @@ namespace EU.CqrXs.Test
                     startOp = DateTime.Now;
                     byte[] cipherBytes = pipe.EncryptEncodeBytes(plainBytes, Email, KeyHash.Hex.Hash(Email),
                                                 encType, zType, kHash);
-                   Assert.IsNotNull(cipherBytes);
-                    
+                    Assert.IsNotNull(cipherBytes);
+
                     midOp = DateTime.Now;
                     encOpTime = midOp.Subtract(startOp);
                     byte[] deCodedBytes = pipe.DecodeDecrpytBytes(cipherBytes, Email, KeyHash.Hex.Hash(Email),
                                             encType, zType, kHash);
-                    Assert.IsTrue(plainBytes != null && deCodedBytes != null &&  deCodedBytes.Length > 0 && 
-                        ((plainBytes.Length == deCodedBytes.Length) || 
+                    Assert.IsTrue(plainBytes != null && deCodedBytes != null && deCodedBytes.Length > 0 &&
+                        ((plainBytes.Length == deCodedBytes.Length) ||
                          Math.Abs(deCodedBytes.Length - plainBytes.Length) <= Constants.PIPE_BYTES_DELTA_SMALL));
 
                     endOp = DateTime.Now;
@@ -89,7 +89,7 @@ namespace EU.CqrXs.Test
                     allOpTime = endOp.Subtract(startOp);
 
                     if (deCodedBytes == null || deCodedBytes.Length < 1 ||
-                        (deCodedBytes.Length != plainBytes.Length && 
+                        (deCodedBytes.Length != plainBytes.Length &&
                          Math.Abs(deCodedBytes.Length - plainBytes.Length) > Constants.PIPE_BYTES_DELTA_SMALL))
                     {
                         Console.WriteLine($"{cipherType} for {Email}\tencrypt in {encOpTime.ToString("ss'.'ffff")} \tdecrypt in {decOpTime.ToString("ss'.'ffff")} \ttotal {allOpTime.ToString("ss'.'ffff")} [failed]");
@@ -98,12 +98,12 @@ namespace EU.CqrXs.Test
                     }
                     double size = deCodedBytes.Length / (1024);
                     Console.WriteLine($"{size}KB {cipherType} for {Email} \tencrypt in {encOpTime.ToString("ss'.'ffff")} \tdecrypt in {decOpTime.ToString("ss'.'ffff")} \ttotal {allOpTime.ToString("ss'.'ffff")} [passed]");
-                    
+
                 }
                 catch (Exception e)
                 {
                     Console.WriteLine($"{cipherType} for {Email} \tException: {e.GetType()} \t{e.Message}\r\n      \t{e.StackTrace}");
-                }                
+                }
 
             }
             Console.WriteLine($"{DateTime.Now.Area23DateTimeWithSeconds()} \t{className}.{methodBase}() \t[finished]");
@@ -136,8 +136,6 @@ namespace EU.CqrXs.Test
 
             Assert.IsTrue(File.Exists(fileTextTest));
             CipherEnum[] cipherTypes = { CipherEnum.AesCcm, CipherEnum.AesGcm, CipherEnum.Ascon, CipherEnum.ChachaPoly };
-            CipherEnum cipherType = CipherEnum.ChachaPoly;
-            ZipType[] zTypes = new ZipType[] { ZipType.None };
             KeyHash kHash = KeyHash.Hex;
             ZipType zType = ZipType.None;
             EncodingType[] encodingTypes = EncodingTypesExtensions.GetEncodingTypes();
@@ -148,7 +146,7 @@ namespace EU.CqrXs.Test
             SecureRandom rand = new SecureRandom();
             Span<CipherEnum> spanCiphersn = new Span<CipherEnum>(cipherTypes);
             rand.Shuffle(spanCiphersn);
-            
+
             CipherPipe pipe = new CipherPipe(spanCiphersn.ToArray()); // new CipherPipe(Encoding.UTF8.GetBytes(Constants.AUTHOR_EMAIL), 0);
             Console.WriteLine($"Created cipher pipe: " + pipe.PipeFullExtension);
             try
@@ -192,6 +190,6 @@ namespace EU.CqrXs.Test
             return;
         }
 
-        
+
     }
 }

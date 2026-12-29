@@ -1,5 +1,4 @@
-Manifest-Version: 1.0
-Bundle-SymbolicName: CryptPipe
+Manifest-Version: 1.0pm ( Bundle-SymbolicName: CryptPipe
 Bundle-ManifestVersion: 2
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Java-Version: 8
@@ -87,8 +86,7 @@ Import-Package: java.io;resolution:=optional,java.lang;resolution:=opt
  ress.compressors.bzip2;version="[1.22,1.28)",org.apache.commons.io.IO Utils;version="[1.22,1.28)",org.bouncycastle.crypto.Digest;version="[ 1.86,1.87)"eu.cqrxs.util;version="2.26",eu.cqrxs.zip;version="2.26",e u.cqrxs.crypt;version="2.26",eu.cqrxs.gui;version="2.26",eu.cqrxs.con
  sole;version="2.26"
 Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
-Tool: Bnd-7.1.0.202411251545
-Export-Package: eu.cqrxs.util;version="2.26",eu.cqrxs.zip;version="2.26",eu.cqrxs.crypt;version="2.26",eu.cqrxs.gui;version="2.26",eu.cqrxs.console;version="2.26"
+Export-Package: eu.cqrxs.util;version="2.26",eu.cqrxs.zip;version="2.26",eu.cqrxs.gui;version="2.26",eu.cqrxs.console;version="2.26",eu.cqrxs.net;version="2.26",eu.cqrxs.crypt;version="2.26",eu.cqrxs.crypt.hash;version="2.26",eu.cqrxs.crypt.encoding;version="2.26",eu.cqrxs.crypt.cipher;version="2.26",eu.cqrxs.crypt.cipher.aead;version="2.26",eu.cqrxs.crypt.cipher.wrap;version="2.26",eu.cqrxs.crypt.cipher.block;version="2.26",eu.cqrxs.crypt.cipher.stream;version="2.26"
 Caller-Allowable-Codebase: *
 Permissions: all-permissions
 Codebase: *

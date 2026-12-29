@@ -1,4 +1,4 @@
-﻿using EU.CqrXs.Crypt.Cipher.Symmetric;
+﻿using EU.CqrXs.Crypt.Cipher.Block;
 using EU.CqrXs.Gui.Properties;
 using EU.CqrXs.Util;
 
@@ -18,138 +18,15 @@ namespace EU.CqrXs.Gui.Forms
             menuVisualModesItemDark.Click += menuVisualMode_Change;
             menuVisualModesItemSystem.Click += menuVisualMode_Change;
 
-            menuOptionsModesComplex.Click += menuOptionsModesComplex_Click;
-            menuOptionsModesSimple.Click += menuOptionsModesSimple_Click;
-            menuOptionsModes123Fish.Click += menuOptionsModes123Fish_Click;
+            menuOptionsModesComplex.Click += menuMainComplex_Click;
+            menuOptionsModesSimple.Click += menuMainFormSimple_Click;
+            menuOptionsModes123Fish.Click += menuMainFormOneTwoThreeFish_Click;
+            menuOptionsModesAeadCipher.Click += menuMainFormAeadCipher_Click;
 
             menuVisualModesItemClassic.Enabled = (Program.ColorMode != SystemColorMode.Classic);
             menuVisualModesItemSystem.Enabled = (Program.ColorMode != SystemColorMode.System);
             menuVisualModesItemDark.Enabled = (Program.ColorMode != SystemColorMode.Dark);
         }
-
-        #region menu options modes click
-
-        private void menuOptionsModesComplex_Click(object sender, EventArgs e)
-        {
-            if (Program.formComplex == null || Program.formComplex.Disposing)
-            {
-                Program.formComplex = new EncryptFormMultiControls();
-            }                
-            try
-            {
-                Program.formComplex.Show();
-            }
-            catch (Exception exShow)
-            {
-                Area23Log.LogOriginEx("ZenMatrixForm.menuOptionsModesComplex_Click", exShow, 1);
-                Program.formComplex = new EncryptFormMultiControls();
-                Program.formComplex.Show();
-            }
-            try
-            {
-                if (Program.formZenMatrix != null && !Program.formZenMatrix.Disposing)
-                {
-                    Program.formZenMatrix.Hide();
-                }
-                if (Program.form123Fish != null && !Program.form123Fish.Disposing)
-                {
-                    Program.form123Fish.Hide();
-                }
-                if (Program.formSimple != null && !Program.formSimple.Disposing)
-                {
-                    Program.formSimple.Hide();
-                }
-            }
-            catch (Exception exHide)
-            {
-                Area23Log.LogOriginEx("ZenMatrixForm.menuOptionsModesComplex_Click", exHide, 1);
-            }
-            this.Hide();
-            Program.formComplex.Focus();
-        }
-
-        private void menuOptionsModesSimple_Click(object sender, EventArgs e)
-        {
-            if (Program.formSimple == null || Program.formSimple.Disposing)
-            {
-                Program.formSimple = new EncryptFormSimple();
-            }
-            try
-            {
-                Program.formSimple.Show();
-            }
-            catch (Exception exShow)
-            {
-                Area23Log.LogOriginEx("ZenMatrixForm.menuOptionsModesSimple_Click", exShow, 1);
-                Program.formSimple = new EncryptFormSimple();
-                Program.formSimple.Show();
-            }
-            try
-            {
-                if (Program.formZenMatrix != null && !Program.formZenMatrix.Disposing)
-                {
-                    Program.formZenMatrix.Hide();
-                }
-                if (Program.formComplex != null && !Program.formComplex.Disposing)
-                {
-                    Program.formComplex.Hide();
-                }
-                if (Program.form123Fish != null && !Program.form123Fish.Disposing)
-                {
-                    Program.form123Fish.Hide();
-                }
-            }
-            catch (Exception exHide)
-            {
-                Area23Log.LogOriginEx("ZenMatrixForm.menuOptionsModesSimple_Click", exHide, 1);
-            }
-            this.Hide();
-
-            Program.formSimple.Focus();
-        }
-
-        private void menuOptionsModes123Fish_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                if (Program.form123Fish == null || Program.form123Fish.Disposing)
-                {
-                    OneTwoThreeFish ofish = new OneTwoThreeFish();
-                    Program.form123Fish = ofish;
-                    ofish.Show();
-                }
-            }
-            catch (Exception exShow)
-            {
-                Area23Log.LogOriginEx("ZenMatrixForm.menuOptionsModes123Fish_Click", exShow, 1);
-                Program.form123Fish = new OneTwoThreeFish();
-                Program.form123Fish.Show();
-            }
-            try
-            {
-                if (Program.formZenMatrix != null && !Program.formZenMatrix.Disposing)
-                {
-                    Program.formZenMatrix.Hide();
-                }
-                if (Program.formSimple != null && !Program.formSimple.Disposing)
-                {
-                    Program.formSimple.Hide();
-                }
-                if (Program.formComplex != null && !Program.formComplex.Disposing)
-                {
-                    Program.formComplex.Hide();
-                }
-            }
-            catch (Exception exHide)
-            {
-                Area23Log.LogOriginEx("ZenMatrixForm.menuOptionsModes123Fish_Click", exHide, 1);
-            }
-            this.Hide();
-
-            Program.form123Fish.Focus();
-        }
-
-        #endregion menu options modes click
 
         #region menu about help exit click
 

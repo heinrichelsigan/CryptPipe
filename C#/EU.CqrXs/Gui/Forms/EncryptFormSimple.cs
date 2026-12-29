@@ -61,9 +61,10 @@ namespace EU.CqrXs.Gui.Forms
             menuHelpHelp.Click += new System.EventHandler(async (sender, e)
                 => await menuHelp_Click(sender, e));
             menuMainComplex.Click += menuMainComplex_Click;
-            menuMainItemOneTwoThreeFish.Click += new System.EventHandler(async (sender, e)
-                 => await menuMainItemOneTwoThreeFish_Click(sender, e));
-            menuMainZenMatrix.Click += menuMainItemZenMatrixTest_Click;
+            menuMainItemOneTwoThreeFish.Click += menuMainFormOneTwoThreeFish_Click;
+            menuMainItemAeadCipher.Click += menuMainFormAeadCipher_Click;
+            menuMainZenMatrix.Click += menuOptionsModeZenMatrix_Click;
+
 
             menuVisualModesItemClassic.Click += menuVisualMode_Change;
             menuVisualModesItemDark.Click += menuVisualMode_Change;
@@ -86,7 +87,7 @@ namespace EU.CqrXs.Gui.Forms
                 => await EncryptFormSimple_LoadAsync(sender, e));
         }
 
-
+       
         /// <summary>
         /// EncryptFormSimple_LoadAsync - form load event
         /// </summary>
@@ -95,7 +96,7 @@ namespace EU.CqrXs.Gui.Forms
         internal async Task EncryptFormSimple_LoadAsync(object sender, EventArgs e)
         {
             this.labelInfoMessage.Visible = false;
-            this.textBoxKey.Text = GetEmailFromRegistry();
+            this.textBoxKey.Text = await GetEmailOrIpAsync();
 
             menuVisualModesItemClassic.Enabled = (Program.ColorMode != SystemColorMode.Classic);
             menuVisualModesItemSystem.Enabled = (Program.ColorMode != SystemColorMode.System);
@@ -197,24 +198,8 @@ namespace EU.CqrXs.Gui.Forms
 
         protected internal void SetCipherMode(CipherMode2 cMode2)
         {
-            foreach (var cipherModeItem in mCipherModes)
-                cipherModeItem.Checked = false;
-
-            for (int ci = 0; ci < mCipherModes.Length; ci++)
-            {
-                var cipherModeItem2 = mCipherModes[ci];
-                if (cipherModeItem2.Text != null && cipherModeItem2.Text.Equals(cMode2.ToString(), StringComparison.InvariantCultureIgnoreCase))
-                {
-                    cipherModeItem2.Checked = true;
-                    break;
-                }
-            }
-            if (cPipe != null)
-            {
-                cPipe.CMode2 = cMode2;
-                groupBoxFiles.pictureBoxRunningPipe.Image = cPipe?.GenerateEncryptPipeImage();
-            }
-            SetInfoMessage($"CipherMode {cMode2.ToString()} set.", ToolTipIcon.Info, 2000);
+            Task task = Task.Run(async () => await SetCipherModeAsync(cMode2));
+            return;
         }
 
 
@@ -263,7 +248,10 @@ namespace EU.CqrXs.Gui.Forms
         /// <param name="e">EventArgs e</param>
         protected internal void textBoxKey_TextChanged(object sender, EventArgs e)
         {
-            ;
+            if (!string.IsNullOrEmpty(this.textBoxKey.Text))
+            {
+                AppDomain.CurrentDomain.SetData(Constants.PIPE_KEY_ID, this.textBoxKey.Text);
+            }
         }
 
         private void textBoxKey_MouseLeave(object sender, EventArgs e)
@@ -357,13 +345,8 @@ namespace EU.CqrXs.Gui.Forms
         /// <param name="e">EventArgs e</param>
         protected internal void RandomText_Click(object sender, EventArgs e)
         {
-            string[] fortunes = ResReader.GetFortunes();
-            if (fortunes.Length > 0)
-            {
-                Random rand = new Random(DateTime.Now.Millisecond + DateTime.Now.Second);
-                int rIdx = rand.Next(0, fortunes.Length - 1);
-                this.tabControlWithHexSrc.Text = fortunes[rIdx];
-            }
+            string aFortune = ResReader.GetNextFortune();
+            this.tabControlWithHexSrc.Text = aFortune;
         }
 
         /// <summary>
@@ -451,8 +434,7 @@ namespace EU.CqrXs.Gui.Forms
             }
             CipherEnum[] pipeAlgos = CipherEnumExtensions.ParsePipeText(this.textBoxPipe.Text);
             cPipe = new SecureCipherPipe(pipeAlgos, Constants.PIPE_MAX_LEN, GetCipherMode2());
-
-            await groupBoxFiles.pictureBoxRunningPipe.SetImageTagVisibleAsync(cPipe.GenerateEncryptPipeImage());
+            
 
             DateTime start = DateTime.Now;
             if (!string.IsNullOrEmpty(this.tabControlWithHexSrc.Text))
@@ -468,6 +450,7 @@ namespace EU.CqrXs.Gui.Forms
                     string encrypted = cPipe.EncrpytTextGoRounds(this.tabControlWithHexSrc.Text, this.textBoxKey.Text, GetCipherMode2());
                     // this.tabControlWithHexDest.EncoderType = GetEncoding();
                     this.tabControlWithHexDest.Text = encrypted;
+                    await groupBoxFiles.pictureBoxRunningPipe.SetImageTagVisibleAsync(cPipe.GenerateEncryptPipeImage(true));
                     await this.statusLabelDestination.SetTextAsync($"destination chars: {this.tabControlWithHexDest.Text.Length}");
                     await SetInfoMessageAsync("Encryption finished", ToolTipIcon.Info, 5000);
                 }
@@ -589,8 +572,7 @@ namespace EU.CqrXs.Gui.Forms
 
             CipherEnum[] pipeAlgos = CipherEnumExtensions.ParsePipeText(this.textBoxPipe.Text);
             cPipe = new SecureCipherPipe(pipeAlgos, Constants.PIPE_MAX_LEN, GetCipherMode2());
-            // SetPictureBoxImage(groupBoxFiles.pictureBoxRunningPipe, cPipe.GenerateDecryptPipeImage());
-            await this.groupBoxFiles.pictureBoxRunningPipe.SetImageTagVisibleAsync(cPipe.GenerateDecryptPipeImage());
+            // SetPictureBoxImage(groupBoxFiles.pictureBoxRunningPipe, cPipe.GenerateDecryptPipeImage());            
 
             if (!string.IsNullOrEmpty(this.tabControlWithHexSrc.Text))
             {
@@ -606,9 +588,9 @@ namespace EU.CqrXs.Gui.Forms
                     string decrypted = cPipe.DecryptTextRoundsGo(this.tabControlWithHexSrc.Text, this.textBoxKey.Text, GetCipherMode2());
                     if (!decrypted.Contains("\r\n") && decrypted.Contains("\n"))
                         decrypted = decrypted.Replace("\n", Environment.NewLine);
-                    // this.tabControlWithHexDest.EncoderType = GetEncoding();
                     this.tabControlWithHexDest.Text = decrypted;
 
+                    await this.groupBoxFiles.pictureBoxRunningPipe.SetImageTagVisibleAsync(cPipe.GenerateDecryptPipeImage(true));
                     await SetInfoMessageAsync("Decryption finished", ToolTipIcon.Info, 6000);
                     await this.statusLabelDestination.SetTextAsync($"destination chars: {this.tabControlWithHexDest.Text.Length}");
                 }
@@ -638,10 +620,10 @@ namespace EU.CqrXs.Gui.Forms
                 try
                 {
                     byte[] fileBytes = await System.IO.File.ReadAllBytesAsync(fileName);
-                    byte[] outBytes = cPipe.DecodeDecrpytBytes(fileBytes, this.textBoxKey.Text, GetCipherMode2());
+                    byte[] outBytes = cPipe.DecodeDecrpytBytes(fileBytes, this.textBoxKey.Text, GetCipherMode2());                    
+                    await this.groupBoxFiles.pictureBoxRunningPipe.SetImageTagVisibleAsync(cPipe.GenerateDecryptPipeImage(true));
 
                     string outFileDecrypt = fileName.StripCiphersInFileName();
-
                     bool saved = (menuFileSettingsItemAutomaticallySaveToTemp.Checked) ?
                                 SaveBytesNoDialog(outBytes, ref outFileDecrypt) :
                                 SaveBytesDialog(outBytes, ref outFileDecrypt);
@@ -798,109 +780,6 @@ namespace EU.CqrXs.Gui.Forms
             await base.menuHelp_Click(sender, e);
         }
 
-
-        #region change forms
-
-        /// <summary>
-        /// Shows OneTwoThreeFish Demo form 
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        /// <returns><see cref="T:Task"</returns>
-        protected internal virtual async Task menuMainItemOneTwoThreeFish_Click(object sender, EventArgs e)
-        {
-            if (Program.form123Fish == null || Program.form123Fish.Disposing)
-            {
-                Program.form123Fish = new OneTwoThreeFish();
-            }
-            try
-            {
-                Program.form123Fish.Show();
-            }
-            catch (Exception exShow)
-            {
-                Area23Log.LogOriginEx("EncryptFormSimple.menuMainItemOneTwoThreeFish_Click", exShow, 1);
-                Program.form123Fish = new OneTwoThreeFish();
-                await Program.form123Fish.ShowAsync();
-            }
-            try
-            {
-                HideAllOtherForms("OneTwoThreeFish");
-            }
-            catch (Exception exHide)
-            {
-                Area23Log.LogOriginEx("EncryptFormSimple.menuMainItemOneTwoThreeFish_Click", exHide, 1);
-            }
-            this.Hide();
-            Program.form123Fish.Focus();
-        }
-
-        /// <summary>
-        /// Switches to complex WinForm <see cref="EncryptFormMultiControls"/>
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        /// <returns><see cref="Task"/></returns>
-        protected internal virtual void menuMainComplex_Click(object sender, EventArgs e)
-        {
-            if (Program.formComplex == null || Program.formComplex.Disposing)
-            {
-                Program.formComplex = new EncryptFormMultiControls();
-            }
-            try
-            {
-                Program.formComplex.Show();
-            }
-            catch (Exception exShow)
-            {
-                Area23Log.LogOriginEx("EncryptFormSimple.menuMainComplex_Click", exShow, 1);
-                Program.formComplex = new EncryptFormMultiControls();
-                Program.formComplex.Show();
-            }
-            try
-            {
-                HideAllOtherForms("EncryptFormMultiControls");
-            }
-            catch (Exception exHide)
-            {
-                Area23Log.LogOriginEx("EncryptFormSimple.menuMainComplex_Click", exHide, 1);
-            }
-
-            this.Hide();
-            Program.formComplex.Focus();
-        }
-
-
-        internal void menuMainItemZenMatrixTest_Click(object sender, EventArgs e)
-        {
-            if (Program.formZenMatrix == null || Program.formZenMatrix.Disposing)
-            {
-                Program.formZenMatrix = new ZenMatrixForm();
-            }
-            try
-            {
-                Program.formZenMatrix.Show();
-            }
-            catch (Exception exShow)
-            {
-                Area23Log.LogOriginEx("EncryptFormMultiControls.menuMainItemZenMatrixTest_Click", exShow, 1);
-                Program.formZenMatrix = new ZenMatrixForm();
-                Program.formZenMatrix.Show();
-            }
-            try
-            {
-                HideAllOtherForms("ZenMatrixForm");
-            }
-            catch (Exception exHide)
-            {
-                Area23Log.LogOriginEx("EncryptFormMultiControls.menuMainItemZenMatrixTest_Click", exHide, 1);
-            }
-            this.Hide();
-
-            Program.formZenMatrix.Focus();
-        }
-
-        #endregion change forms
 
 
         /// <summary>
@@ -1189,8 +1068,6 @@ namespace EU.CqrXs.Gui.Forms
         }
 
         #endregion Media Methods
-
-
         
     }
 

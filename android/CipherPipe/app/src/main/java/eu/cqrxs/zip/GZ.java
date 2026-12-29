@@ -12,6 +12,8 @@ package eu.cqrxs.zip;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream;
+import org.apache.commons.compress.compressors.gzip.GzipCompressorOutputStream;
 import java.util.zip.*;
 // import org.apache.commons.io.IOUtils;
 
@@ -32,7 +34,7 @@ public class GZ  {
             return new byte[0];
         }
         final ByteArrayOutputStream out = new ByteArrayOutputStream();
-        try (final OutputStream gzip = new GZIPOutputStream(out)) {
+        try (final OutputStream gzip = new GzipCompressorOutputStream(out)) {
             gzip.write(bytes);
         }
         return out.toByteArray();
@@ -50,7 +52,7 @@ public class GZ  {
 
         try (ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
 
-            try (GZIPOutputStream gzipOutputStream = new GZIPOutputStream(byteArrayOutputStream)) {
+            try (GzipCompressorOutputStream gzipOutputStream = new GzipCompressorOutputStream(byteArrayOutputStream)) {
                 gzipOutputStream.write(str.getBytes(StandardCharsets.UTF_8));
             }
 
@@ -71,7 +73,7 @@ public class GZ  {
         if (gzBytes == null || gzBytes.length == 0) {
             throw new IllegalArgumentException("Cannot unzip null or empty byte array");
         }
-        try (final GZIPInputStream gunzipStream = new GZIPInputStream(new ByteArrayInputStream(gzBytes))) {
+        try (final GzipCompressorInputStream gunzipStream = new GzipCompressorInputStream(new ByteArrayInputStream(gzBytes))) {
             final ByteArrayOutputStream byteArrayOutStream = new ByteArrayOutputStream();
             final byte[] data = new byte[16384];
             int nRead;
@@ -91,12 +93,12 @@ public class GZ  {
         if ((compressed == null) || (compressed.length == 0)) {
             throw new IllegalArgumentException("Cannot unzip null or empty bytes");
         }
-        if (!isZipped(compressed)) {
+        if (!isGZipped(compressed)) {
             return new String(compressed);
         }
 
         try (ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(compressed)) {
-            try (GZIPInputStream gzipInputStream = new GZIPInputStream(byteArrayInputStream)) {
+            try (GzipCompressorInputStream gzipInputStream = new GzipCompressorInputStream(byteArrayInputStream)) {
                 try (InputStreamReader inputStreamReader = new InputStreamReader(gzipInputStream, StandardCharsets.UTF_8)) {
                     try (BufferedReader bufferedReader = new BufferedReader(inputStreamReader)) {
                         StringBuilder output = new StringBuilder();
@@ -114,9 +116,9 @@ public class GZ  {
     }
 
 
-    public static boolean isZipped(final byte[] compressed) {
-        return (compressed[0] == (byte) (GZIPInputStream.GZIP_MAGIC))
-                && (compressed[1] == (byte) (GZIPInputStream.GZIP_MAGIC >> 8));
+    public static boolean isGZipped(final byte[] compressed) {
+        return (compressed[0] == (byte) ( java.util.zip.GZIPInputStream.GZIP_MAGIC))
+                && (compressed[1] == (byte) (java.util.zip.GZIPInputStream.GZIP_MAGIC >> 8));
     }
 
 }

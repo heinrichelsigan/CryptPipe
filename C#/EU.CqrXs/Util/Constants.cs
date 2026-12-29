@@ -44,6 +44,8 @@ namespace EU.CqrXs.Util
         public const int PIPE_IMG_HEIGHT = 108;
         public const int PIPE_IMG_WIDTH = 640; // 960; 
         public const int PIPE_IMG_WIDTH_OFFSET = 60; // 57;
+
+        public const int PIPE_IMG_WIDTH_OFFSET_START_END = 56; // 57;
         public const int PIPE_REVERSE_FROM = 7; // 0xb;
         public const int PIPE_KEY_HASH_LEN = 0x10; // 0x20;
 
@@ -53,6 +55,19 @@ namespace EU.CqrXs.Util
         public const int PIPE_AUTO_MODULO_MAX = 0x31; // up to Matrix2 = 0x30,
 
         public const bool PIPE_BUILD_MULTI_SAME_CIPHERS = false;
+
+        public static readonly string PIPE_KEY_ID = "PipeKeyId";
+
+
+        public static readonly byte[] GCM_MAC_BYTES =  { (byte)0x1c, (byte)0x79, (byte)0x2d, (byte)0x3e, (byte)0x38, (byte)0x62 };
+        public static readonly string GCM_MAC = "1c:79:2d:3e:38:62".Replace(":", "");
+
+        public static readonly string CCM_MAC = "2a05:d012:209:ee00:91bd:3271:e0db:6c21".Replace(":", "");
+        public static readonly byte[] CCM_MAC_BYTES =
+        {
+            (byte)0x2a, (byte)0x05, (byte)0xd0, (byte)0x12, (byte)0x02, (byte)0x09, (byte)0xee, (byte)0x00,
+            (byte)0x91, (byte)0xbd, (byte)0x32, (byte)0x71, (byte)0xe0, (byte)0xdb, (byte)0x6c, (byte)0x21
+        };
 
         public const bool CQR_ENCRYPT = true;
         public const bool ZEN_MATRIX_SYMMETRIC = false;
@@ -372,8 +387,8 @@ namespace EU.CqrXs.Util
                 if (ConfigurationManager.AppSettings["AppDirPathWin"] != null)
                     pathWin32 = ConfigurationManager.AppSettings["AppDirPathWin"];
 
-                _win32 = AppDomain.CurrentDomain.BaseDirectory.Contains("\\") &&
-                            !AppDomain.CurrentDomain.BaseDirectory.Contains("/")
+                _win32 = AppDomain.CurrentDomain.BaseDirectory.Contains('\\') &&
+                            !AppDomain.CurrentDomain.BaseDirectory.Contains('/')
                         || Directory.Exists(pathWin32);
 
                 return _win32;
@@ -458,12 +473,13 @@ namespace EU.CqrXs.Util
             }
         }
 
+#pragma warning disable CS8073 // The result of the expression is always the same since a value of this type is never equal to 'null'
+#pragma warning disable CS8605 // Unboxing a possibly null value.
         public static Color BackColor
         {
             get => (AppDomain.CurrentDomain.GetData(BACK_COLOR) != null) ? (Color)AppDomain.CurrentDomain.GetData(BACK_COLOR) : Utils.FromHtml(backColorString);
             set
             {
-#pragma warning disable CS8073 // The result of the expression is always the same since a value of this type is never equal to 'null'
                 if (value != null)
                 {
                     AppDomain.CurrentDomain.SetData(BACK_COLOR_STRING, value.ToXrgb());
@@ -474,16 +490,15 @@ namespace EU.CqrXs.Util
                     AppDomain.CurrentDomain.SetData(BACK_COLOR_STRING, backColorString);
                     AppDomain.CurrentDomain.SetData(BACK_COLOR, Utils.FromHtml(backColorString)); 
                 }
-#pragma warning restore CS8073 // The result of the expression is always the same since a value of this type is never equal to 'null'
             }
         }
+
 
         public static Color QrColor
         {
             get => (AppDomain.CurrentDomain.GetData(BACK_COLOR) != null) ? (Color)AppDomain.CurrentDomain.GetData(QR_COLOR) : Utils.FromHtml(qrColorString);
             set
             {
-#pragma warning disable CS8073 // The result of the expression is always the same since a value of this type is never equal to 'null'
                 if (value != null)
                 {
                     AppDomain.CurrentDomain.SetData(QR_COLOR_STRING, value.ToXrgb());
@@ -494,9 +509,10 @@ namespace EU.CqrXs.Util
                     AppDomain.CurrentDomain.SetData(QR_COLOR_STRING, qrColorString);
                     AppDomain.CurrentDomain.SetData(QR_COLOR, Utils.FromHtml(qrColorString));
                 }
-#pragma warning restore CS8073 // The result of the expression is always the same since a value of this type is never equal to 'null'
             }
         }
+#pragma warning restore CS8605 // Unboxing a possibly null value.
+#pragma warning restore CS8073 // The result of the expression is always the same since a value of this type is never equal to 'null'
 
         private static bool _fortuneBool = false;
         public static bool FortuneBool

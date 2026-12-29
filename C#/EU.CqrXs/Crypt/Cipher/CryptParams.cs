@@ -1,10 +1,13 @@
-﻿using EU.CqrXs.Crypt.Cipher.Symmetric;
+﻿using EU.CqrXs.Crypt.Cipher.Aead;
+using EU.CqrXs.Crypt.Cipher.Block;
+using EU.CqrXs.Crypt.Cipher.Wrap;
 using EU.CqrXs.Crypt.Hash;
 using EU.CqrXs.Util;
 using Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Crypto.Engines;
 using Org.BouncyCastle.Crypto.Parameters;
 using System.Text;
+using static Org.BouncyCastle.Crypto.Engines.SM2Engine;
 
 namespace EU.CqrXs.Crypt.Cipher
 {
@@ -36,12 +39,9 @@ namespace EU.CqrXs.Crypt.Cipher
 
         public CipherEnum Cipher { get; set; }
 
-        public string AlgorithmName
-        {
-            get => Cipher.ToString();
-            // don't use the setter
-            private set => Cipher = (CipherEnum)Enum.Parse(typeof(CipherEnum), value);
-        }
+        public AeadCipherEnum AeadCipher { get; set; }
+
+        public WrapCipherEnum WrapCipher { get; set; }
 
         public string Key { get; set; }
 
@@ -59,21 +59,15 @@ namespace EU.CqrXs.Crypt.Cipher
             set => CMode2 = value.FromCipherMode();
         }
 
-        public CipherMode2 CMode2 { get; set; }
+        public CipherMode2 CMode2 { get; internal set; }
 
-        public int Size { get; set; }
+        public int Size { get; internal set; }
 
-        public int BlockSize => this.BlockCipher.GetBlockSize();
+        public int KeyLen { get; internal set; }
 
-        public int KeyLen { get; set; }
+        public int IvLen { get; internal set; }
 
-        public int IvLen { get; set; }
-
-        public IBlockCipher BlockCipher { get; set; }
-        
-        public IStreamCipher StreamCipher { get; set; }
-        
-        public ICipherParameters CipherParameters { get; set; }
+        public ICipherParameters CipherParameters { get; internal set; }
 
         public KeyHash KeyHashing { get; set; }
 
@@ -87,48 +81,87 @@ namespace EU.CqrXs.Crypt.Cipher
         public CryptParams()
         {
             Cipher = CipherEnum.Aes;
+            AeadCipher = AeadCipherEnum.AesCcm;
+            WrapCipher = WrapCipherEnum.AesWrapPad;
             Size = 256;
             KeyLen = 32;
             IvLen = 32;
-            Mode = "ECB";
-            CMode2 = CipherModeExtensions.defaultCipherMode2;
-            BlockCipher = new AesEngine();
-            KeyHashing = KeyHash.Hex;            
+            CMode2 = CipherMode2.ECB;
+            KeyHashing = KeyHash.Hex;
         }
+
+
 
         /// <summary>
-        /// constructs a object with correct <see cref="Mode"/>, <see cref="BlockSize"/>, <see cref="KeyLen"/>
-        /// for parameter <see cref="Cipher"/>
+        /// CryptParams constructor with <see cref="CipherEnum">CipherEnum</see>
         /// </summary>
-        /// <param name="cipherAlgo"><see cref="CipherEnum"/></param>
-        public CryptParams(CipherEnum cipherAlgo) : 
+        /// <param name="blockCipherAlgo">symmetric block cipher algo <see cref="CipherEnum"/></param>
+        /// <param name="key"> user key for encryption</param>
+        /// <param name="hash">hashed user key</param>
+        /// <param name="keyHash"><see cref="KeyHash"/></param>
+        /// <param name="cmode"><see cref="CipherMode2"/></param>
+        public CryptParams(CipherEnum blockCipherAlgo, string key, string hash, KeyHash keyHash, CipherMode2 cmode = CipherMode2.ECB) :
             this()
         {
-            Cipher = cipherAlgo;
-            SetCioherEngine(cipherAlgo);
-            // if (IvLen < 1) IvLen = KeyLen;
-        }
-
-
-        public CryptParams(CipherEnum cipherAlgo, string key, string hash, KeyHash keyHash, CipherMode2 cmode = CipherMode2.ECB) : 
-            this()
-        {
-            Cipher = cipherAlgo;
+            Cipher = blockCipherAlgo;
             Key = key;
             KeyHashing = keyHash;
             Hash = (string.IsNullOrEmpty(hash)) ? keyHash.Hash(key) : hash;
             keyed = Encoding.UTF8.GetBytes(Key);
             hashed = Encoding.UTF8.GetBytes(Hash);
             CMode2 = cmode;
-            Mode = cmode.ToString();
 
-            SetCioherEngine(cipherAlgo);
-            SetCipherParameters(keyed, hashed);            
+            CipherParameters = SetCipherParameters(false);
+        }
+
+        /// <summary>
+        /// CryptParams constructor with <see cref="AeadCipherEnum">AeadCipherEnum</see>
+        /// </summary>
+        /// <param name="aeadCipherAlgo">symmetric block cipher algo <see cref="AeadCipherEnum"/></param>
+        /// <param name="key"> user key for encryption</param>
+        /// <param name="hash">hashed user key</param>
+        /// <param name="keyHash"><see cref="KeyHash"/></param>
+        /// <param name="cmode"><see cref="CipherMode2"/></param>
+        public CryptParams(AeadCipherEnum aeadCipherAlgo, string key, string hash, KeyHash keyHash, CipherMode2 cmode = CipherMode2.ECB) :
+            this()
+        {
+            AeadCipher = aeadCipherAlgo;
+            Key = key;
+            KeyHashing = keyHash;
+            Hash = (string.IsNullOrEmpty(hash)) ? keyHash.Hash(key) : hash;
+            keyed = Encoding.UTF8.GetBytes(Key);
+            hashed = Encoding.UTF8.GetBytes(Hash);
+            CMode2 = cmode;
+
+            CipherParameters = SetCipherParameters(false);
+        }
+
+        /// <summary>
+        /// CryptParams constructor with <see cref="WrapCipherEnum">AeadCipherEnum</see>
+        /// </summary>
+        /// <param name="wrapCipherAlgo">symmetric block cipher algo <see cref="WrapCipherEnum"/></param>
+        /// <param name="key"> user key for encryption</param>
+        /// <param name="hash">hashed user key</param>
+        /// <param name="keyHash"><see cref="KeyHash"/></param>
+        /// <param name="cmode"><see cref="CipherMode2"/></param>
+        public CryptParams(WrapCipherEnum wrapCipherAlgo, string key, string hash, KeyHash keyHash, CipherMode2 cmode = CipherMode2.ECB) :
+         this()
+        {
+            WrapCipher = wrapCipherAlgo;
+            Key = key;
+            KeyHashing = keyHash;
+            Hash = (string.IsNullOrEmpty(hash)) ? keyHash.Hash(key) : hash;
+            keyed = Encoding.UTF8.GetBytes(Key);
+            hashed = Encoding.UTF8.GetBytes(Hash);
+            CMode2 = cmode;
+
+            CipherParameters = SetCipherParameters(false);
         }
 
 
         public CryptParams(CipherEnum cipherAlgo, string key, KeyHash keyHash, CipherMode2 cmode = CipherMode2.ECB) :
-            this(cipherAlgo, key, keyHash.Hash(key), keyHash, cmode) { }
+            this(cipherAlgo, key, keyHash.Hash(key), keyHash, cmode)
+        { }
 
         /// <summary>
         /// constructs a <see cref="CryptParams"/> object by <see cref="CipherEnum"/>
@@ -137,260 +170,89 @@ namespace EU.CqrXs.Crypt.Cipher
         /// <param name="cipherAlgo"><see cref="CipherEnum"/></param>
         /// <param name="key">secret key</param>
         /// <param name="hash">corresponding key hash</param>
-        public CryptParams(CipherEnum cipherAlgo, string key, string hash) : 
-            this(cipherAlgo, key, hash, KeyHash.Hex) { }
+        public CryptParams(CipherEnum cipherAlgo, string key, string hash) :
+            this(cipherAlgo, key, hash, KeyHash.Hex)
+        { }
 
-       
+
         /// <summary>
         /// Constructs instance via another object instance
         /// </summary>
         /// <param name="cryptParams">another instance</param>
-        public CryptParams(CryptParams cryptParams) : 
-            this(cryptParams.Cipher, cryptParams.Key, cryptParams.Hash, cryptParams.KeyHashing) { }
+        public CryptParams(CryptParams cryptParams) : this()
+        {
+            this.Cipher = cryptParams.Cipher;
+            this.AeadCipher = cryptParams.AeadCipher;
+            this.WrapCipher = cryptParams.WrapCipher;
+            this.Key = (cryptParams.Key == null || cryptParams.Key.Length == 0) ?
+                    Constants.AUTHOR_EMAIL : cryptParams.Key;
+            KeyHashing = cryptParams.KeyHashing;
+            Hash = (string.IsNullOrEmpty(cryptParams.Hash)) ? KeyHashing.Hash(Key) : cryptParams.Hash;
+            keyed = Encoding.UTF8.GetBytes(Key);
+            hashed = Encoding.UTF8.GetBytes(Hash);
+            CMode2 = cryptParams.CMode2;
+
+            CipherParameters = SetCipherParameters(false);
+        }
 
         #endregion Constructors
 
         #region helper members
 
-        /// <summary>
-        /// SetCioherEngine sets bouncycastle SteeamCipher or BlockCipher-Engne
-        /// </summary>
-        /// <param name="cipher"><see cref="CipherEnum"/></param>
-        public void SetCioherEngine(CipherEnum cipher)
+
+        public ICipherParameters SetCipherParameters(bool keyOnly = false)
         {
+            KeyParameter keyParam = new KeyParameter(keyed);
+            CipherParameters = (keyOnly) ? keyParam : new ParametersWithIV(keyParam, hashed);
 
-            SetBlockSizeKeyIvLen(256, 32, 32);
-
-            switch (cipher)
-            {
-                case CipherEnum.Aes:
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.AesEngine();
-                    break;
-                case CipherEnum.AesLight:
-                    SetBlockSizeKeyIvLen(128, 32, 32);
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.AesLightEngine();
-                    break;
-                case CipherEnum.AesNet: // TODO: Implement interface IBlockCipher in AesNet                    
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.AesEngine();
-                    break;
-                case CipherEnum.Aria:
-                    SetBlockSizeKeyIvLen(128, 32, 32);
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.AriaEngine();
-                    break;
-                case CipherEnum.BlowFish:
-                    SetBlockSizeKeyIvLen(64, 8, 8);
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.BlowfishEngine();
-                    break;
-                case CipherEnum.Fish2:
-                    SetBlockSizeKeyIvLen();
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.TwofishEngine();
-                    break;
-                case CipherEnum.Fish3:                    
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.ThreefishEngine(Size);
-                    break;
-                case CipherEnum.Camellia:
-                    SetBlockSizeKeyIvLen();
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.CamelliaEngine();
-                    break;
-                case CipherEnum.CamelliaLight:
-                    SetBlockSizeKeyIvLen();
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.CamelliaLightEngine();
-                    break;
-                case CipherEnum.Cast5:
-                    SetBlockSizeKeyIvLen();
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.Cast5Engine();
-                    break;
-                case CipherEnum.Cast6:
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.Cast6Engine();
-                    break;
-                case CipherEnum.Des:
-                    SetBlockSizeKeyIvLen(64, 8, 8);
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.DesEngine();
-                    break;
-                case CipherEnum.Des3:
-                    SetBlockSizeKeyIvLen(128, 16, 8);
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.DesEdeEngine();
-                    break;
-                case CipherEnum.Des3Net: // TODO: implement IBlockCipher in Des3Net
-                    SetBlockSizeKeyIvLen(128, 16, 8);
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.DesEdeEngine();
-                    break;
-                case CipherEnum.Dstu7624:
-                    SetBlockSizeKeyIvLen();
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.Dstu7624Engine(Size);
-                    break;
-                case CipherEnum.Gost28147:
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.Gost28147Engine();
-                    break;
-                case CipherEnum.Idea:
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.IdeaEngine();
-                    break;
-                case CipherEnum.Noekeon:
-                    SetBlockSizeKeyIvLen();
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.NoekeonEngine();
-                    break;
-                case CipherEnum.RC2:
-                    SetBlockSizeKeyIvLen(128, 32, 32);
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.RC2Engine();
-                    break;
-                case CipherEnum.RC532:
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.RC532Engine();
-                    break;
-                case CipherEnum.RC564:
-                    SetBlockSizeKeyIvLen(54, 32, 32);
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.RC564Engine();
-                    break;
-                case CipherEnum.RC6:
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.RC6Engine();
-                    break;
-                case CipherEnum.Rijndael:
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.RijndaelEngine();
-                    break;
-                case CipherEnum.Seed:
-                    SetBlockSizeKeyIvLen();
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.SeedEngine();                    
-                    break;
-                case CipherEnum.Serpent:
-                    SetBlockSizeKeyIvLen();
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.SerpentEngine();                    
-                    break;
-                case CipherEnum.SM4:
-                    SetBlockSizeKeyIvLen();
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.SM4Engine();                    
-                    break;
-                case CipherEnum.SkipJack:
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.SkipjackEngine();
-                    break;
-                case CipherEnum.Tea:                    
-                    SetBlockSizeKeyIvLen();
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.TeaEngine();
-                    break;
-                case CipherEnum.Tnepres:
-                    SetBlockSizeKeyIvLen(128, 32, 32);
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.TnepresEngine();                    
-                    break;
-                case CipherEnum.XTea:
-                    SetBlockSizeKeyIvLen(128, 16, 16);
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.XteaEngine();
-                    break;
-                case CipherEnum.ZenMatrix:
-                    SetBlockSizeKeyIvLen(16, 16, 16);
-                    BlockCipher = new ZenMatrix(Size);
-                    break;
-                case CipherEnum.ZenMatrix2:
-                    // throw new NotImplementedException("ZenMatrix2 IBlockCipher interface not implemented");)
-                    SetBlockSizeKeyIvLen(256, 256, 256);
-                    BlockCipher = new ZenMatrix2();
-                    break;
-
-                case CipherEnum.ChaCha:
-                    SetKeyIvLen(32, 8);
-                    StreamCipher = new ChaChaEngine();                   
-                    break;
-                case CipherEnum.ChaCha7539:
-                    SetKeyIvLen(32, 12);
-                    StreamCipher = new ChaCha7539Engine();                    
-                    break;
-                case CipherEnum.XChaCha20:
-                    SetKeyIvLen(32, 24);
-                    StreamCipher = new XChaCha20Engine();                    
-                    break;
-                case CipherEnum.HC128:
-                    SetKeyIvLen(16, 16);
-                    StreamCipher = new HC128Engine();                    
-                    break;
-                case CipherEnum.HC256:
-                    SetKeyIvLen(32, 16);
-                    StreamCipher = new HC256Engine();                    
-                    break;
-                case CipherEnum.RC4:
-                    StreamCipher = new RC4Engine();
-                    break;
-                case CipherEnum.Isaac:
-                    StreamCipher = new IsaacEngine();                    
-                    break;
-                case CipherEnum.Salsa20:
-                    SetKeyIvLen(32, 8);
-                    StreamCipher = new Salsa20Engine();                    
-                    break;
-                case CipherEnum.XSalsa20:
-                    SetKeyIvLen(32, 24);
-                    StreamCipher = new XSalsa20Engine();                    
-                    break;
-                case CipherEnum.Vmpc: // VmpcK 
-                    StreamCipher = new VmpcEngine();
-                    break;
-                case CipherEnum.VmpcKsa3: // VmpcK 
-                    StreamCipher = new VmpcKsa3Engine();
-                    break;
-
-                case CipherEnum.AesCcm:
-                case CipherEnum.AesGcm:
-                case CipherEnum.Ascon:
-                    BlockCipher = new AesEngine();
-                    SetKeyIvLen(16, 16);
-                    break;
-                
-                case CipherEnum.ChachaPoly:
-                    BlockCipher = new AesEngine();
-                    SetKeyIvLen(32, 12);
-                    break;
-                    
-                case CipherEnum.AesWrapPad:
-                    BlockCipher = new AesEngine();
-                    SetKeyIvLen(16, 4);
-                    break;   
-                    
-                case CipherEnum.Des3Wrap:
-                case CipherEnum.SeedWrap:
-                case CipherEnum.Rfc3394Wrap:
-                    BlockCipher = new AesEngine();
-                    SetKeyIvLen(16, 8);
-                    break;   
-                       
-                
-                default:
-                    BlockCipher = new Org.BouncyCastle.Crypto.Engines.AesEngine();
-                    break;
-            }
-
-            //if (StreamCipher == null && Size != BlockSize)
-            //    throw new Exception("");
+            return CipherParameters;
         }
 
-        public void SetCipherParameters(byte[] keyBytes, byte[] hashBytes)
-        {
-            if (StreamCipher != null)
-            {                
-                if (KeyLen > 0)
-                    keyed = keyBytes.StretchCutToLength(KeyLen);
-                if (IvLen > 0)
-                    hashed = hashBytes.StretchCutToLength(IvLen);               
-                KeyParameter keyParamStreamC = new KeyParameter(keyed);
-                CipherParameters = (Cipher == CipherEnum.Isaac || Cipher == CipherEnum.RC4) ?
-                    keyParamStreamC : new ParametersWithIV(keyParamStreamC, hashed);
-            }
-            else
-            {
-                if (KeyLen > 0)
-                    keyed = keyBytes.StretchCutToLength(KeyLen);
-                if (IvLen > 0)
-                    hashed = hashBytes.StretchCutToLength(IvLen);               
-                KeyParameter keyParamStreamC = new KeyParameter(keyed);
-                CipherParameters = new ParametersWithIV(keyParamStreamC, hashed);
-            }
-        }
-
-        void SetBlockSizeKeyIvLen(int blockSize = 128,int keyLen = 16, int ivLen = 16)
+        public ICipherParameters SetBlockSizeKeyIvLen(int blockSize = 128, int keyLen = 16, int ivLen = 16, bool keyOnly = false)
         {
             Size = (blockSize < 1) ? 256 : blockSize;
             KeyLen = (keyLen < 1) ? 32 : keyLen;
-            IvLen = (ivLen < 0) ? 32 : ivLen;
+            IvLen = (ivLen < 1) ? 32 : ivLen;
+            if (KeyLen > 0)
+                keyed = keyed.StretchCutToLength(KeyLen);
+            if (IvLen > 0)
+                hashed = hashed.StretchCutToLength(IvLen);
+
+            return SetCipherParameters(keyOnly);
         }
 
-        void SetKeyIvLen(int keyLen = 32, int ivLen = 32) => SetBlockSizeKeyIvLen(256, keyLen, ivLen);
+
+        public ICipherParameters SetMinMaxLen(int blockSize = 128, 
+                int keyMinLen = 8, int keyMaxLen = -1,
+                int ivMinLen = 4, int ivMaxLen = -1)
+        {
+            bool keyOnly = (ivMinLen < 1 && ivMaxLen < 1);
+            Size = (blockSize < 1) ? 256 : blockSize;
+
+            if (keyed.Length < keyMinLen)
+                KeyLen = keyMinLen;
+            if (keyed.Length > keyMaxLen && keyMaxLen > 0 && keyMaxLen > keyMinLen)
+                KeyLen = keyMaxLen;
+            if (KeyLen != keyed.Length)
+                keyed = keyed.StretchCutToLength(KeyLen);
+
+            if (hashed.Length < ivMinLen)
+                IvLen = ivMinLen;
+            if (hashed.Length > ivMaxLen && ivMaxLen > 0 && ivMaxLen > ivMinLen)
+                IvLen = ivMaxLen;
+            if (IvLen != hashed.Length)
+                hashed = hashed.StretchCutToLength(IvLen);
+            
+            CipherParameters = SetCipherParameters(keyOnly);
+            return CipherParameters;
+        }
+        
+
+        public ICipherParameters SetKeyIvLen(int keyLen = 32, int ivLen = 32, bool keyOnly = false)
+            => SetBlockSizeKeyIvLen(256, keyLen, ivLen, keyOnly);
 
         #endregion helper members
+
 
     }
 

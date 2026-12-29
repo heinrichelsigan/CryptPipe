@@ -20,7 +20,7 @@ import eu.cqrxs.util.*;
  * UuCoder provides UUEncoder and UUDecode
  *
  */
-public class UuCoder extends java.beans.Encoder implements IEncodable  {
+public class UuCoder implements IEncodable  {
 
         final static byte[] UUEncMap = new byte[] {
           0x60, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27,
@@ -74,8 +74,8 @@ public class UuCoder extends java.beans.Encoder implements IEncodable  {
             throw new IllegalArgumentException("public static string encodeBytesToString(byte[] inBytes == NULL)");
 
         String uuEncString = "";
-        eu.cqrxs.crypt.encoding.uu.UUEncoder uue =
-                new eu.cqrxs.crypt.encoding.uu.UUEncoder();
+        eu.cqrxs.crypt.encoding.UUEncoder uue =
+                new eu.cqrxs.crypt.encoding.UUEncoder();
         try { 
             uuEncString = uue.encode(inBytes);
         } catch (Exception uuEncodeEx)  {
@@ -97,8 +97,8 @@ public class UuCoder extends java.beans.Encoder implements IEncodable  {
         if (encodedString == null || encodedString.length() == 0)
             throw new IllegalArgumentException("public static byte[] decodeStringToBytes(String encodedString), encodedString == NULL || encodedString == \"\"");
 
-        eu.cqrxs.crypt.encoding.uu.UUDecoder uud =
-                new eu.cqrxs.crypt.encoding.uu.UUDecoder();
+        eu.cqrxs.crypt.encoding.UUDecoder uud =
+                new eu.cqrxs.crypt.encoding.UUDecoder();
         /*
             uud.mode = 664;
             uud.bufferName = "aString";
@@ -128,8 +128,8 @@ public class UuCoder extends java.beans.Encoder implements IEncodable  {
         byte[] inBytes = inString.getBytes(StandardCharsets.UTF_8);
         String uuEncoded = "";
         try {
-            eu.cqrxs.crypt.encoding.uu.UUEncoder uue =
-                new eu.cqrxs.crypt.encoding.uu.UUEncoder();
+            eu.cqrxs.crypt.encoding.UUEncoder uue =
+                new eu.cqrxs.crypt.encoding.UUEncoder();
             uuEncoded = uue.encode(inBytes);
         } catch (Exception exUu) {
             DbgWriter.msgex(exUu, true);
@@ -154,8 +154,8 @@ public class UuCoder extends java.beans.Encoder implements IEncodable  {
         if (encodedString == null || encodedString.length() == 0)
             throw new IllegalArgumentException("public static byte[] decode(String encodedString), encodedString == NULL || encodedString == \"\"");
 
-        eu.cqrxs.crypt.encoding.uu.UUDecoder uud =
-                new eu.cqrxs.crypt.encoding.uu.UUDecoder();
+        eu.cqrxs.crypt.encoding.UUDecoder uud =
+                new eu.cqrxs.crypt.encoding.UUDecoder();
         /* 
             uud.mode = 664; 
             uud.bufferName = "aString"; 

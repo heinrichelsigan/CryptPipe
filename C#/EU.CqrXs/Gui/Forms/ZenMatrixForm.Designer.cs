@@ -42,6 +42,7 @@ namespace EU.CqrXs.Gui.Forms
             menuModeZenMatrix = new ToolStripMenuItem();
             menuOptionsModesSimple = new ToolStripMenuItem();
             menuOptionsModes123Fish = new ToolStripMenuItem();
+            menuOptionsModesAeadCipher = new ToolStripMenuItem();
             toolsToolStripMenuItem = new ToolStripMenuItem();
             menuOptionsMenuVisualModes = new ToolStripMenuItem();
             menuVisualModesItemClassic = new ToolStripMenuItem();
@@ -106,7 +107,7 @@ namespace EU.CqrXs.Gui.Forms
             // menuForms
             // 
             menuForms.BackColor = SystemColors.MenuBar;
-            menuForms.DropDownItems.AddRange(new ToolStripItem[] { menuOptionsModesComplex, menuOptionsModesSimple, menuOptionsModes123Fish, menuModeZenMatrix });
+            menuForms.DropDownItems.AddRange(new ToolStripItem[] { menuOptionsModesComplex, menuOptionsModesSimple, menuOptionsModesAeadCipher, menuOptionsModes123Fish, menuModeZenMatrix });
             menuForms.Font = new Font("Lucida Sans Typewriter", 10F);
             menuForms.ForeColor = SystemColors.MenuText;
             menuForms.Name = "menuForms";
@@ -139,6 +140,16 @@ namespace EU.CqrXs.Gui.Forms
             menuOptionsModesSimple.Name = "menuOptionsModesSimple";
             menuOptionsModesSimple.Size = new Size(180, 22);
             menuOptionsModesSimple.Text = "Mode Simple";
+            //
+            // menuOptionsModesAeadCipher
+            //
+
+            menuOptionsModesAeadCipher.BackColor = SystemColors.Menu;
+            menuOptionsModesAeadCipher.Enabled = true;
+            menuOptionsModesAeadCipher.ForeColor = SystemColors.MenuText;
+            menuOptionsModesAeadCipher.Name = "menuOptionsModesAeadCipher";
+            menuOptionsModesAeadCipher.Size = new Size(180, 22);
+            menuOptionsModesAeadCipher.Text = "Aead Cipjer";
             // 
             // menuOptionsModes123Fish
             // 
@@ -266,6 +277,7 @@ namespace EU.CqrXs.Gui.Forms
         protected internal ToolStripMenuItem menuModeZenMatrix;
         protected internal ToolStripMenuItem menuOptionsModesSimple;
         private ToolStripMenuItem menuOptionsModes123Fish;
+        private ToolStripMenuItem menuOptionsModesAeadCipher;
         private ToolStripMenuItem menuOptionsMenuVisualModes;
         private ToolStripMenuItem menuVisualModesItemClassic;
         private ToolStripMenuItem menuVisualModesItemDark;

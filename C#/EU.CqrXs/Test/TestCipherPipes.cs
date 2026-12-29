@@ -13,9 +13,9 @@ namespace EU.CqrXs.Test
     [TestClass]
     public sealed class TestCipherPipes
     {
-        
-        protected bool allCiphers = false;
-        protected CipherMode2 cmode2 = CipherMode2.ECB;
+
+        private bool allCiphers = false;
+        private CipherMode2 cmode2 = CipherMode2.ECB;
         
         [TestMethod]
         public void TestAllCipherPipes()
@@ -78,6 +78,7 @@ namespace EU.CqrXs.Test
                 bool testCopy = !Constants.WIN32;
                 if (Constants.WIN32)
                 {
+#pragma warning disable CA1416 // Validate platform compatibility
                     try
                     {
                         System.Drawing.Image bmp = new System.Drawing.Bitmap(pipe.GenerateEncryptPipeImage());
@@ -89,6 +90,7 @@ namespace EU.CqrXs.Test
                         Console.WriteLine($"{pipeText} \tException: {e.GetType()} for {email} \t{e.Message}\r\n      \t{e.StackTrace}");
                         testCopy = true;
                     }
+#pragma warning restore CA1416 // Validate platform compatibility
                 }
                 if (testCopy)
                 {

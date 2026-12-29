@@ -188,30 +188,31 @@
 again</h1>
 <p class="author">Heinrich Elsigan</p>
 <div class="abstract">
-<div class="abstract-title">
-<a href="CryptPipe_or_making_symmetric_BlockCipher_meta_permutating_again.pdf" target="_blank">Download .pdf</a>
-</div>
+	<div class="abstract-title"><a href="CryptPipe_or_making_symmetric_BlockCipher_meta_permutating_again.pdf"
+	 target="_blank">Download PDF</a>
+	</div>
 </div>
 </header>
-<h1 id="staged-symmetric-cipher-pipeline">8-staged symmetric cipher
-pipeline</h1>
-<p>An eight staged symmetric block cipher crypto pipeline to improve
-advanced encryption standard based on meta DES, 3DES with P-Box
-S-Box.</p>
-<figure id="fig:CipherPipeline">
-<img src="./Symmetric_Cipher_Pipeline.png" style="width:80.0%" />
-<figcaption><span id="fig:CipherPipeline"
-data-label="fig:CipherPipeline"></span>Cipher Pipeline</figcaption>
+<figure id="CryptCipherPipeline">
+<img src="./Crypt_Cipher_Pipeline.png" style="width:80.0%" />
+<figcaption>Crypt Cipher Pipeline</figcaption>
 </figure>
+<p>An eight staged symmetric cipher crypto pipeline to improve advanced
+encryption standard based on meta DES, 3DES with P-Box S-Box.</p>
+<h1 id="staged-crypt-cipher-pipeline">8-staged crypt cipher
+pipeline</h1>
 <p>Before entering the encryption pipe, the file can be zipped to avoid
-huge amount of symmetric cipher blocks and after exiting the encryption
-pipe the file can be ascii encoded with base64 mime, uuencode, xxencode
-or hex16, because symmetric chiphered binary files might lose their
-block padding.</p>
+huge amount of symmetric cipher blocks, a lot of character wise stream
+cipher operations, aead- and wrap ciphers and after exiting the
+encryption pipe the file can be ascii encoded with base64 mime,
+uuencode, xxencode or ascii85, because symmetric chiphered binary files
+might lose their block padding.</p>
 <p>The implementation is based on my blog article: <a
 href="https://area23-at.blogspot.com/2024/04/making-symetric-chiffer-encryption.html">Making
 symmetric cipher encryption meta permutating again</a>, including the
 following symmetric cipher algorithms:</p>
+<ol>
+<li><p>Symmetric Block Ciphers</p>
 <ul>
 <li><p><a
 href="https://en.wikipedia.org/wiki/Advanced_Encryption_Standard">Aes</a>,
@@ -246,21 +247,45 @@ Tnepres</p></li>
 <li><p><a
 href="https://de.wikipedia.org/wiki/Tiny_Encryption_Algorithm">Tea</a>,
 <a href="https://en.wikipedia.org/wiki/XTEA">XTea</a></p></li>
-<li><p><a
-href="https://en.wikipedia.org/wiki/Stream_cipher">Streamciphers</a>
-like ChaCha20, Salsa20. RC4, ISAAC, HC256</p></li>
-<li><p><a
-href="https://en.wikipedia.org/wiki/Authenticated_encryption">AEAD
-Ciphers</a> like AesCcm, AesGcm, Ascon, <a
-href="https://en.wikipedia.org/wiki/ChaCha20-Poly1305">ChaCha20-Poly1305</a></p></li>
-<li><p><a
-href="https://cryptologie.net/posts/key-wrapping-and-nonce-misuse-resistance/">Wrap
-Ciphers</a> like <a
-href="https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs/Crypt/Cipher/Wrap/Rfc3394Wrap.cs">Rfc3394Wrap</a>
-with SkipJack, Aes as AesWrapPad, Des3Wrap, SeedWrap</p></li>
 <li><p>and my own simplest below average symmetric block cipher
 alogrithms: ZenMatrix, ZenMatrix2</p></li>
-</ul>
+</ul></li>
+<li><p><a href="https://en.wikipedia.org/wiki/Stream_cipher">Stream
+Ciphers</a> like</p>
+<ul>
+<li><p>ChaCha20, ChaCha7539, XChaCha20</p></li>
+<li><p><a
+href="https://en.wikipedia.org/wiki/Salsa20#ChaCha_variant">Salsa20</a>,
+XSalsa20</p></li>
+<li><p>HC128, HC256</p></li>
+<li><p>ISAAC</p></li>
+<li><p>RC4</p></li>
+<li><p>Vmpc, VmpcKsa3</p></li>
+</ul></li>
+<li><p><a
+href="https://en.wikipedia.org/wiki/Authenticated_encryption">AEAD
+Ciphers</a></p>
+<ul>
+<li><p>AesCcm</p></li>
+<li><p><a
+href="https://en.wikipedia.org/wiki/Galois/Counter_Mode">AesGcm</a></p></li>
+<li><p>Ascon, <a
+href="https://ascon.isec.tugraz.at/specification.htm">AsconAEAD128</a></p></li>
+<li><p><a
+href="https://en.wikipedia.org/wiki/ChaCha20-Poly1305">ChaCha20-Poly1305</a></p></li>
+</ul></li>
+<li><p><a
+href="https://cryptologie.net/posts/key-wrapping-and-nonce-misuse-resistance/">Wrap
+Ciphers</a></p>
+<ul>
+<li><p>AesWrapPad</p></li>
+<li><p>Des3Wrap</p></li>
+<li><p><a
+href="https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs/Crypt/Cipher/Wrap/Rfc3394Wrap.cs">Rfc3394Wrap</a>
+with SkipJack (you can try every other sym. block cifre)</p></li>
+<li><p>SeedWrap</p></li>
+</ul></li>
+</ol>
 <h1 id="thanks-to">Thanks to</h1>
 <p>Normally, thanks to are always at the end of each paper, but the
 people or organizations I benefited from while trying to make AES strong
@@ -301,25 +326,33 @@ repository</h2>
 class="uri">https://github.com/heinrichelsigan/CryptPipe/</a></p>
 <h2 id="download">Download</h2>
 <p>Go to <a href="https://cqrxs.eu/" class="uri">https://cqrxs.eu/</a>
-or <a href="https://io.cqrxs.eu/" class="uri">https://io.cqrxs.eu/</a>
-and choose latest version. You can directly go to the download area <a
-href="https://cqrxs.eu/download/"
-class="uri">https://cqrxs.eu/download/</a> or <a
-href="https://io.cqrxs.eu/download/"
-class="uri">https://io.cqrxs.eu/download/</a>. Attention, version before
-March 2025 have a 3-fish over Aes-Engine encryption bug, because 3-fish
-uses AES default block size and key length and Bouncy Castle Aes-Engine
-parameters. It works, but settings AES default engine for 3-fish, isn’t
-so serious and please download version after March 30.</p>
+and choose latest version.<br />
+<br />
+You can directly go to the download area<br />
+<a href="https://cqrxs.eu/download/"
+class="uri">https://cqrxs.eu/download/</a> or<br />
+<a href="https://github.com/heinrichelsigan/CryptPipe/releases/"
+class="uri">https://github.com/heinrichelsigan/CryptPipe/releases/</a>.</p>
 <h1 id="different-forms">Different Forms</h1>
-<h2 id="documentation-online-en-decrypt-form">Documentation online
-en-/decrypt form</h2>
+<p>There are currently 3 different Forms to use and test CryptPipe:</p>
+<ol>
+<li><p><strong>[<em>WebForm</em>]</strong></p>
 <ul>
 <li><p><a
 href="https://cqrxs.eu/net/Crypt/">cqrxs.eu/net/Crypt</a></p></li>
 <li><p><a
 href="https://area23.at/net/Crypt/">area23.at/net/Crypt</a></p></li>
-</ul>
+</ul></li>
+<li><p><strong>[<em>WinForm</em>]</strong><br />
+x86/x64 win &gt;= v7.0 standonle static linked binary exe<br />
+<a href="https://cqrxs.eu/download/">cqrxs.eu/download</a><br />
+<em>Windows version number must be at least 7.0</em><br />
+Vista, XP, Win98, Win95 or Win 3.11 are not anymore supported</p></li>
+<li><p><strong>[<em>JFrame</em>]</strong><br />
+java JFrame published as jar for Windows, Linux, Mac<br />
+<code>java -jar CryptPipe.jar</code></p></li>
+</ol>
+<h2 id="documentation-for-all-forms">Documentation for all forms</h2>
 <figure id="fig:SymmetricCipherWebForm">
 <img src="./Symmetric_Cipher_WebForm.jpg" style="width:80.0%" />
 <figcaption><span id="fig:SymmetricCipherWebForm"
@@ -363,15 +396,21 @@ will clear only the entire Cipher Pipe</p></li>
 final binary to ascii encoder, default is Base64. Beware of using
 uuencode in Web, because &lt;&gt; will be interpreted as possible html
 injection.</p></li>
-<li><p><em>Selector</em> <strong>Choose File</strong> to upload a plain
-or an encrypted file to be processed</p></li>
+<li><p><em>Selector</em> <strong>Choose file</strong> to upload
+<strong>[<em>WebForm</em>]</strong><br />
+or in case of <strong>[<em>WinForm</em>]</strong> or
+<strong>[<em>JFrame</em>]</strong><br />
+<em>DragNDrop</em> <strong>Drop file</strong> here via
+DragNDrop.</p></li>
 <li><p><em>Label</em> <strong>Filename</strong> displays uploaded
 filename or "No file choosen."</p></li>
 <li><p><em>Button</em> <strong>Encrypt file</strong> encrypts a plain
 file with cipherpipe to an encrypted file</p></li>
-<li><p><em>Chechbox</em> <strong>encode file</strong> if checked,
-performs bin2ascii encoding at the end stage of pipeline, if not checked
-binary data after last stage of cipherpipeline will be written.</p></li>
+<li><p><em>Chechbox</em> <strong>encode file</strong>
+<strong>[<em>WebForm</em>] only</strong><br />
+if checked, performs bin2ascii encoding at the end stage of pipeline, if
+not checked binary data after last stage of cipherpipeline will be
+written.</p></li>
 <li><p><em>Button</em> <strong>Decrypt file</strong> decrypts an
 encrypted uploaded file. You must care, that the settings match to the
 file, when it was encrypted</p></li>
@@ -389,120 +428,63 @@ fortune to <em>TextArea</em> <strong>Source</strong>.</p></li>
 TextArea Source and display decrypted text in TextArea
 Destination.</p></li>
 </ol>
-<h2 id="documentation-of-winform">Documentation of WinForm</h2>
+<h3 id="winform-additional-info">WinForm additional info</h3>
+<ul>
+<li><p>latest <a
+href="https://cqrxs.eu/download/PermAgainCrypt_WinForm_NetCore10_x86.7z">x86
+windows binary</a> <em>zipped</em></p></li>
+<li><p>latest <a
+href="https://cqrxs.eu/download/PermAgainCrypt_WinForm_NetCore10_x64.7z">x64
+windows binary</a> <em>zipped</em></p></li>
+</ul>
 <p>You can also go directly to <a
 href="https://github.com/heinrichelsigan/CryptPipe/releases">github.com/heinrichelsigan/CryptPipe/releases</a>
 to download newest Gui Form x86 and x64. …</p>
 <figure id="fig:WinForm_CSharp">
-<img src="./2026-04-23_WinForm_CSharp.png" style="width:80.0%" />
+<img src="./2026-04-23_WinForm_CSharp.png" style="width:75.0%" />
 <figcaption>WinForm C#</figcaption>
 </figure>
-<figure id="fig:WinForm_Csharp">
-<img src="./2026-01-25_WinForm_CSharp.png" style="width:100.0%" />
-<figcaption><span id="fig:WinForm_Csharp"
-data-label="fig:WinForm_Csharp"></span>WinForm C#</figcaption>
+<h3 id="java-jar-is-jframe-based">Java jar is JFrame based</h3>
+<figure id="fig:JFrameJavaLinux">
+<img src="./2026-12-15_JFrame_java_linux.png" style="width:60.0%" />
+<figcaption>JFrame java linux</figcaption>
 </figure>
-<h2 id="java">Java</h2>
-<h3 id="java-prerequesites-jdk-release-date-2018-installed">Java
-PreRequesites JDK release date &gt; 2018 installed</h3>
-<ol>
-<li><p>openjdk-21 to openjdk-26</p></li>
-<li><p>Oracle OpenJDK 26</p></li>
-<li><p>IBM Semeru 26 (AdoptOpenJDK OpenJ9)</p></li>
-<li><p>Amazon Coretto 26</p></li>
-<li><p>BellSoft Liberica JDK 26</p></li>
-<li><p>Eclipse Temurin (AdoptOpenJDK HotSpot)</p></li>
-<li><p>Alibaba Dragonwell 21.0.10</p></li>
-<li><p>GraalVM Community Edition 25.0.2</p></li>
-<li><p>JetBrains Runtime 25.0.2</p></li>
-<li><p>Microsoft OpenJDK 25.0.2</p></li>
-</ol>
-<figure id="fig:javax.swing.JFrame.java">
-<img src="./javax_swing_JFrame_java.jpg" style="width:50.0%" />
-<figcaption><span id="fig:javax.swing.JFrame.java"
-data-label="fig:javax.swing.JFrame.java"></span>javax.swing.JFrame.java</figcaption>
-</figure>
-<h3 id="java-using-jar-without-recompiling">Java using JAR without
-recompiling</h3>
-<p>this probably works easy on almost every system (apple not tested).
-Change into java directory of repository and then run in ternminal /
-shell:</p>
-<div class="small">
-<pre><code>java -jar eu.cqrxs.gui.jar --main-class eu.cqrxs.gui.CqrJdFrame
-echo &quot;or shorter´java -jar eu.cqrxs.gui.jar&quot;
-java -jar eu.cqrxs.gui.jar </code></pre>
-</div>
-<h3 id="java-on-windows-compile-build-launch">Java on Windows: Compile,
-build, launch</h3>
-<p>Change following lines in winmake.bat depdendent on your JDK
-installation and bouncy-castle version:</p>
-<div class="small">
-<pre><code>SET BCJAR=bcprov-lts8on-2.73.10.jar
-SET Path=%Path%;%USERPROFILE%\.jdks\openjdk-25\bin
-SET CLASSPATH=%CLASSPATH%;%USERPROFILE%\.jdks\openjdk-25\lib
-SET MYCLASSPATH=%CLASSPATH%;.\;.\%BCJAR%;.\eu\cqrxs\;.\eu\cqrxs\gui\;.\eu\cqrxs\fw\net\;.\eu\cqrxs\fw\util\;.\eu\cqrxs\fw\crypt\;.\eu\cqrxs\fw\crypt\encoding\;.\eu\cqrxs\fw\crypt\cipher\;.\eu\cqrxs\fw\crypt\hash\;</code></pre>
-</div>
-<p>run: winmake.bat, which calls finally</p>
-<div class="small">
-<pre><code>java.exe -classpath %MYCLASSPATH% eu\cqrxs\gui\CqrJdFrame.java</code></pre>
-</div>
-<h3
-id="java-on-linux-similiar-on-any-other-unix-or-unix-based-macos-on-apple">Java
-on Linux (similiar on any other Unix or unix based MacOs on Apple)</h3>
-<p>Change Makefile dependent on your JDK installation and bouncy-castle
-version, then run make</p>
-<div class="small">
-<pre><code>make clean; make all; make launch</code></pre>
-</div>
-<p>Optional change these lines in jmake.sh depdendent on your JDK
-installation and bouncy-castle version: remember: classpath seperator
-under unix is : and NOT semicolon ;</p>
-<div class="small">
-<pre><code>BCJAR=bcprov-lts8on-2.73.10.jar
-MYCLASSPATH=&quot;$CLASSPATH:./:./$BCJAR:./eu/cqrxs/:./eu/cqrxs/gui/:./eu/cqrxs/fw/net/:./eu/cqrxs/fw/util/:./eu/cqrxs/fw/crypt/:./eu/cqrxs/fw/crypt/encoding/:./eu/cqrxs/fw/crypt/cipher/:./eu/cqrxs/fw/crypt/hash/:&quot;</code></pre>
-</div>
-<p>run: sh jmake.sh, which calls finally:</p>
-<div class="small">
-<pre><code>JAVAFLAGS=--enable-native-access=ALL-UNNAMED
-java $(JAVAFLAGS) -cp $(MYCLASSPATH) eu/cqrxs/gui/CqrJdFrame.java</code></pre>
-</div>
-<h3 id="java-is-jframe-based">Java is JFrame based</h3>
 <ul>
 <li><p><a
-href="https://docs.oracle.com/javase/8/docs/api/javax/swing/JFrame.html"
-class="uri">https://docs.oracle.com/javase/8/docs/api/javax/swing/JFrame.html</a></p></li>
+href="https://docs.oracle.com/javase/8/docs/api/javax/swing/JFrame.html">javax.swing.JFrame</a></p></li>
 <li><p><a
-href="https://github.com/openjdk-mirror/jdk7u-jdk/blob/master/src/share/classes/javax/swing/JFrame.java"
-class="uri">https://github.com/openjdk-mirror/jdk7u-jdk/blob/master/src/share/classes/javax/swing/JFrame.java</a></p></li>
+href="https://github.com/openjdk-mirror/jdk7u-jdk/blob/master/src/share/classes/javax/swing/JFrame.java">javax/swing/JFrame</a></p></li>
 </ul>
 <h2 id="simple-mode---securecipherpipe">Simple mode -
 SecureCipherPipe</h2>
-<p>In the simple mode SecureCipherPipe is used as CipherPipe. Each stage
-of the pipe will not be encrypted with the same secure key; furthermore,
-each pipe stage will be encrypted with a secure hashed key with a
-different hash.</p>
 <figure id="fig:Simple_SecureCipherPipe">
 <img src="./Simple_SecureCipherPipe.png" />
 <figcaption>Simple SecureCipherPipe</figcaption>
 </figure>
-<p>The WebForm for simple mode is <a
-href="https://area23.at/net/Crypt/AesImprove.aspx"
-class="uri">https://area23.at/net/Crypt/AesImprove.aspx</a> or <a
-href="https://cqrxs.eu/net/Crypt/AesImprove.aspx"
-class="uri">https://cqrxs.eu/net/Crypt/AesImprove.aspx</a></p>
+<p>In the simple mode SecureCipherPipe is used as CipherPipe. Each stage
+of the pipe will not be encrypted with the same secure key; furthermore,
+each pipe stage will be encrypted with a secure hashed key with a
+different hash.<br />
+…</p>
+<p>The WebForm for simple mode is<br />
+<a
+href="https://area23.at/net/Crypt/AesImprove.aspx">area23.at/net/Crypt/AesImprove.aspx</a>
+or<br />
+<a
+href="https://cqrxs.eu/net/Crypt/AesImprove.aspx">cqrxs.eu/net/Crypt/AesImprove.aspx</a></p>
 <figure id="fig:WebForm_AesPipeline_Simple">
 <img src="./2026-04-23_WebForm_AesPipeline_Simple.png"
 style="width:60.0%" />
 <figcaption>WebForm AesPipeline Simple</figcaption>
 </figure>
-<p>…</p>
 <h2 id="en-decryption-between-c-java-in-simple-mode">En-/Decryption
 between C# Java in Simple mode</h2>
 <p>We can see, that simple mode is intercompatible between java and C#.
 Here you see a text encrypted in simple mode in java and decrypted in
 C#.</p>
 <figure id="fig:Java2Csharp_SimpleMode">
-<img src="./2026-02-25_SimpleModes_CsJava.png" style="width:100.0%" />
+<img src="./2026-01-27_Screenshot_Java_CSharp.png"
+style="width:100.0%" />
 <figcaption>En-/Decryption in simple mode between C# and
 Java</figcaption>
 </figure>
@@ -539,7 +521,7 @@ href="https://io.cqrxs.eu/download/EU.CqrXs.Console/">io.cqrxs.eu/download/EU.Cq
     -?  | --gethelp</code></pre>
 </div>
 <figure id="fig:EU.CqrXs.Console.exe">
-<img src="./20260217_ConsoleText.png" />
+<img src="./20260217_ConsoleText.png" style="width:100.0%" />
 <figcaption><span id="fig:EU.CqrXs.Console.exe"
 data-label="fig:EU.CqrXs.Console.exe"></span>Windows
 EU.CqrXs.Console.exe</figcaption>
@@ -573,154 +555,207 @@ EU.CqrXs.Console.exe -i=.\README.MD -S -z=zip -k=Iuno -H=BCrypt
 EU.CqrXs.Console.exe -D -i=.\README.MD.BCrypt.zip.xx -S -e=xx -k=Iuno 
     -H=BCrypt -z=zip -o=.\README_SYM_BCRYPT_UNZIP.txt</code></pre>
 </div>
-<h1 id="theory">Theory</h1>
-<h2 id="staged-symmetric-block-cipher-pipeline">8-staged symmetric block
-cipher pipeline</h2>
-<p>An eight staged symmetric block cipher crypto pipeline to improve
-advanced encryption standard based on meta DES, 3DES with P-Box
-S-Box.</p>
-<p>The following image shows you an example of a symmetric cipher 8
-staged encryption pipe and the corresponding decryption inverse
-pipe.</p>
-<p>Before entering the encryption pipe, the file can be zipped to avoid
-huge amount of symmetric cipher blocks and after exiting the encryption
-pipe the file can be ascii encoded with base64 mime, uuencode, xxencode
-or hex16, because symmetric chiphered binary files might lose their
-block padding.</p>
-<p>Implementation is based on my blog article: <a
-href="https://area23-at.blogspot.com/2024/04/making-symetric-chiffer-encryption.html">Making
-symmetric cipher meta permutating again</a><span class="citation"
-data-cites="c1"></span>, including the follwing symmetric cipher
-algorithms:</p>
-<ul>
-<li><p><a
-href="https://en.wikipedia.org/wiki/Advanced_Encryption_Standard">Aes</a>,
-AesLight, <a
-href="https://en.wikipedia.org/wiki/Advanced_Encryption_Standard">Rijndael</a></p></li>
-<li><p><a href="https://www.schneier.com/">Bruce Schneier’s</a>
-BlowFish, 2-Fish, 3-Fish</p></li>
-<li><p><a
-href="https://en.wikipedia.org/wiki/Camellia_(cipher)">Camellia</a>,
-CamelliaLight</p></li>
-<li><p><a href="https://en.wikipedia.org/wiki/CAST-128">Cast5</a>,
-Cast6</p></li>
-<li><p><a href="https://nsa.gov/">National security agency’s</a> Des,
-3-Des, <a
-href="https://en.wikipedia.org/wiki/Skipjack_(cipher)">SkipJack</a></p></li>
-<li><p><a
-href="https://en.wikipedia.org/wiki/Kupyna">Dstu7624</a></p></li>
-<li><p><a
-href="https://en.wikipedia.org/wiki/GOST_(block_cipher)">Ghost</a>, <a
-href="https://en.wikipedia.org/wiki/International_Data_Encryption_Algorithm">Idea</a>,
-<a href="https://en.wikipedia.org/wiki/NOEKEON">Noekeon</a></p></li>
-<li><p><a
-href="https://de.wikipedia.org/wiki/RC2_(Blockchiffre)">RC2</a>, <a
-href="https://en.wikipedia.org/wiki/RC5">RC5</a>32, RC564, <a
-href="https://en.wikipedia.org/wiki/RC6">RC6</a></p></li>
-<li><p><a href="https://en.wikipedia.org/wiki/SEED">SEED</a>, <a
-href="https://en.wikipedia.org/wiki/SM4_(cipher)">SM4</a></p></li>
-<li><p><a
-href="https://en.wikipedia.org/wiki/Serpent_(cipher)">Serpent</a>,
-Tnepres</p></li>
-<li><p><a
-href="https://de.wikipedia.org/wiki/Tiny_Encryption_Algorithm">Tea</a>,
-<a href="https://en.wikipedia.org/wiki/XTEA">XTea</a></p></li>
-<li><p><a
-href="https://en.wikipedia.org/wiki/Stream_cipher">Streamciphers</a>
-like ChaCha20, Salsa20. RC4, ISAAC, HC256</p></li>
-<li><p><a
-href="https://en.wikipedia.org/wiki/Authenticated_encryption">AEAD
-Ciphers</a> like AesCcm, AesGcm, Ascon, <a
-href="https://en.wikipedia.org/wiki/ChaCha20-Poly1305">ChaCha20-Poly1305</a></p></li>
-<li><p><a
-href="https://cryptologie.net/posts/key-wrapping-and-nonce-misuse-resistance/">Wrap
-Ciphers</a> like <a
-href="https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs/Crypt/Cipher/Wrap/Rfc3394Wrap.cs">Rfc3394Wrap</a>
-with SkipJack, Aes as AesWrapPad, Des3Wrap, SeedWrap</p></li>
-<li><p><a
-href="https://en.wikipedia.org/wiki/Stream_cipher">StreamCiphers</a>
-like ChaCha20, Salsa20, HC256, ISAAC, RC4, VMPC</p></li>
-<li><p>and my own simplest symmetric block cipher alogrithms: ZenMatrix,
-ZenMatrix2</p></li>
-</ul>
-<figure id="fig:SymmetricBlockCipherStructure">
-<img src="./SymmetricBlockCipher_Structure0.png" style="width:100.0%" />
-<figcaption><span id="fig:SymmetricBlockCipherStructure"
-data-label="fig:SymmetricBlockCipherStructure"></span>Symmetric
-BlockCipher Structure</figcaption>
-</figure>
-<h2
-id="what-are-advantages-and-disadvantages-of-symmetric-block-cipher">What
-are advantages and disadvantages of Symmetric Block Cipher</h2>
-<h3 id="advantages">Advantages</h3>
-<p>Since symmetric block cipher ciphers each block in the same
-encrypting way</p>
-<p>parallel processing can be implemented quiet easy with average
-performance bust on huge multiprocessor machines.</p>
-<figure id="fig:SymmetricBlockCipherParallelism">
-<img src="./SymmetricBlockCipher_Structure1.png" style="width:100.0%" />
-<figcaption><span id="fig:SymmetricBlockCipherParallelism"
-data-label="fig:SymmetricBlockCipherParallelism"></span>Symmetric
-BlockCipher Parallelism</figcaption>
-</figure>
-<h3 id="disadvantages">Disadvantages</h3>
-<p>Since we often know concrete structure of a file header, because of
-more static tableized structure inside file header and the specific
-binary format signature (MIT magic cookie)</p>
-<p>REPLAY algorithms could be used by trying encode only the 1st
-symmetric cipher block with some heuristic headers and possible
-keys.</p>
-<figure id="fig:SymmetricBlockCipherHeader1stBlock">
-<img src="./SymmetricBlockCipher_Header_1st_Block.png"
-style="width:100.0%" />
-<figcaption><span id="fig:SymmetricBlockCipherHeader1stBlock"
-data-label="fig:SymmetricBlockCipherHeader1stBlock"></span>Symmetric
-BlockCipher Header 1st Block</figcaption>
-</figure>
-<h3
-id="most-blockcipher-algorithms-break-on-a-lot-of-0-byte-inside">Most
-blockcipher algorithms break on a lot of 0 byte inside</h3>
-<p>Most blockcipher algorithms break, when you fill a &gt; 2x BLOCKSIZE
-(byte)0 inside a text or some other file. You can generate such a NULL
-block with linux dd:</p>
+<h1 id="compiling-the-code">Compiling the code</h1>
+<h2 id="java">java</h2>
+<h3 id="java-prerequesites-jdk-release-date-2018-installed">Java
+PreRequesites JDK release date &gt; 2018 installed</h3>
+<ol>
+<li><p>openjdk-21 to openjdk-26</p></li>
+<li><p>Oracle OpenJDK 26</p></li>
+<li><p>IBM Semeru 26 (AdoptOpenJDK OpenJ9)</p></li>
+<li><p>Amazon Coretto 26</p></li>
+<li><p>BellSoft Liberica JDK 26</p></li>
+<li><p>Eclipse Temurin (AdoptOpenJDK HotSpot)</p></li>
+<li><p>Alibaba Dragonwell 21.0.10</p></li>
+<li><p>GraalVM Community Edition 25.0.2</p></li>
+<li><p>JetBrains Runtime 25.0.2</p></li>
+<li><p>Microsoft OpenJDK 25.0.2</p></li>
+</ol>
+<h3 id="java-using-jar-without-recompiling">Java using JAR without
+recompiling</h3>
+<p>this probably works easy on almost every system (apple not tested).
+Change into java directory of repository and then run in ternminal /
+shell:</p>
 <div class="small">
-<pre><code>sudo nice -n -17 dd if=/dev/zero of=/mnt/h/zeros.txt bs=4k  count=64</code></pre>
+<pre><code>echo &quot;java create jar on windows&quot;
+jar --create --file CryptPipe.jar --main-class eu.cqrxs.gui.CqrJdFrame --manifest=META-INF\MANIFEST.MF  @classes_win.list
+
+echo &quot;java create jar on linux&quot;
+jar --create --file CryptPipe.jar --main-class eu.cqrxs.gui.CqrJdFrame --manifest=META-INF/MANIFEST.MF @classes.list
+
+echo &quot;java launch jar&quot;
+java -jar CryptPipe.jar
+
+echo &quot;java launch jar in full debug output to cpnsole window&quot;
+java -jar CryptPipe.jar --debug</code></pre>
 </div>
-<p>That is why we have added a gzip, bzip2, zip before to compress
-illegal character blocks inside the file to encrypt.</p>
-<h2 id="streamciphers">StreamCiphers</h2>
-<p>A stream cipher is a symmetric key cipher where plaintext digits are
-combined with a pseudorandom cipher digit stream (keystream). In a
-stream cipher, each plaintext digit is encrypted one at a time with the
-corresponding digit of the keystream, to give a digit of the ciphertext
-stream.</p>
-<h3 id="streamciphers-provided-by-cryptpipe">StreamCiphers provided by
-CryptPipe</h3>
-<p>Salsa20, ChaCha, ChaCha7539, HC128, HC256, Isaac, RC4, Vmpc,
-VmpcKsa3, XChaCha20, XSalsa20</p>
-<figure id="fig:placeholder">
-<img src="./StreamCipherx.png" style="width:60.0%" />
-<figcaption>StreamCipherAbstraction</figcaption>
-</figure>
-<h2 id="aead-ciphers">AEAD Ciphers</h2>
-<p><a href="https://en.wikipedia.org/wiki/Authenticated_encryption">AEAD
-Authenticated encryption</a></p>
-<h3 id="aeadciphers-provided-by-cryptpipe">AEADCiphers provided by
-CryptPipe</h3>
-<p>AesCcm, AesGcm, Ascon, ChachaPoly</p>
-<figure id="fig:placeholder">
-<img src="./2026-12-12_AEAD_CIpher_Variants.png" style="width:75.0%" />
-<figcaption>AEAD Cipher Variants</figcaption>
-</figure>
-<h3 id="chacha20-poly1305">ChaCha20-Poly1305</h3>
-<figure id="fig:placeholder">
-<img src="./ChaCha20-Poly1305.png" style="width:60.0%" />
-<figcaption>Enter Caption</figcaption>
-</figure>
-<h2 id="wrap-ciphers">Wrap Ciphers</h2>
-<h3 id="wrap-ciphers-provided-by-cryptpipe">Wrap Ciphers provided by
-CryptPipe</h3>
-<p>AesWrapPad, Des3Wrap, SeedWrap, Rfc3394Wrap</p>
+<h3 id="java-on-windows-compile-build-launch">Java on Windows: Compile,
+build, launch</h3>
+<p>Change following lines in winmake.bat depdendent on your JDK
+installation and bouncy-castle version:</p>
+<div class="small">
+<pre><code>echo Setting Path to javac compiler and java exe
+goto %yourjdk%
+
+:coretto
+set Path=%Path%;%USERPROFILE%\.jdks\corretto-24.0.2\bin
+set CLASSPATH=%CLASSPATH%;%USERPROFILE%\.jdks\corretto-24.0.2\lib
+goto bouncycastle
+
+:msjdk
+echo &quot;Microsoft JDK added to Path and CLASSPATH&quot;
+set Path=%Path%;%USERPROFILE%\.jdks\ms-25.0.2\bin
+set CLASSPATH=%CLASSPATH%;%USERPROFILE%\.jdks\ms-25.0.2\lib
+goto bouncycastle
+
+:semeru
+echo &quot;IBM Semeru JDK added to Path and CLASSPATH&quot;
+set Path=%Path%;%USERPROFILE%\.jdks\semeru-26\bin
+set CLASSPATH=%CLASSPATH%;%USERPROFILE%\.jdks\semeru-26\lib
+goto bouncycastle
+
+:jetbrains
+echo &quot;JetBrains JBR JDK added to Path and CLASSPATH&quot;
+set Path=%Path%;%USERPROFILE%\.jdks\jbr-25.0.2\bin
+set CLASSPATH=%CLASSPATH%;%USERPROFILE%\.jdks\jbr-25.0.2\lib
+goto bouncycastle
+
+:openjdk
+echo &quot;Orcacle OpenJDK added to Path and CLASSPATH&quot;
+set Path=%Path%;%USERPROFILE%\.jdks\openjdk-26\bin
+set CLASSPATH=%CLASSPATH%;%USERPROFILE%\.jdks\openjdk-26\lib
+
+bouncycastle:
+echo Setting bouncy-castle jar and MYCLASSPATH
+set EXTJAR=bcprov-jdk18on-1.86.jar;bcpkix-jdk18on-1.86.jar;commons-compress-1.28.0.jar;commons-io-2.22.0.jar
+set MYCLASSPATH=%CLASSPATH%;.\;.\%EXTJAR%;.\eu\cqrxs\;.\eu\cqrxs\gui\;.\eu\cqrxs\net\;eu\cqrxs\net\addr\;.\eu\cqrxs\util\;.\eu\cqrxs\crypt\;.\eu\cqrxs\crypt\encoding\;.\eu\cqrxs\crypt\cipher\;.\eu\cqrxs\crypt\cipher\aead\;.\eu\cqrxs\crypt\cipher\symmetric\;.\eu\cqrxs\crypt\cipher\asymmetric\;.\eu\cqrxs\crypt\cipher\wrap\;.\eu\cqrxs\crypt\hash\;  
+SET CLASSPATH=%CLASSPATH%;%MYCLASSPATH%</code></pre>
+</div>
+<p>run: winmake.bat, which calls finally</p>
+<div class="small">
+<pre><code>java.exe -classpath %MYCLASSPATH% eu\cqrxs\gui\CqrJdFrame.java</code></pre>
+</div>
+<h3
+id="java-on-linux-similiar-on-any-other-unix-or-unix-based-macos-on-apple">Java
+on Linux (similiar on any other Unix or unix based MacOs on Apple)</h3>
+<p>Change Makefile dependent on your JDK installation and bouncy-castle
+version, then run make</p>
+<div class="small">
+<pre><code>make clean; make all; make launch</code></pre>
+</div>
+<p>Optional change these lines in jmake.sh depdendent on your JDK
+installation and bouncy-castle version: remember: classpath seperator
+under unix is : and NOT semicolon ;</p>
+<div class="small">
+<pre><code>BCJAR=bcprov-lts8on-2.73.10.jar
+MYCLASSPATH=&quot;$CLASSPATH:./:./$BCJAR:./eu/cqrxs/:./eu/cqrxs/gui/:./eu/cqrxs/fw/net/:./eu/cqrxs/fw/util/:./eu/cqrxs/fw/crypt/:./eu/cqrxs/fw/crypt/encoding/:./eu/cqrxs/fw/crypt/cipher/:./eu/cqrxs/fw/crypt/hash/:&quot;</code></pre>
+</div>
+<p>run: sh jmake.sh, which calls finally:</p>
+<div class="small">
+<pre><code>JAVAFLAGS=--enable-native-access=ALL-UNNAMED
+java $(JAVAFLAGS) -cp $(MYCLASSPATH) eu/cqrxs/gui/CqrJdFrame.java</code></pre>
+</div>
+<h3 id="java-jetbrains-intellij-idea">java JetBrains IntelliJ IDEA</h3>
+<p>Open the InelliJ IDEA file <a
+href="https://github.com/heinrichelsigan/CryptPipe/blob/main/java/CryptPipe.iml">java/CryptPipe.iml</a>
+with <a href="https://www.jetbrains.com/idea/">JetBrains IntelliJ
+IDEA</a> and compile the code.</p>
+<h3 id="java-android">java android</h3>
+<p>Open the <a
+href="https://github.com/heinrichelsigan/CryptPipe/tree/main/android/CipherPipe">android/CipherPipe</a>
+folder with <a href="https://developer.android.com/studio">Google
+Android Studio</a> and build the <a
+href="https://github.com/heinrichelsigan/CryptPipe/blob/main/android/app-debug.apk">apk</a>.</p>
+<h2 id="c">C#</h2>
+<p><br />
+Open Solution file <a
+href="https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs.sln">EU.CqrXs.sln</a>
+with <a href="https://visualstudio.microsoft.com/downloads/">Microsoft
+Visual Studio</a> (you can use the community edition) or <a
+href="https://www.jetbrains.com/rider/">JetBrains Rider</a>.</p>
+<p>Then compile the code.</p>
+<h1 id="code-examples">Code Examples</h1>
+<h2 id="c-code-example">C# Code Example</h2>
+<div class="small">
+<pre><code>string s = &quot;This is another text to test CipherPipe en-/decryption.&quot;;
+string hash = KeyHash.Hex.Hash(key), key = &quot;myKey&quot;, 
+        hashIv = KeyHash.Hex.Hash(key);
+    
+// 1. C\# constructing a CipherPipe with parameter key and hash
+CipherPipe cPipe = new CipherPipe(key, hash, EncodingType.Base64,
+    ZipType.None, KeyHash.Hex, CipherMode2.CFB);
+        
+// 2. constructing with an array of ciphers, e.g. BlowFish;TwoFish;ThreeFish
+string algos = &quot;BlowFish;TwoFish;ThreeFish&quot;;
+CipherEnum[] pipeAlgos = CipherEnumExtensions.ParsePipeText(algos);
+cPipe = new CipherPipe(pipeAlgos, 8, EncodingType.Base64,
+    ZipType.None, KeyHash.Hex, CipherMode2.CFB);    
+                
+// 3. calling CipherPipe encrypt text
+string encryptext = cPipe.EncrpytTextGoRounds(s, key, hashIv, 
+    EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB);
+                            
+// 4. calling CipherPipe encrypt bytes
+byte[] cbytes = cPipe.EncryptEncodeBytes(
+    System.Text.Encoding.Utf8.GetBytes(s), key, hashIv,
+    EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB); 
+                        
+// 5. calling CipherPipe decrypt text
+string dcrypt = cPipe.DecryptTextRoundsGo(encryptext, key, hashIv, 
+    EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB);
+                          
+// 6. calling CipherPipe decypt bytes
+byte[] outBytes = cPipe.DecodeDecrpytBytes(cbytes, key, hashIv, 
+    EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB);
+                            </code></pre>
+</div>
+<h2 id="java-example">Java Example</h2>
+<div class="small">
+<pre><code>boolean reverseDirection = false; // vars we need later for cipher pipe
+ZipType zipType = ZipType.None;
+EncodeEnum encodingType = EncodeEnum.None;
+KeyHash keyHash = KeyHash.Hex;
+String inString = &quot;Hallo, byte[] inside String will converted soonly!&quot;, 
+    outString = &quot;&quot;, passKey = &quot;MySecureKey&quot;;
+String optCryptAlgos = &quot;Aes,Des,Des3,Blowfish,Fish2,Fish3&quot;;
+String[] algos = optCryptAlgos.split(&quot;,;:&quot;);   
+byte[] outBytes = null, inBytes = inString.getBytes(StandardCharsets.UTF_8);
+    
+CipherPipe pipe;  // Create cipher pipe 4 en-/decrypting
+if (passKey == null || passKey.isEmpty() || algos.length &gt; 0) {
+    pipe =  new CipherPipe(algos, Constants.MAX_PIPE_LEN,
+        encodingType, zipType, keyHash, CipherMode2.CFB); // ECB default 
+    verbout(&quot;Created pipe without passkey: &quot; + pipe.getPipeString());
+} else {
+    pipe = new CipherPipe(passKey, keyHash.hash(passKey),
+        encodingType, zipType, keyHash, CipherMode2.CFB); // ECB default
+    verbout(&quot;Created pipe with passkey=&quot; + passKey + &quot; pipe=&quot; +     
+        pipe.getPipeString());
+}
+if (!reverseDirection) { // encrypt
+    PrintPipe(pipe, reverseDirection);        
+    try { // CipherPipe encrypt encode
+        passKey = (passKey.length() == 0) ? &quot; &quot; : passKey;
+        outBytes = pipe.encryptEncodeBytes(inBytes, passKey,
+                keyHash.hash(passKey), encodingType, zipType, 
+                keyHash, CipherMode2.CFB);
+    } catch (Exception exi) {
+        exi.printStackTrace();
+    }
+    outString = new String(outBytes);
+} else { // decrypt
+    String inString = new String(inBytes);
+    PrintPipe(pipe, reverseDirection);        
+    try { // CipherPipe decode decrypt
+        passKey = (passKey == null || passKey.isEmpty()) ? &quot;&quot; : passKey;
+        outBytes = pipe.decodeDecrpytBytes(inBytes, passKey,
+            (passKey.isEmpty() ? &quot;&quot; : keyHash.hash(passKey)),
+            encodingType, zipType, keyHash, CipherMode2.CFB); 
+    } catch (Exception exi) {
+        exi.printStackTrace();
+    }
+}</code></pre>
+</div>
 <h3 id="c-code-rfc3394wrap">C# Code Rfc3394Wrap</h3>
 <div class="small">
 <pre><code>using EU.CqrXs.Util;
@@ -845,6 +880,36 @@ public class Rfc3394Wrap {
     }
 }</code></pre>
 </div>
+<h1 id="theory">Theory</h1>
+<h2 id="staged-symmetric-cipher-pipeline">8-staged symmetric cipher
+pipeline</h2>
+<p>An eight staged symmetric block cipher crypto pipeline to improve
+advanced encryption standard based on meta DES, 3DES with P-Box
+S-Box.</p>
+<p>The following image shows you an example of a symmetric cipher 8
+staged encryption pipe and the corresponding decryption inverse
+pipe.</p>
+<p>Before entering the encryption pipe, the file can be zipped to avoid
+huge amount of symmetric cipher blocks and after exiting the encryption
+pipe the file can be ascii encoded with base64 mime, uuencode, xxencode
+or hex16, because symmetric chiphered binary files might lose their
+block padding.</p>
+<p>Implementation is based on my blog article: <a
+href="https://area23-at.blogspot.com/2024/04/making-symetric-chiffer-encryption.html">Making
+symmetric cipher meta permutating again</a><span class="citation"
+data-cites="c1"></span>, including the follwing kind of cipher
+algorithms:</p>
+<ol>
+<li><p>Symmetric Block Ciphers</p></li>
+<li><p><a href="https://en.wikipedia.org/wiki/Stream_cipher">Stream
+Ciphers</a></p></li>
+<li><p><a
+href="https://en.wikipedia.org/wiki/Authenticated_encryption">AEAD
+Ciphers</a></p></li>
+<li><p><a
+href="https://cryptologie.net/posts/key-wrapping-and-nonce-misuse-resistance/">Wrap
+Ciphers</a></p></li>
+</ol>
 <h2 id="mathematical-theory">Mathematical theory</h2>
 <div class="large">
 <p>Consider that there are full bijective desterministic inversible
@@ -875,10 +940,79 @@ you can see mappings from UTF-8
 href="https://en.wikipedia.org/wiki/UTF-8#:~:text=UTF%2D8%20is%20a%20character,than%20any%20alternative%20text%20encoding.">UTF-8</a><br />
 </p>
 </div>
-<h2
+<figure id="fig:SymmetricBlockCipherStructure">
+<img src="./SymmetricBlockCipher_Structure0.png" style="width:100.0%" />
+<figcaption><span id="fig:SymmetricBlockCipherStructure"
+data-label="fig:SymmetricBlockCipherStructure"></span>Symmetric
+BlockCipher Structure</figcaption>
+</figure>
+<h2 id="symmetric-block-cipher">Symmetric block Cipher</h2>
+<ul>
+<li><p><a
+href="https://en.wikipedia.org/wiki/Advanced_Encryption_Standard">Aes</a>,
+AesLight, AesNet, <a
+href="hhttps://en.wikipedia.org/wiki/Advanced_Encryption_Standard">Rijndael</a></p></li>
+<li><p><a href="https://www.schneier.com/">Bruce Schneier</a>’s
+BlowFish, 2-Fish, 3-Fish, 3-Fish-256</p></li>
+<li><p><a
+href="https://en.wikipedia.org/wiki/Camellia_(cipher)">Camellia</a>,
+CamelliaLight</p></li>
+<li><p><a href="https://en.wikipedia.org/wiki/CAST-128">Cast5</a>,
+Cast6</p></li>
+<li><p><a href="https://nsa.gov/">National security agency</a>’s Des,
+3-Des, Triple-Des.Net, <a
+href="https://en.wikipedia.org/wiki/Skipjack_(cipher)">SkipJack</a></p></li>
+<li><p><a
+href="https://en.wikipedia.org/wiki/Kupyna">Dstu7624</a></p></li>
+<li><p><a
+href="https://en.wikipedia.org/wiki/GOST_(block_cipher)">Gost28147</a>,
+<a
+href="https://en.wikipedia.org/wiki/International_Data_Encryption_Algorithm">Idea</a>,
+<a href="https://en.wikipedia.org/wiki/NOEKEON">Noekeon</a></p></li>
+<li><p><a
+href="https://de.wikipedia.org/wiki/RC2_(Blockchiffre)">RC2</a>, <a
+href="https://en.wikipedia.org/wiki/RC5">RC5</a>32, RC564, <a
+href="https://en.wikipedia.org/wiki/RC6">RC6</a></p></li>
+<li><p><a href="https://en.wikipedia.org/wiki/SEED">Seed</a>, <a
+href="https://en.wikipedia.org/wiki/SM4_(cipher)">SM4</a></p></li>
+<li><p><a
+href="https://en.wikipedia.org/wiki/Serpent_(cipher)">Serpent</a>,
+Tnepres</p></li>
+<li><p><a
+href="https://de.wikipedia.org/wiki/Tiny_Encryption_Algorithm">Tea</a>,
+<a href="https://en.wikipedia.org/wiki/XTEA">XTea</a></p></li>
+<li><p>and my own simplest below average symmetric block cipher
+alogrithms: ZenMatrix, ZenMatrix2</p></li>
+</ul>
+<p>What are advantages and disadvantages of Symmetric Block Cipher?</p>
+<h3 id="advantages">Advantages</h3>
+<p>Since symmetric block cipher ciphers each block in the same
+encrypting way parallel processing can be implemented quiet easy with
+average performance bust on huge multiprocessor machines.</p>
+<figure id="fig:SymmetricBlockCipherParallelism">
+<img src="./SymmetricBlockCipher_Structure1.png" style="width:100.0%" />
+<figcaption><span id="fig:SymmetricBlockCipherParallelism"
+data-label="fig:SymmetricBlockCipherParallelism"></span>Symmetric
+BlockCipher Parallelism</figcaption>
+</figure>
+<h3 id="disadvantages">Disadvantages</h3>
+<p>Since we often know concrete structure of a file header, because of
+more static tableized structure inside file header and the specific
+binary format signature (MIT magic cookie)</p>
+<p>REPLAY algorithms could be used by trying encode only the 1st
+symmetric cipher block with some heuristic headers and possible
+keys.</p>
+<figure id="fig:SymmetricBlockCipherHeader1stBlock">
+<img src="./SymmetricBlockCipher_Header_1st_Block.png"
+style="width:100.0%" />
+<figcaption><span id="fig:SymmetricBlockCipherHeader1stBlock"
+data-label="fig:SymmetricBlockCipherHeader1stBlock"></span>Symmetric
+BlockCipher Header 1st Block</figcaption>
+</figure>
+<h3
 id="zenmatrix-a-simplest-possible-algortihm-to-basically-understand-symmetric-blockcipher">ZenMatrix
 a simplest possible algortihm to basically understand symmetric
-blockcipher</h2>
+blockcipher</h3>
 <p>Starting from a no permutating 1-matrix, where projection is same as
 base, ZenMatrix generates a permutating mapping with blocksize 16 a
 matrix with only one 1 per row and column (rest is 0) to change position
@@ -1592,95 +1726,86 @@ checked, the matrix will look like this:<br />
 <figcaption><span id="fig:ZenMatrix_WinForm"
 data-label="fig:ZenMatrix_WinForm"></span>ZenMatrix WinForm</figcaption>
 </figure>
-<h1 id="code-examples">Code Examples</h1>
-<h2 id="c-code-example">C# Code Example</h2>
+<h2 id="streamciphers">StreamCiphers</h2>
+<p>A stream cipher is a symmetric key cipher where plaintext digits are
+combined with a pseudorandom cipher digit stream (keystream). In a
+stream cipher, each plaintext digit is encrypted one at a time with the
+corresponding digit of the keystream, to give a digit of the ciphertext
+stream.</p>
+<h3 id="streamciphers-provided-by-cryptpipe">StreamCiphers provided by
+CryptPipe</h3>
+<ul>
+<li><p>ChaCha20, ChaCha7539, XChaCha20</p></li>
+<li><p>ISAAC</p></li>
+<li><p>HC128, HC256</p></li>
+<li><p>RC4</p></li>
+<li><p><a
+href="https://en.wikipedia.org/wiki/Salsa20#ChaCha_variant">Salsa20</a>,
+XSalsa20</p></li>
+<li><p>Vmpc, VmpcKsa3</p></li>
+</ul>
+<figure id="fig:placeholder">
+<img src="./StreamCipherx.png" style="width:60.0%" />
+<figcaption>StreamCipherAbstraction</figcaption>
+</figure>
+<h2 id="aead-ciphers">AEAD Ciphers</h2>
+<p><a href="https://en.wikipedia.org/wiki/Authenticated_encryption">AEAD
+Authenticated encryption</a></p>
+<figure id="fig:placeholder">
+<img src="./2026-12-12_AEAD_CIpher_Variants.png" style="width:75.0%" />
+<figcaption>AEAD Cipher Variants</figcaption>
+</figure>
+<h3 id="aeadciphers-provided-by-cryptpipe">AEADCiphers provided by
+CryptPipe</h3>
+<ul>
+<li><p>AesCcm</p></li>
+<li><p><a
+href="https://en.wikipedia.org/wiki/Galois/Counter_Mode">AesGcm</a></p></li>
+<li><p>Ascon</p></li>
+<li><p><a
+href="https://ascon.isec.tugraz.at/specification.htm">AsconAEAD128</a></p></li>
+<li><p><a
+href="https://en.wikipedia.org/wiki/ChaCha20-Poly1305">ChaCha20-Poly1305</a></p></li>
+</ul>
+<h3 id="chacha20-poly1305">ChaCha20-Poly1305</h3>
+<p>ChaCha20-Poly1305 is an <a
+href="https://en.wikipedia.org/wiki/Authenticated_encryption">authenticated
+encryption with associated data (AEAD)</a> algorithm, that combines the
+<a
+href="https://en.wikipedia.org/wiki/Salsa20#ChaCha_variant">ChaCha20</a>
+stream cipher with the message authentication code.[1] It has fast
+software performance, and, without hardware acceleration, is usually
+faster than <a
+href="https://en.wikipedia.org/wiki/Galois/Counter_Mode">AES-GCM</a>.</p>
+<figure id="fig:placeholder">
+<img src="./ChaCha20-Poly1305.png" style="width:60.0%" />
+<figcaption>Enter Caption</figcaption>
+</figure>
+<h2 id="wrap-ciphers">Wrap Ciphers</h2>
+<h3 id="wrap-ciphers-provided-by-cryptpipe">Wrap Ciphers provided by
+CryptPipe</h3>
+<ul>
+<li><p>AesWrapPad</p></li>
+<li><p>Des3Wrap</p></li>
+<li><p><a
+href="https://github.com/heinrichelsigan/CryptPipe/blob/main/C%23/EU.CqrXs/Crypt/Cipher/Wrap/Rfc3394Wrap.cs">Rfc3394Wrap</a>
+with SkipJack (you can try every other sym. block cifre),</p></li>
+<li><p>SeedWrap</p></li>
+</ul>
+<h1 id="about">About</h1>
+<h2
+id="most-older-implementation-of-blockcipher-algorithms-broke-on-a-lot-of-0-byte-inside">Most
+older implementation of blockcipher algorithms broke on a lot of 0 byte
+inside</h2>
+<p>Most older implementation of blockciphe algorithms broke, when you
+fill a &gt; 2x BLOCKSIZE (byte)0 inside a text or some other file. You
+can generate such a NULL block with linux dd:</p>
 <div class="small">
-<pre><code>string s = &quot;This is another text to test CipherPipe en-/decryption.&quot;;
-string hash = KeyHash.Hex.Hash(key), key = &quot;myKey&quot;, 
-        hashIv = KeyHash.Hex.Hash(key);
-    
-// 1. C\# constructing a CipherPipe with parameter key and hash
-CipherPipe cPipe = new CipherPipe(key, hash, EncodingType.Base64,
-    ZipType.None, KeyHash.Hex, CipherMode2.CFB);
-        
-// 2. constructing with an array of ciphers, e.g. BlowFish;TwoFish;ThreeFish
-string algos = &quot;BlowFish;TwoFish;ThreeFish&quot;;
-CipherEnum[] pipeAlgos = CipherEnumExtensions.ParsePipeText(algos);
-cPipe = new CipherPipe(pipeAlgos, 8, EncodingType.Base64,
-    ZipType.None, KeyHash.Hex, CipherMode2.CFB);    
-                
-// 3. calling CipherPipe encrypt text
-string encryptext = cPipe.EncrpytTextGoRounds(s, key, hashIv, 
-    EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB);
-                            
-// 4. calling CipherPipe encrypt bytes
-byte[] cbytes = cPipe.EncryptEncodeBytes(
-    System.Text.Encoding.Utf8.GetBytes(s), key, hashIv,
-    EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB); 
-                        
-// 5. calling CipherPipe decrypt text
-string dcrypt = cPipe.DecryptTextRoundsGo(encryptext, key, hashIv, 
-    EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB);
-                          
-// 6. calling CipherPipe decypt bytes
-byte[] outBytes = cPipe.DecodeDecrpytBytes(cbytes, key, hashIv, 
-    EncodingType.Base64, ZipType.None, KeyHash.Hex, CipherMode2.CFB);
-                            </code></pre>
+<pre><code>sudo nice -n -17 dd if=/dev/zero of=/mnt/h/zeros.txt bs=4k  count=64</code></pre>
 </div>
-<h2 id="java-example">Java Example</h2>
-<div class="small">
-<pre><code>boolean reverseDirection = false; // vars we need later for cipher pipe
-ZipType zipType = ZipType.None;
-EncodeEnum encodingType = EncodeEnum.None;
-KeyHash keyHash = KeyHash.Hex;
-String inString = &quot;Hallo, byte[] inside String will converted soonly!&quot;, 
-    outString = &quot;&quot;, passKey = &quot;MySecureKey&quot;;
-String optCryptAlgos = &quot;Aes,Des,Des3,Blowfish,Fish2,Fish3&quot;;
-String[] algos = optCryptAlgos.split(&quot;,;:&quot;);   
-byte[] outBytes = null, inBytes = inString.getBytes(StandardCharsets.UTF_8);
-    
-CipherPipe pipe;  // Create cipher pipe 4 en-/decrypting
-if (passKey == null || passKey.isEmpty() || algos.length &gt; 0) {
-    pipe =  new CipherPipe(algos, Constants.MAX_PIPE_LEN,
-        encodingType, zipType, keyHash, CipherMode2.CFB); // ECB default 
-    verbout(&quot;Created pipe without passkey: &quot; + pipe.getPipeString());
-} else {
-    pipe = new CipherPipe(passKey, keyHash.hash(passKey),
-        encodingType, zipType, keyHash, CipherMode2.CFB); // ECB default
-    verbout(&quot;Created pipe with passkey=&quot; + passKey + &quot; pipe=&quot; +     
-        pipe.getPipeString());
-}
-if (!reverseDirection) { // encrypt
-    PrintPipe(pipe, reverseDirection);        
-    try { // CipherPipe encrypt encode
-        passKey = (passKey.length() == 0) ? &quot; &quot; : passKey;
-        outBytes = pipe.encryptEncodeBytes(inBytes, passKey,
-                keyHash.hash(passKey), encodingType, zipType, 
-                keyHash, CipherMode2.CFB);
-    } catch (Exception exi) {
-        exi.printStackTrace();
-    }
-    outString = new String(outBytes);
-} else { // decrypt
-    String inString = new String(inBytes);
-    PrintPipe(pipe, reverseDirection);        
-    try { // CipherPipe decode decrypt
-        passKey = (passKey == null || passKey.isEmpty()) ? &quot;&quot; : passKey;
-        outBytes = pipe.decodeDecrpytBytes(inBytes, passKey,
-            (passKey.isEmpty() ? &quot;&quot; : keyHash.hash(passKey)),
-            encodingType, zipType, keyHash, CipherMode2.CFB); 
-    } catch (Exception exi) {
-        exi.printStackTrace();
-    }
-}</code></pre>
-</div>
-<h2 id="good-luck">Good luck!</h2>
-<p>We hope you find PermAgainCrypt useful, and good luck. To contact me,
-use the contacts at <a href="https://heinrichelsigan.area23.at"
-class="uri">https://heinrichelsigan.area23.at</a>.</p>
-
-<h2 id="about">About me</h2>
-<div>
+<p>That is why we have added a gzip, bzip2, zip before to compress
+illegal character blocks inside the file to encrypt.</p>
+<h2 id="about-me">About me</h2>
 <p>Hi, I’m <a href="https://heinrichelsigan.area23.at/">Heinrich
 Elsigan</a> I am interested in C#, Java, MSSQL, .Net Core, Android and
 politics, society and the future; currently working as freelancer (one
@@ -1699,7 +1824,9 @@ href="https://heinrichelsigan.area23.at/cv">heinrichelsigan.area23.at/cv</a></p>
 <li><p>live demo .Net <a
 href="https://area23.at/net/">area23.at/net</a></p></li>
 </ol>
-</div>
-
+<h2 id="good-luck">Good luck!</h2>
+<p>We hope you find PermAgainCrypt useful, and good luck. To contact me,
+use the contacts at <a href="https://heinrichelsigan.area23.at"
+class="uri">https://heinrichelsigan.area23.at</a>.</p>
 </body>
 </html>

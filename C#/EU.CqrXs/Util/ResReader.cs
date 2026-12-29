@@ -1,4 +1,7 @@
-﻿using System.Globalization;
+﻿using EU.CqrXs.Crypt.EnDeCoding;
+using Org.BouncyCastle.Security;
+using System.Globalization;
+using static Org.BouncyCastle.Asn1.Cmp.Challenge;
 
 namespace EU.CqrXs.Util
 {
@@ -8,6 +11,15 @@ namespace EU.CqrXs.Util
     /// </summary>
     public static class ResReader
     {
+
+        internal static int fortuneByte = 1;
+        internal static string[] fortunes;
+
+        static ResReader()
+        {
+            fortunes = GetFortunes();
+        }
+
 
         public static object? GetObject(string key, string langCode = "")
         {
@@ -102,10 +114,47 @@ namespace EU.CqrXs.Util
         public static string[] GetFortunes()
         {
             string fortunetar = Properties.Resource.fortune_u8;
-            string[] fortunes = fortunetar.Split("%", StringSplitOptions.RemoveEmptyEntries);
+            fortunes = fortunetar.Split("%", StringSplitOptions.RemoveEmptyEntries);
             return fortunes;
         }
 
+
+        public static string GetNextFortune()
+        {            
+            string fortune = "";
+
+            if (fortunes.Length > 0)
+            {
+                Org.BouncyCastle.Crypto.Prng.VmpcRandomGenerator randVmpc = new Org.BouncyCastle.Crypto.Prng.VmpcRandomGenerator();
+                
+                byte[] bs = new byte[2];
+                bs[0] = Convert.ToByte(DateTime.Now.Millisecond % 0xff);
+                bs[1] = Convert.ToByte(DateTime.Now.Second);
+                randVmpc.AddSeedMaterial(bs);
+                
+                SecureRandom sr = new SecureRandom(randVmpc);                
+                int rIdx = sr.Next(0, fortunes.Length - 1);
+
+                fortune = fortunes[rIdx];
+                
+                while (fortuneByte++ > 0x3 && fortune.Length < 256)
+                {
+                    bs[0] = Convert.ToByte(DateTime.Now.Millisecond % 0xfd);
+                    bs[1] = Convert.ToByte(DateTime.Now.Nanosecond % 0xfb); 
+                    randVmpc.AddSeedMaterial(bs);
+
+                    sr = new SecureRandom(randVmpc);
+                    rIdx = sr.Next(0, fortunes.Length - 1);
+                    fortune = fortunes[rIdx];
+                }
+
+                if (fortune.Length > 1024)
+                    fortuneByte = 0x0;
+                
+            }
+
+            return fortune;
+        }
 
     }
 

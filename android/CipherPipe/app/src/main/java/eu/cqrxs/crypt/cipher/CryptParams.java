@@ -9,15 +9,25 @@
 
 package eu.cqrxs.crypt.cipher;
 
-import eu.cqrxs.crypt.cipher.symmetric.JAes;
-import eu.cqrxs.crypt.cipher.symmetric.ZenMatrix;
+import eu.cqrxs.crypt.cipher.aead.*;
+import eu.cqrxs.crypt.cipher.wrap.*;
+import eu.cqrxs.crypt.cipher.stream.StreamCipherBC;
+import eu.cqrxs.crypt.cipher.block.*;
+// import eu.cqrxs.crypt.cipher.block.CryptBounceCastle;
+// import eu.cqrxs.crypt.cipher.block.JAes;
+// import eu.cqrxs.crypt.cipher.block.ZenMatrix;
+// import eu.cqrxs.crypt.cipher.block.ZenMatrix2;
+// import eu.cqrxs.crypt.cipher.block.ZenMatrix3;
+import eu.cqrxs.crypt.cipher.CipherEnum;
+import eu.cqrxs.crypt.cipher.CipherMode2;
+import eu.cqrxs.crypt.cipher.CipherPipe;
+import eu.cqrxs.crypt.cipher.SecureCipherPipe;
+import eu.cqrxs.crypt.hash.KeyHash;
+import eu.cqrxs.util.Constants;
 import org.bouncycastle.crypto.BlockCipher;
 import org.bouncycastle.crypto.CipherParameters;
 import org.bouncycastle.crypto.StreamCipher;
 import org.bouncycastle.crypto.engines.*;
-// import org.bouncycastle.crypto.engines.
-import eu.cqrxs.crypt.hash.KeyHash;
-import eu.cqrxs.util.Constants;
 import org.bouncycastle.crypto.params.KeyParameter;
 import org.bouncycastle.crypto.params.ParametersWithIV;
 
@@ -30,6 +40,8 @@ import java.nio.charset.StandardCharsets;
 public class CryptParams {
 
     public CipherEnum cipher;
+	public AeadCipherEnum aeadCipher;
+	public WrapCipherEnum wrapCipher;
 
     public String getAlgorithmName() {
         return cipher.getName();
@@ -41,9 +53,12 @@ public class CryptParams {
 
     /**
      * getMode()
+     *
      * @return {@link String} with 3 characters for {@link CipherMode2}
      */
-    public String getMode() { return cmode2.getName(); }
+    public String getMode() {
+        return cmode2.getName();
+    }
 
     public String key, hash;
 
@@ -56,10 +71,9 @@ public class CryptParams {
 
     public KeyHash keyHashing;
 
-    public BlockCipher blockCipher;
-    public StreamCipher streamCipher;
     public CipherParameters cipherParameters;
-    public KeyParameter keyParam;;
+    public KeyParameter keyParam;
+
 
 
     /**
@@ -74,8 +88,8 @@ public class CryptParams {
         //noinspection deprecation
         keyBytes = new byte[keyLen];
         hashBytes = new byte[ivLen];
-        blockCipher = null;
-        streamCipher = null;
+        // blockCipher = null;
+        // streamCipher = null;
         keyHashing = KeyHash.Hex;
         // blockSize = blockCipher.getBlockSize();
     }
@@ -83,37 +97,94 @@ public class CryptParams {
 
     /**
      * CryptParams(CipherEnum constructor
+     *
      * @param cipherAlgo {@link CipherEnum}
-     * @param secretKey user key for encryption {@link String}
-     * @param keyHashed hashed user key
-     * @param keyHash {@link KeyHash}
-     * @param cMode2 {@link CipherMode2}
+     * @param secretKey  user key for encryption {@link String}
+     * @param keyHashed  hashed user key
+     * @param keyHash    {@link KeyHash}
+     * @param cMode2     {@link CipherMode2}
      */
     public CryptParams(CipherEnum cipherAlgo,
                        String secretKey,
                        String keyHashed,
                        KeyHash keyHash,
                        CipherMode2 cMode2
-                    ) {
+    ) {
         this();
         cipher = cipherAlgo;
         keyHashing = keyHash;
         key = (secretKey == null || secretKey.isEmpty()) ? Constants.AUTHOR_EMAIL : secretKey;
         hash = (keyHashed == null || keyHashed.isEmpty()) ? keyHashing.hash(secretKey) : keyHashed;
+        keyBytes = key.getBytes(StandardCharsets.UTF_8);
+        hashBytes = hash.getBytes(StandardCharsets.UTF_8);
         cmode2 = cMode2;
 
-
-        setCipherEngineWithKeyIvSize(cipher,
-                secretKey.getBytes(StandardCharsets.UTF_8),
-                hash.getBytes(StandardCharsets.UTF_8));
+        // cipherParameters = setCipherEngineWithKeyIvSize(cipher, keyBytes, hashBytes);
+        cipherParameters = setCipherParameters(false);
     }
+	
+	
+	/**
+     * CryptParams(AeadCipherEnum constructor
+     *
+     * @param aeadCipherAlgo {@link AeadCipherEnum}
+     * @param secretKey  user key for encryption {@link String}
+     * @param keyHashed  hashed user key
+     * @param keyHash    {@link KeyHash}
+     * @param cMode2     {@link CipherMode2}
+     */
+    public CryptParams(AeadCipherEnum aeadCipherAlgo,
+                       String secretKey,
+                       String keyHashed,
+                       KeyHash keyHash,
+                       CipherMode2 cMode2
+    ) {
+        this();
+        aeadCipher = aeadCipherAlgo;
+        keyHashing = keyHash;
+        key = (secretKey == null || secretKey.isEmpty()) ? Constants.AUTHOR_EMAIL : secretKey;
+        hash = (keyHashed == null || keyHashed.isEmpty()) ? keyHashing.hash(secretKey) : keyHashed;
+        keyBytes = key.getBytes(StandardCharsets.UTF_8);
+        hashBytes = hash.getBytes(StandardCharsets.UTF_8);
+        cmode2 = cMode2;
+        cipherParameters = setCipherParameters(false);
+    }
+
+/**
+     * CryptParams(WrapCipherEnum constructor
+     *
+     * @param wrapCipherAlgo {@link WrapCipherEnum}
+     * @param secretKey  user key for encryption {@link String}
+     * @param keyHashed  hashed user key
+     * @param keyHash    {@link KeyHash}
+     * @param cMode2     {@link CipherMode2}
+     */
+    public CryptParams(WrapCipherEnum wrapCipherAlgo,
+                       String secretKey,
+                       String keyHashed,
+                       KeyHash keyHash,
+                       CipherMode2 cMode2
+    ) {
+        this();
+        wrapCipher = wrapCipherAlgo;
+        keyHashing = keyHash;
+        key = (secretKey == null || secretKey.isEmpty()) ? Constants.AUTHOR_EMAIL : secretKey;
+        hash = (keyHashed == null || keyHashed.isEmpty()) ? keyHashing.hash(secretKey) : keyHashed;
+        keyBytes = key.getBytes(StandardCharsets.UTF_8);
+        hashBytes = hash.getBytes(StandardCharsets.UTF_8);
+        cmode2 = cMode2;
+        cipherParameters = setCipherParameters(false);
+    }
+
+
 
     /**
      * CryptParams(CipherEnum constructor
+     *
      * @param cipherAlgo {@link CipherEnum}
-     * @param secretKey user key for encryption {@link String}
-     * @param keyHash {@link KeyHash}
-     * @param cMode2 {@link CipherMode2}
+     * @param secretKey  user key for encryption {@link String}
+     * @param keyHash    {@link KeyHash}
+     * @param cMode2     {@link CipherMode2}
      */
     public CryptParams(CipherEnum cipherAlgo,
                        String secretKey,
@@ -153,259 +224,76 @@ public class CryptParams {
      * @param cryptParams another instance
      */
     public CryptParams(CryptParams cryptParams) {
-        this(cryptParams.cipher, cryptParams.key, cryptParams.hash,
-            cryptParams.keyHashing, cryptParams.cmode2);
+        this();
+		cipher = cryptParams.cipher;
+        wrapCipher = cryptParams.wrapCipher;
+		aeadCipher = cryptParams.aeadCipher;
+        keyHashing = cryptParams.keyHashing;
+        key = (cryptParams.key == null || cryptParams.key.isEmpty()) ? 
+					Constants.AUTHOR_EMAIL : cryptParams.key;
+        hash = (cryptParams.hash == null || cryptParams.hash.isEmpty()) ? 
+			keyHashing.hash(key) : cryptParams.hash;
+        keyBytes = key.getBytes(StandardCharsets.UTF_8);
+        hashBytes = hash.getBytes(StandardCharsets.UTF_8);
+        cmode2 = cryptParams.cmode2;
+        cipherParameters = setCipherParameters(false);
+    }
+
+    //region helper members
+
+    public CipherParameters setCipherParameters(boolean keyOnly) {
+
+        KeyParameter keyParam = new KeyParameter(keyBytes);
+        cipherParameters = (keyOnly) ? keyParam : new ParametersWithIV(keyParam, hashBytes);
+
+        return cipherParameters;
     }
 
 
-    /**
-     * setCipherEngineWithKeyIvSize
-     * creates a blockCipherEngine or StreamCipherEngine with correct sizes
-     * @param cipher {@link CipherEnum}
-     * @param keyed byze[]  array of key
-     * @param hashed byze[]  array of hash iv
-     */
-    public void setCipherEngineWithKeyIvSize(
-            CipherEnum cipher, byte[] keyed, byte[] hashed)  {
+    public CipherParameters setMinMaxLen(int blocksize, int keyMinLen, int keyMaxLen,
+                                         int ivMinLen, int ivMaxLen) {
 
-		setSizeKeyIvLen(256, 32, 32);
+        boolean keyOnly = (ivMinLen < 1 && ivMaxLen < 1);
+        size = (blocksize < 1) ? 256 : blocksize;
 
-        switch (cipher) {
-            case Aes:
-                blockCipher = new AESEngine();
-                break;
-            case JAes:
-                blockCipher = new JAes(size);
-                size = 128;
-                break;
-            case AesLight:
-				setSizeKeyIvLen(128, 32, 32);
-                blockCipher = new AESLightEngine();
-                break;
-            case Aria:
-				setSizeKeyIvLen(128, 32, 32);
-                blockCipher = new ARIAEngine();
-                break;
-            case BlowFish: ;
-                setSizeKeyIvLen(64, 8,  8);
-				blockCipher = new BlowfishEngine();               
-                break;
-            case Fish2:
-                setSizeKeyIvLen(128, 16,  16);
-				blockCipher = new TwofishEngine();                
-                break;
-            case Fish3:
-				setSizeKeyIvLen(256, 32,  32);
-                blockCipher = new ThreefishEngine(size);
-                break;
-            case Camellia:
-				setSizeKeyIvLen(128, 16,  16);
-                blockCipher = new CamelliaEngine();                
-                break;
-            case CamelliaLight:
-				setSizeKeyIvLen(128, 16,  16);
-                blockCipher = new CamelliaLightEngine();                
-                break;
-            case Cast5:
-				setSizeKeyIvLen(128, 16,  16);
-                blockCipher = new CAST5Engine();                
-                break;
-            case Cast6:
-				setSizeKeyIvLen(256, 32,  32);
-                blockCipher = new CAST6Engine();
-                break;
-            case Des:
-                blockCipher = new DESEngine();
-                setSizeKeyIvLen(64, 8, 8);
-                break;
-            case Des3:
-				setSizeKeyIvLen(128, 16,  8);
-                blockCipher = new DESedeEngine();                
-                break;
-            case Dstu7624:
-                setSizeKeyIvLen(128, 16,  16);
-                blockCipher = new DSTU7624Engine(size);
-                break;
-            case Gost28147:
-                blockCipher = new GOST28147Engine();
-                break;
-            case Idea:
-                blockCipher = new IDEAEngine();
-                break;
-            case Noekeon:
-				setSizeKeyIvLen(128, 16,  16);
-                blockCipher = new NoekeonEngine();                
-                break;
-            case RC2:
-				setSizeKeyIvLen(128, 32,  32);
-                blockCipher = new RC2Engine();
-                break;
-            case RC532:
-                blockCipher = new RC532Engine();
-                break;
-            case RC564:
-				setSizeKeyIvLen(64, 32,  32);
-				blockCipher = new RC564Engine();                
-                break;
-            case RC6:
-				// size = 128;
-                blockCipher = new RC6Engine();                
-                break;
-            case Rijndael:
-                blockCipher = new RijndaelEngine();
-                break;
-            case Seed:
-				setSizeKeyIvLen(128, 16,  16);
-                blockCipher = new SEEDEngine();                
-                break;
-            case Serpent:
-                setSizeKeyIvLen(128, 16,  16);
-				blockCipher = new org.bouncycastle.crypto.engines.SerpentEngine();                
-                break;
-            case SM4:
-				setSizeKeyIvLen(128, 16,  16);
-                blockCipher = new SM4Engine();                
-                break;
-            case SkipJack:
-                blockCipher = new SkipjackEngine();
-                break;
-            case Tea:
-				setSizeKeyIvLen(128, 16,  16);
-                blockCipher = new TEAEngine();                
-                break;
-            case Tnepres:
-				setSizeKeyIvLen(128, 32,  32);
-                blockCipher = new TnepresEngine();                
-                break;
-            case XTea:
-                size = 128;
-				setSizeKeyIvLen(128, 16, 16);
-                blockCipher = new XTEAEngine();                
-                break;
-            case ZenMatrix:
-                setSizeKeyIvLen(16, 16,  16);
-                // TODO: port it to java
-                blockCipher = new ZenMatrix(size);
-                break;
-            /*)
-            case ZenMatrix2:
-                // throw new NotImplementedException("ZenMatrix2 IBlockCipher interface not implemented");)
-                size = 32;
-                keyLen = 16;
-                // TODO: port it to java
-                // blockCipher = new ZenMatrix2();
-                // break;
-             */
-            case ChaCha:
-				setKeyIvLen(32, 8);
-                streamCipher = new ChaChaEngine();                
-                break;
-            case ChaCha7539:
-				setKeyIvLen(32, 12);
-                streamCipher = new ChaCha7539Engine();                
-                break;
-            case XChaCha20:
-				setKeyIvLen(32, 24);
-                streamCipher = new XChaCha20Engine();                
-                break;
-            case HC128:
-				setKeyIvLen(16, 16);
-                streamCipher = new HC128Engine();                
-                break;
-            case HC256:
-				setKeyIvLen(32, 16);
-                streamCipher = new HC256Engine();                
-                break;
-            case RC4:
-                streamCipher = new RC4Engine();
-                break;
-            case Isaac:
-                streamCipher = new ISAACEngine();
-                break;
-            case Salsa20:
-				setKeyIvLen(32, 8);
-                streamCipher = new Salsa20Engine();                
-                break;
-            case XSalsa20:
-				setKeyIvLen(32, 24);
-                streamCipher = new XSalsa20Engine();                
-                break;
-            case CipherEnum.Vmpc: // VmpcK
-                streamCipher = new VMPCEngine();
-                break;
-            case CipherEnum.VmpcKsa3: // VmpcK
-                streamCipher = new VMPCKSA3Engine();
-                break;
+        if (keyBytes.length < keyMinLen)
+            keyLen = keyMinLen;
+        if (keyBytes.length > keyMaxLen && keyMaxLen > 0 && keyMaxLen > keyMinLen)
+            keyLen = keyMaxLen;
+        if (keyLen != keyBytes.length)
+            keyBytes = CryptHelper.stretchCutToLength(keyBytes, keyLen);
 
-            case CipherEnum.AesCcm:
-            case CipherEnum.AesGcm:
-            case CipherEnum.Ascon:
-                blockCipher = new AESEngine();
-                setKeyIvLen(16, 16);
-                break;
+        if (hashBytes.length < ivMinLen)
+            ivLen = ivMinLen;
+        if (hashBytes.length > ivMaxLen && ivMaxLen > 0 && ivMaxLen > ivMinLen)
+            ivLen = ivMaxLen;
+        if (ivLen != hashBytes.length)
+            hashBytes = CryptHelper.stretchCutToLength(hashBytes, ivLen);
 
-            case CipherEnum.ChachaPoly:
-                blockCipher = new AESEngine();
-                setKeyIvLen(32, 12);
-                break;
+        cipherParameters = setCipherParameters(keyOnly);
+        return cipherParameters;
+    }
 
-            case CipherEnum.AesWrapPad:
-                blockCipher = new AESEngine();
-                setKeyIvLen(16, 4);
-                break;
 
-            case CipherEnum.Des3Wrap:
-            case CipherEnum.SeedWrap:
-            case CipherEnum.Rfc3394Wrap:
-                blockCipher = new AESEngine();
-                setKeyIvLen(16, 8);
-                break;
 
-            default:
-                blockCipher = new AESEngine();
-                break;
-        }
-
-        if (streamCipher == null) {
-            try {
-                blockSize = blockCipher.getBlockSize();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
-
-        keyBytes = new byte[keyLen];
-        hashBytes = new byte[ivLen];
-
+    public CipherParameters setSizeKeyIvLen(int blocksize, int klen, int hlen, boolean keyOnly) {
+        size = (blocksize < 1) ? 256 : blocksize;
+        keyLen = (klen < 1) ? 32 : klen;
+        ivLen = (hlen < 1)  ? 32 : hlen;
         if (keyLen > 0)
-            keyed = CryptHelper.stretchCutToLength(keyed, keyLen);
+            keyBytes = CryptHelper.stretchCutToLength(keyBytes, keyLen);
         if (ivLen > 0)
-            hashed = CryptHelper.stretchCutToLength(hashed, ivLen);
+            hashBytes = CryptHelper.stretchCutToLength(hashBytes, ivLen);
 
-        System.arraycopy(keyed, 0, keyBytes, 0, keyLen);
-        System.arraycopy(hashed, 0, hashBytes, 0, ivLen);
-
-        keyParam = new KeyParameter(keyBytes);
-        cipherParameters =  new ParametersWithIV(keyParam, hashBytes);
-
-        if (streamCipher != null)  {
-            cipherParameters = (cipher == CipherEnum.Isaac || cipher == CipherEnum.RC4) ?
-                    keyParam : new ParametersWithIV(keyParam, hashBytes);
-        }
-
-        // return ;
-
+        cipherParameters = setCipherParameters(keyOnly);
+        return cipherParameters;
     }
 
 
-    protected void setKeyIvLen(int keylen, int ivlen) {
-        keyLen = (keylen < 1) ? 32 : keylen;
-        ivLen = (ivlen < 1) ? 32 : ivlen;
+    public CipherParameters setKeyIvLen(int klen, int hlen, boolean keyOnly) {
+        return setSizeKeyIvLen(256, klen, hlen, keyOnly);
     }
 
-    protected void setSizeKeyIvLen(int blocksize, int keylen, int ivlen) {
-        setKeyIvLen(keylen, ivlen);
-        size = (blocksize < 0) ? 256 : blocksize;
-    }
+    //endregion helper members
 
 }

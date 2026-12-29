@@ -10,6 +10,8 @@
 
 package eu.cqrxs.zip;
 
+import eu.cqrxs.util.DbgWriter;
+
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.zip.*;
@@ -73,8 +75,8 @@ public class GZ  {
         }
         try (final GZIPInputStream gunzipStream = new GZIPInputStream(new ByteArrayInputStream(gzBytes))) {
             final ByteArrayOutputStream byteArrayOutStream = new ByteArrayOutputStream();
-            final byte[] data = new byte[16384];
             int nRead;
+            final byte[] data = new byte[4096];
             while ((nRead = gunzipStream.read(data)) != -1) {
                 byteArrayOutStream.write(data, 0, nRead);
             }

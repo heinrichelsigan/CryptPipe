@@ -10,6 +10,7 @@ package eu.cqrxs.gui;
 
 import eu.cqrxs.crypt.cipher.CipherEnum;
 import eu.cqrxs.crypt.cipher.CipherMode2;
+import eu.cqrxs.crypt.cipher.aead.AeadCipherEnum;
 import eu.cqrxs.crypt.encoding.EncodeEnum;
 import eu.cqrxs.crypt.hash.KeyHash;
 import eu.cqrxs.util.Constants;
@@ -28,6 +29,7 @@ import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import static javax.swing.JOptionPane.showMessageDialog;
 
 /**
  * class CqrJdFrame is main form for PermAgainCrypt in java
@@ -39,7 +41,9 @@ public class CqrBaseFrame extends JFrame {
 
 	public KeyHash keyHash = KeyHash.Empty;
 	public ZipType zipType = ZipType.None;
+	public AeadCipherEnum aeadCpherEnum = AeadCipherEnum.AesGcm;
 	public CipherEnum cipherEnum = CipherEnum.Aes;
+
 	protected String cipherString, encodeString, openFileName, saveFileName, saveFileSuffix = "";
 	protected EncodeEnum encodeType = EncodeEnum.Base64;
 	protected CipherMode2 cmode2 = CipherMode2.ECB;
@@ -48,6 +52,37 @@ public class CqrBaseFrame extends JFrame {
 	protected Font menuFont, cryptFont, monoSpaceFont, monoSpaced = new Font("Monospaced", Font.PLAIN, 10);
 	protected static Color defaultMenuItemBg, selectionBg, backColor, bgColor;
 	JLabel jLabel_infoMessage = new JLabel();
+
+	protected JMenuBar jBar = new JMenuBar();
+	protected JMenu menuMain, menuZip, menuEncoding, menuHash, menuCMode2, menuForms, menuOptions,
+			menuOptions_menuWarnings, menuOptions_verifyEncryption, menuOptions_menuFileSettings,
+			menuHelp = new JMenu();
+
+	protected JMenuItem menuMain_itemOpen, menuMain_itemSave,
+			menuMain_itemSetPipe, menuMain_itemHashKey, menuMain_itemHashPipe,
+			menuMain_itemEncrypt, menuMain_itemDecrypt, menuMain_itemRandomText, menuMain_itemReset, menuMain_itemShowSimple,
+			menuMain_itemExit = new JMenuItem();
+
+	protected JMenuItem menuForms_itemShowComplex, menuForms_itemShowSimple,  menuForms_itemShowAead;
+
+	protected JMenuItem menuZip_item7z, menuZip_itemGz, menuZip_itemBz, menuZip_itemZip, menuZip_itemNone;
+
+	protected JMenuItem menuEncoding_itemNone, menuEncoding_itemBase16, menuEncoding_itemHex16,
+			menuEncoding_itemBase32, menuEncoding_itemUu, menuEncoding_itemXx,
+			menuEncoding_itemHex64, menuEncoding_itemBase64, menuEncoding_itemAscii85;
+
+	protected JMenuItem menuMain_itemShowComplex;
+
+	protected JMenuItem menuHash_Dstu7564, menuHash_Blake2xs, menuHash_BCrypt, menuHash_CShake, menuHash_MD5, menuHash_Hex, menuHash_OpenBSDCrypt,
+			menuHash_RipeMD256, menuHash_Sha1, menuHash_Sha256, menuHash_Sha512, menuHash_SCrypt, menuHash_Whirlpool, menuHash_TupleHash, menuHash_Empty;
+
+	protected JMenuItem menuCMode2_ECB, menuCMode2_CBC, menuCMode2_CFB, menuCMode2_CCM, menuCMode2_CTS, menuCMode2_EAX, menuCMode2_GOFB;
+
+	protected JMenuItem menuOptions_otherCiphers, menuOptions_menuWarnings_itemWarnOnEmptyPipe, menuOptions_menuWarnings_itemWarnOnDoubleZipping;
+
+	protected JMenuItem menuHelp_itemAbout = new JMenuItem(), menuHelp_itemHelp = new JMenuItem();
+
+	//}}
 
 	/**
 	 * main constructor for CqrBaseFrame
@@ -243,6 +278,13 @@ public class CqrBaseFrame extends JFrame {
 			jLabel_infoMessage.setText(msg);
 	}
 
+	protected  void setWarnMsg(String msg) {
+		Toolkit.getDefaultToolkit().beep();
+		JOptionPane optionPane = new JOptionPane(msg,JOptionPane.WARNING_MESSAGE);
+		JDialog dialog = optionPane.createDialog("Warning!");
+		dialog.setAlwaysOnTop(true);
+		dialog.setVisible(true);
+	}
 
 
 	/**

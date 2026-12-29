@@ -1,4 +1,5 @@
-﻿using EU.CqrXs.Util;
+﻿using EU.CqrXs.Crypt.EnDeCoding;
+using EU.CqrXs.Util;
 
 namespace EU.CqrXs.Gui.Helper
 {
@@ -358,5 +359,52 @@ namespace EU.CqrXs.Gui.Helper
             return;
         }
 
+
+        public static ToolStripMenuItem CheckMenuItemForEncoding(this EncodingType encodingType, ToolStripMenuItem[] items)
+        {
+            ToolStripMenuItem checkedItem = null;
+            foreach (ToolStripMenuItem item in items)
+            {
+                item.Tag = encodingType;
+                if (item.Name.Contains(encodingType.ToString()))
+                {
+                    item.Checked = true;
+                    checkedItem = item;
+                }
+                else
+                    item.Checked = false;
+            }
+            return checkedItem;
+        }
+
+
+        public static EncodingType GetEncodíngTypeFromCheckMenuItem(ToolStripMenuItem[] items)
+        {
+            try
+            {
+                EncodingType encType = EncodingType.None;
+                foreach (ToolStripMenuItem item in items)
+                {
+                    try
+                    {
+                        if (item.Checked)
+                        {
+                            string enncodingName = string.IsNullOrEmpty(item.Tag.ToString() ?? "") ?
+                                 item.Name.Replace("menuEnc", "") : item.Tag.ToString();
+                            if (Enum.TryParse<EncodingType>(enncodingName, true, out encType))
+                                return encType;
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        Area23Log.LogOriginMsgEx("Extensions", "GetEncodíngTypeFromCheckMenuItem", e);
+                    }
+                }
+            } 
+            catch { }
+            return EncodingType.Base64; 
+        }
+
     }
+
 }

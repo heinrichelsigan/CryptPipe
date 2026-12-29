@@ -1,6 +1,7 @@
 ﻿using EU.CqrXs.Crypt.Cipher.Aead;
 using EU.CqrXs.Crypt.Cipher.Wrap;
-using EU.CqrXs.Crypt.Cipher.Symmetric;
+using EU.CqrXs.Crypt.Cipher.Block;
+using EU.CqrXs.Crypt.Cipher.Stream;
 using EU.CqrXs.Crypt.EnDeCoding;
 using EU.CqrXs.Crypt.Hash;
 using EU.CqrXs.Util;
@@ -48,6 +49,9 @@ namespace EU.CqrXs.Crypt.Cipher
         protected internal EncodingType encodeType = EncodingType.Base64;
         protected internal KeyHash kHash = KeyHash.Empty;
         protected internal bool includeStremCiphers = false;
+
+        protected internal long[] stages = new long[11];
+        protected internal int stageIdx = 0;
         // private readonly string pipeString;
 
         /// <summary>
@@ -105,6 +109,35 @@ namespace EU.CqrXs.Crypt.Cipher
             }
         }
 
+        public virtual string CipherBytesString
+        {
+            get
+            {
+                string byteString = "";
+                int ii = 0;
+                foreach (byte b in PipeCipherBytes)
+                {
+                    byteString += ((++ii) > 1) ? ":" : "";
+                    byteString += String.Format("{0:x2}", b);
+                }
+
+                return byteString;
+            }
+        }
+
+        public virtual byte[] PipeCipherBytes
+        {
+            get
+            {
+                byte[] hexBytes = new byte[8];
+                for (int wc = 0; wc < InPipe.Length; wc++)
+                {
+                    hexBytes[wc] = (byte)(InPipe[wc]);
+                }
+                return hexBytes.FillWithZeros(8);
+            }
+        }
+
 #if STAGE_DICT_PIPE_DBG
             public Dictionary<CipherEnum, byte[]> stageDictionary = new Dictionary<CipherEnum, byte[]>();
 
@@ -139,6 +172,8 @@ namespace EU.CqrXs.Crypt.Cipher
             zType = ZipType.None;
             kHash = KeyHash.Empty;
             CMode2 = CipherModeExtensions.defaultCipherMode2;
+            stages = new long[11];
+            stageIdx = 0;
         }
 
 
@@ -166,6 +201,8 @@ namespace EU.CqrXs.Crypt.Cipher
             zType = zpType;
             kHash = kh;
             CMode2 = cmode2;
+            stages = new long[11];
+            stageIdx = 0;
         }
 
         /// <summary>
@@ -179,7 +216,7 @@ namespace EU.CqrXs.Crypt.Cipher
         /// <param name="cmode2"><see cref="CipherMode2"/></param>
         public CipherPipe(string[] cipherAlgos, uint maxpipe = Constants.PIPE_MAX_LEN, EncodingType encType = EncodingType.Base64,
             ZipType zpType = ZipType.None, KeyHash kh = KeyHash.Hex,
-            CipherMode2 cmode2 = CipherMode2.ECB)
+            CipherMode2 cmode2 = CipherMode2.ECB) 
         {
             // What ever is entered here as parameter, maxpipe has to be not greater Constants.PIPE_MAX_LEN, because of no such agency
             maxpipe = (maxpipe > Constants.PIPE_MAX_LEN) ? Constants.PIPE_MAX_LEN : maxpipe; // if somebody wants more, he/she/it gets less
@@ -207,6 +244,8 @@ namespace EU.CqrXs.Crypt.Cipher
             kHash = kh;
             zType = zpType;
             CMode2 = cmode2;
+            stages = new long[11];
+            stageIdx = 0;
         }
 
         /// <summary>
@@ -224,6 +263,8 @@ namespace EU.CqrXs.Crypt.Cipher
             EncodingType encType = EncodingType.Base64, ZipType zpType = ZipType.None, KeyHash kh = KeyHash.Hex,
             CipherMode2 cmode2 = CipherMode2.ECB, bool streamCiphers = false)
         {
+            stages = new long[11];
+            stageIdx = 0;
             includeStremCiphers = streamCiphers;
             int moduloMax = (includeStremCiphers) ? 
                 Constants.PIPE_STREAM_AUTO_MODULO_MAX :
@@ -252,6 +293,8 @@ namespace EU.CqrXs.Crypt.Cipher
                     CipherEnum cipherEnm = CipherEnumExtensions.ByteCipherDict[cb];
                     pipeList.Add(cipherEnm);
 
+                    Area23Log.LogOriginMsg("SecureCipherPipe",
+                        "keybyts[" + i + "]=" + keyBytes[i] + " byte cb = " + (int)cb + " CipherEnum: " + cipherEnm, 2);
                     if (!Constants.NOLog)
                         Console.Out.WriteLine("keybyts[" + i + "]=" + keyBytes[i] + " byte cb = " + (int)cb + " CipherEnum: " + cipherEnm);
                 }
@@ -300,6 +343,7 @@ namespace EU.CqrXs.Crypt.Cipher
 
         #endregion ctor CipherPipe
 
+
         #region json
 
         /// <summary>
@@ -331,7 +375,9 @@ namespace EU.CqrXs.Crypt.Cipher
 
         #endregion json
 
+
         #region static members EncryptBytesFast DecryptBytesFast
+
 
         /// <summary>
         /// Generic encrypt bytes to bytes
@@ -353,63 +399,92 @@ namespace EU.CqrXs.Crypt.Cipher
                 hash = "";
 
             CryptParams cpParams = new CryptParams(cipherAlgo, secretKey, hash, keyHash, cmode2);
-            byte[] encryptBytes = inBytes;            
-            
+            Area23Log.LogOriginMsg("CipherPipe", $"Encrypt algo is {cipherAlgo} ", 2);
+            byte[] encryptBytes = inBytes;
+
             switch (cipherAlgo)
             {
                 case CipherEnum.AesNet:
-                    AesNet aesNet = new AesNet(cpParams);
-                    encryptBytes = aesNet.Encrypt(inBytes);
+                    encryptBytes = new Block.AesNet(cpParams).Encrypt(inBytes);
                     break;
                 case CipherEnum.Des3Net:
-                    Des3Net des3 = new Des3Net(cpParams);
-                    encryptBytes = des3.Encrypt(inBytes);
+                    encryptBytes = new Block.Des3Net(cpParams).Encrypt(inBytes);
                     break;
                 case CipherEnum.Rsa:
-                    AsymmetricCipherKeyPair keyPair = Asymmetric.Rsa.GetRsaKeyPair(Constants.RSA_PUB, Constants.RSA_PRV);
-                    // encryptBytes = Asymmetric.Rsa.Encrypt(inBytes, keyPair);
-                    encryptBytes = Asymmetric.Rsa.EncryptWithPrivate(inBytes, keyPair);                    
+                    encryptBytes = Asymmetric.Rsa.EncryptWithPrivate(inBytes, 
+                        Asymmetric.Rsa.GetRsaKeyPair(Constants.RSA_PUB, Constants.RSA_PRV));
                     break;
                 case CipherEnum.ZenMatrix:
-                    encryptBytes = (new ZenMatrix(secretKey, hash, false)).Encrypt(inBytes, true);
+                    encryptBytes = (new Block.ZenMatrix(secretKey, hash, false)).Encrypt(inBytes, true);
                     break;
                 case CipherEnum.ZenMatrix2:
-                    encryptBytes = (new ZenMatrix2(secretKey, hash, false)).Encrypt(inBytes);
-                    break;
-                
-                case CipherEnum.ChaCha:                                       
-                case CipherEnum.ChaCha7539:
-                case CipherEnum.Salsa20:                    
-                case CipherEnum.XChaCha20:
-                case CipherEnum.XSalsa20:
-                case CipherEnum.HC128:
-                case CipherEnum.HC256:                
-                case CipherEnum.Isaac:
-                case CipherEnum.RC4:
-                case CipherEnum.Vmpc:
-                case CipherEnum.VmpcKsa3:
-                    cpParams = new CryptParams(cipherAlgo, secretKey, hash);
-                    encryptBytes = new StreamCipherBC(cpParams, true).Encrypt(inBytes);
+                    encryptBytes = (new Block.ZenMatrix2(secretKey, hash, false)).Encrypt(inBytes);
                     break;
 
                 case CipherEnum.AesCcm:
                 case CipherEnum.AesGcm:
                 case CipherEnum.Ascon:
+                case CipherEnum.AsconAead128:
                 case CipherEnum.ChachaPoly:
-                // case CipherEnum.Ff3_1Fpe: 
-                    cpParams = new CryptParams(cipherAlgo, secretKey, hash);
-                    encryptBytes = AeadCipher.Encrypt(cipherAlgo, cpParams.CipherParameters, inBytes);
+                    encryptBytes = new Aead.AeadCipher(cpParams, true).Encrypt(inBytes);
                     break;
 
                 case CipherEnum.AesWrapPad:
+                case CipherEnum.AriaWrapPad:
+                case CipherEnum.CamelliaWrap:
                 case CipherEnum.Des3Wrap:
-                case CipherEnum.SeedWrap:
+                case CipherEnum.DstuWrap:
+                case CipherEnum.RC2Wrap:
+                case CipherEnum.Rfc3211Wrap:
                 case CipherEnum.Rfc3394Wrap:
-                    cpParams = new CryptParams(cipherAlgo, secretKey, hash);
-                    encryptBytes = WrapCipher.Encrypt(cipherAlgo, cpParams.CipherParameters, inBytes);
+                case CipherEnum.Rfc5649Wrap:
+                case CipherEnum.SeedWrap:
+                encryptBytes = new Wrap.WrapCipher(cpParams, true).Encrypt(inBytes);
                     break;
 
+                case CipherEnum.ChaCha:
+                case CipherEnum.ChaCha7539:
+                case CipherEnum.HC128:
+                case CipherEnum.HC256:
+                case CipherEnum.Isaac:
+                case CipherEnum.RC4:
+                case CipherEnum.Salsa20:
+                case CipherEnum.Vmpc:
+                case CipherEnum.VmpcKsa3:
+                case CipherEnum.XChaCha20:
+                case CipherEnum.XSalsa20:
+                    encryptBytes = new Stream.StreamCipherBC(cpParams, true).Encrypt(inBytes);
+                    break;
 
+                case CipherEnum.Aes:
+                case CipherEnum.AesLight:
+                case CipherEnum.Aria:
+                case CipherEnum.BlowFish:
+                case CipherEnum.Camellia:
+                case CipherEnum.Cast5:
+                case CipherEnum.Cast6:
+                case CipherEnum.Des:
+                case CipherEnum.Des3:
+                case CipherEnum.Dstu7624:
+                case CipherEnum.Fish2:
+                case CipherEnum.Fish3:
+                case CipherEnum.Gost28147:
+                case CipherEnum.Idea:
+                case CipherEnum.Noekeon:
+                case CipherEnum.RC2:
+                case CipherEnum.RC532:
+                case CipherEnum.RC564:
+                case CipherEnum.RC6:
+                case CipherEnum.Rijndael:
+                case CipherEnum.Seed:
+                case CipherEnum.Serpent:
+                case CipherEnum.SM4:
+                case CipherEnum.SkipJack:
+                case CipherEnum.Tea:
+                case CipherEnum.Tnepres:
+                case CipherEnum.XTea:
+                // case CipherEnum.ZenMatrix:
+                // case CipherEnum.ZenMatrix2:
                 default:
                     //if (cipherAlgo == CipherEnum.XTea)
                     //{
@@ -418,8 +493,7 @@ namespace EU.CqrXs.Crypt.Cipher
                     //}
                     //else
                     //{
-                        BlockCipherBC bbc = new BlockCipherBC(cpParams, true);
-                        encryptBytes = bbc.Encrypt(inBytes);
+                        encryptBytes = new BlockCipherBC(cpParams, true).Encrypt(inBytes);
                     //}
                     break;
             }
@@ -446,74 +520,105 @@ namespace EU.CqrXs.Crypt.Cipher
             // bool sameKey = true;
             CryptParams cpParams = new CryptParams(cipherAlgo, secretKey, hash, keyHash, cmode2);
             byte[] decryptBytes = cipherBytes;
-            
+            Area23Log.LogOriginMsg("CipherPipe", $"Decrypt algo is {cipherAlgo} ", 2);
+
             switch (cipherAlgo)
             {
                 case CipherEnum.AesNet:
-                    AesNet aesNet = new AesNet(cpParams);
-                    decryptBytes = aesNet.Decrypt(cipherBytes);
+                    decryptBytes = new Block.AesNet(cpParams).Decrypt(cipherBytes);
                     break;
                 case CipherEnum.Des3Net:
-                    Des3Net des3 = new Des3Net(cpParams);
-                    decryptBytes = des3.Decrypt(cipherBytes);
+                    decryptBytes = new Block.Des3Net(cpParams).Decrypt(cipherBytes);
                     break;
                 case CipherEnum.Rsa:
-                    AsymmetricCipherKeyPair keyPair = Asymmetric.Rsa.GetRsaKeyPair(Constants.RSA_PUB, Constants.RSA_PRV);                    
-                    // decryptBytes = Asymmetric.Rsa.DecryptWithPrivate(cipherBytes, keyPair);
-                    decryptBytes = Asymmetric.Rsa.Decrypt(cipherBytes, keyPair);
+                    decryptBytes = Asymmetric.Rsa.Decrypt(cipherBytes, 
+                        Asymmetric.Rsa.GetRsaKeyPair(Constants.RSA_PUB, Constants.RSA_PRV));
                     break;
                 case CipherEnum.ZenMatrix:
-                    decryptBytes = (new ZenMatrix(secretKey, hash, false)).Decrypt(cipherBytes);
+                    decryptBytes = (new Block.ZenMatrix(secretKey, hash, false)).Decrypt(cipherBytes);
                     break;
                 case CipherEnum.ZenMatrix2:
-                    decryptBytes = (new ZenMatrix2(secretKey, hash, false)).Decrypt(cipherBytes);
-                    break;
-                
-                case CipherEnum.ChaCha:                                  
-                case CipherEnum.ChaCha7539:
-                case CipherEnum.Salsa20:
-                case CipherEnum.XChaCha20:
-                case CipherEnum.XSalsa20:               
-                case CipherEnum.HC128:
-                case CipherEnum.HC256:
-                case CipherEnum.Isaac:
-                case CipherEnum.RC4:
-                case CipherEnum.Vmpc:
-                case CipherEnum.VmpcKsa3:
-                    cpParams = new CryptParams(cipherAlgo, secretKey, hash);
-                    decryptBytes = new StreamCipherBC(cpParams, false).Decrypt(cipherBytes);
+                    decryptBytes = (new Block.ZenMatrix2(secretKey, hash, false)).Decrypt(cipherBytes);
                     break;
 
                 case CipherEnum.AesCcm:
                 case CipherEnum.AesGcm:
                 case CipherEnum.Ascon:
+                case CipherEnum.AsconAead128:
                 case CipherEnum.ChachaPoly:
-                    cpParams = new CryptParams(cipherAlgo, secretKey, hash);
-                    decryptBytes = AeadCipher.Decrypt(cipherAlgo, cpParams.CipherParameters, cipherBytes);
+                    decryptBytes =  new Aead.AeadCipher(cpParams, false).Decrypt(cipherBytes);
                     break;
 
                 case CipherEnum.AesWrapPad:
+                case CipherEnum.AriaWrapPad:
+                case CipherEnum.CamelliaWrap:
                 case CipherEnum.Des3Wrap:
-                case CipherEnum.SeedWrap:
+                case CipherEnum.DstuWrap:
+                case CipherEnum.RC2Wrap:
+                case CipherEnum.Rfc3211Wrap:
                 case CipherEnum.Rfc3394Wrap:
-                    cpParams = new CryptParams(cipherAlgo, secretKey, hash);
-                    decryptBytes = WrapCipher.Decrypt(cipherAlgo, cpParams.CipherParameters, cipherBytes);
+                case CipherEnum.Rfc5649Wrap:
+                case CipherEnum.SeedWrap:
+                    decryptBytes =  new Wrap.WrapCipher(cpParams, false).Decrypt(cipherBytes);
                     break;
 
+                case CipherEnum.ChaCha:
+                case CipherEnum.ChaCha7539:
+                case CipherEnum.HC128:
+                case CipherEnum.HC256:
+                case CipherEnum.Isaac:
+                case CipherEnum.RC4:
+                case CipherEnum.Salsa20:
+                case CipherEnum.Vmpc:
+                case CipherEnum.VmpcKsa3:
+                case CipherEnum.XChaCha20:
+                case CipherEnum.XSalsa20:
+                    decryptBytes = new Stream.StreamCipherBC(cpParams, false).Decrypt(cipherBytes);
+                    break;
+
+                case CipherEnum.Aes:
+                case CipherEnum.AesLight:
+                case CipherEnum.Aria:
+                case CipherEnum.BlowFish:
+                case CipherEnum.Camellia:
+                case CipherEnum.Cast5:
+                case CipherEnum.Cast6:
+                case CipherEnum.Des:
+                case CipherEnum.Des3:
+                case CipherEnum.Dstu7624:
+                case CipherEnum.Fish2:
+                case CipherEnum.Fish3:
+                case CipherEnum.Gost28147:
+                case CipherEnum.Idea:
+                case CipherEnum.Noekeon:
+                case CipherEnum.RC2:
+                case CipherEnum.RC532:
+                case CipherEnum.RC564:
+                case CipherEnum.RC6:
+                case CipherEnum.Rijndael:
+                case CipherEnum.Seed:
+                case CipherEnum.Serpent:
+                case CipherEnum.SM4:
+                case CipherEnum.SkipJack:
+                case CipherEnum.Tea:
+                case CipherEnum.Tnepres:
+                case CipherEnum.XTea:
+                // case CipherEnum.ZenMatrix:
+                // case CipherEnum.ZenMatrix2:
                 default:
                     //if (cipherAlgo == CipherEnum.XTea)
                     //{
-                        CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
-                        decryptBytes = cryptBounceCastle.Decrypt(cipherBytes);
-                    //}
+                        decryptBytes = new BlockCipherBC(cpParams, false).Decrypt(cipherBytes);
+                    //}decryptBytes = cryptBounceCastle.Decrypt(cipherBytes);
                     //else
                     //{
-                    //    BlockCipherBC bbc = new BlockCipherBC(cpParams, false);
-                    //    decryptBytes = bbc.Decrypt(cipherBytes);
+                    // CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
+                    // decryptBytes = cryptBounceCastle.Decrypt(cipherBytes);
                     //}
                     break;
             }
-            
+
+
             return decryptBytes; // EnDeCodeHelper.GetBytesTrimNulls(decryptBytes);
         }
 
@@ -548,7 +653,7 @@ namespace EU.CqrXs.Crypt.Cipher
         {
             byte[] stringBytes = new List<byte>().ToArray();
             // construct symmetric cipher pipeline with cryptKey, keyIv, encopding, zipBefore, keyHash and cmode2
-            CipherPipe cipherPipe = new CipherPipe(cryptKey, hashIv, encoding, zipBefore, kayHash, cmode2, false);
+            CipherPipe cipherPipe = new CipherPipe(cryptKey, hashIv, encoding, zipBefore, kayHash, cmode2, true);
 
             if (tinSource is string inString)   // Transform string to bytes
                 stringBytes = Encoding.UTF8.GetBytes(inString);
@@ -611,7 +716,7 @@ namespace EU.CqrXs.Crypt.Cipher
             hashIv = hashIv ?? keyHash.Hash(cryptKey);
             byte[] stringBytes = new List<byte>().ToArray();
             // create symmetric cipher pipe for decryption with crypt key and pass pipeString as out param
-            CipherPipe cPipe = new CipherPipe(cryptKey, hashIv, decoding, unzipAfter, keyHash, cmode2, false);
+            CipherPipe cPipe = new CipherPipe(cryptKey, hashIv, decoding, unzipAfter, keyHash, cmode2, true);
             string pipeString = cPipe.PipeString;
             string incomingEncoded = string.Empty;
 
@@ -685,6 +790,7 @@ namespace EU.CqrXs.Crypt.Cipher
             {
                 encryptedBytes = EncryptBytesFast(inBytes, cipher, cipherKey, cipherHash, KHash, CMode2);
                 inBytes = encryptedBytes;
+                stages[stageIdx++] = encryptedBytes.LongLength;
 #if STAGE_DICT_PIPE_DBG
                     stageDictionary.Add(cipher, encryptedBytes);
 #endif
@@ -724,6 +830,7 @@ namespace EU.CqrXs.Crypt.Cipher
             {
                 decryptedBytes = DecryptBytesFast(cipherBytes, cipher, cipherKey, cipherHash, KHash, cmode2);
                 cipherBytes = decryptedBytes;
+                stages[stageIdx++] = decryptedBytes.LongLength;
 #if STAGE_DICT_PIPE_DBG
                     stageDictionary.Add(cipher, cipherBytes);
 #endif
@@ -759,16 +866,24 @@ namespace EU.CqrXs.Crypt.Cipher
                 cipherHash = hashIv;
 
             // Transform string to bytes
-            // byte[] inBytes = EnDeCodeHelper.GetBytesFromString(inString);
             byte[] inBytes = System.Text.Encoding.UTF8.GetBytes(inString);
+            stageIdx = 0;
+            stages[stageIdx++] = inBytes.LongLength;
+
             // zip if requested
-            byte[] zippedBytes = (zipBefore != ZipType.None) ? zipBefore.Zip(inBytes) : inBytes;
+            byte[] zippedBytes = inBytes;
+            if (zipBefore != ZipType.None)
+            {
+                zippedBytes = zipBefore.Zip(inBytes);
+                stages[stageIdx++] = zippedBytes.LongLength;
+            }            
 
             // now encrypt with pipe
             byte[] encryptedBytes = MerryGoRoundEncrpyt(zippedBytes, cryptKey, cipherHash, CMode2);
 
             // Encode pipes by encodingType, e.g. base64, uu, hex16, ...
             string encrypted = encoding.EnCode(encryptedBytes);
+            stages[stageIdx++] = encrypted.Length;
 
             return encrypted;
         }
@@ -799,26 +914,34 @@ namespace EU.CqrXs.Crypt.Cipher
             cipherHash = (string.IsNullOrEmpty(hashIv)) ?
                 ((!string.IsNullOrEmpty(cryptKey)) ? keyHash.Hash(cryptKey) : "") : hashIv;
 
+            stageIdx = 0;
+            stages[stageIdx++] = cryptedEncodedMsg.Length;
+
             // Decoded encoded bytes first, if necessary
             byte[] cipherBytes = (decoding != EncodingType.None) ?
                 decoding.GetEnCoder().Decode(cryptedEncodedMsg) :
                 System.Text.Encoding.UTF8.GetBytes(cryptedEncodedMsg);
-
+            stages[stageIdx++] = cipherBytes.LongLength;
 
             // perform multi crypt pipe stages
             byte[] intermediatBytes = DecrpytRoundGoMerry(cipherBytes, cipherKey, cipherHash, CMode2);
+            byte[] decryptedBytes = intermediatBytes;
+
             // Unzip after all, if it's necessary
-            byte[] decryptedBytes = (unzipAfter != ZipType.None) ? unzipAfter.Unzip(intermediatBytes) : intermediatBytes;
+            if (ZType != ZipType.None)
+            {
+                decryptedBytes = ZType.Unzip(intermediatBytes);
+                stages[stageIdx++] = decryptedBytes.LongLength;
+            }
 
             string decrypted = System.Text.Encoding.UTF8.GetString(decryptedBytes);
-
             if ((idx = decrypted.IndexOf('\0')) > -1)
             {
                 int lastIdx = decrypted.LastIndexOf('\0');
                 decrypted = decrypted.Substring(0, lastIdx - 1);
                 if (((idx = decrypted.IndexOf('\0')) > -1) && lastIdx > idx)
                     decrypted = decrypted.Substring(0, idx);
-            }
+            }            
 
             return decrypted;
         }
@@ -837,8 +960,18 @@ namespace EU.CqrXs.Crypt.Cipher
             cipherKey = (!string.IsNullOrEmpty(secretKey)) ? secretKey : cipherKey;
             cipherHash = keyHash.Hash(secretKey);
             CMode2 = cmode2;
+
+            stageIdx = 0;
+            stages[stageIdx++] = inBytes.LongLength;
+
             // zip if requested
-            byte[] zippedBytes = (zipBefore != ZipType.None) ? zipBefore.Zip(inBytes) : inBytes;
+            byte[] zippedBytes = inBytes;
+            if (zType != ZipType.None)
+            {
+                zippedBytes = zType.Zip(inBytes);
+                stages[stageIdx++] = zippedBytes.LongLength;
+            }            
+
             // encrypt in a marry go round way
             return MerryGoRoundEncrpyt(zippedBytes, secretKey, cipherHash, cmode2);
         }
@@ -857,10 +990,18 @@ namespace EU.CqrXs.Crypt.Cipher
             KHash = keyHash;
             CMode2 = cmode2;
 
+            stageIdx = 0;
+            stages[stageIdx++] = cipherBytes.LongLength;
             // perform multi crypt pipe stages
             byte[] intermediatBytes = DecrpytRoundGoMerry(cipherBytes, secretKey, keyHash.Hash(secretKey), cmode2);
+
             // Unzip after if necessary
-            byte[] decryptedBytes = (unzipAfter != ZipType.None) ? unzipAfter.Unzip(intermediatBytes) : intermediatBytes;
+            byte[] decryptedBytes = intermediatBytes;
+            if (unzipAfter != ZipType.None) 
+            {
+                decryptedBytes = unzipAfter.Unzip(intermediatBytes);
+                stages[stageIdx++] = decryptedBytes.LongLength;
+            }
 
             return decryptedBytes;
         }
@@ -897,15 +1038,27 @@ namespace EU.CqrXs.Crypt.Cipher
                 cipherHash = hashIV;
             CMode2 = cmode2;
 
+            stageIdx = 0;
+            stages[stageIdx++] = inBytes.LongLength;
+
             // zip if requested
-            byte[] zippedBytes = (zipBefore != ZipType.None) ? zipBefore.Zip(inBytes) : inBytes;
+            byte[] zippedBytes = inBytes;
+            if (zipBefore != ZipType.None)
+            {
+                zippedBytes = zipBefore.Zip(inBytes);
+                stages[stageIdx++] = zippedBytes.LongLength;
+            }            
+
             // now encrypt with pipe
             byte[] outBytes = MerryGoRoundEncrpyt(zippedBytes, secretKey, cipherHash, CMode2);
             // encode after encryption pipe
             if (encType == EncodingType.None)
                 return outBytes;
 
-            return System.Text.Encoding.UTF8.GetBytes(encType.EnCode(outBytes));
+            byte[] encryptEncodedBytes = System.Text.Encoding.UTF8.GetBytes(encType.EnCode(outBytes));
+            stages[stageIdx++] = encryptEncodedBytes.LongLength;
+
+            return encryptEncodedBytes;
         }
 
 
@@ -940,14 +1093,24 @@ namespace EU.CqrXs.Crypt.Cipher
                 cipherHash = hashIV;
             cipherHash = hashIV;
 
+            stageIdx = 0;
+            stages[stageIdx++] = encodedBytes.LongLength;
+
             // Decoded encoded bytes first, if necessary
             byte[] cipherBytes = (encType != EncodingType.None) ?
                 encodeType.GetEnCoder().Decode(System.Text.Encoding.UTF8.GetString(encodedBytes)) :
                 encodedBytes;
+            stages[stageIdx++] = cipherBytes.LongLength;
+
             // perform multi crypt pipe stages
             byte[] intermediatBytes = DecrpytRoundGoMerry(cipherBytes, secretKey, cipherHash, CMode2);
+
             // Unzip after all, if it's necessary
-            byte[] decryptedBytes = (unzipAfter != ZipType.None) ? unzipAfter.Unzip(intermediatBytes) : intermediatBytes;
+            byte[] decryptedBytes = intermediatBytes;
+            if (unzipAfter != ZipType.None) {
+                decryptedBytes = unzipAfter.Unzip(intermediatBytes);
+                stages[stageIdx++] = decryptedBytes.LongLength;
+            }
 
             return decryptedBytes;
         }
@@ -986,35 +1149,53 @@ namespace EU.CqrXs.Crypt.Cipher
 
         #region graphics bmp creation
 
+
+#pragma warning disable CA1416 // Validate platform compatibility
+
         /// <summary>
         /// GenerateEncryptPipeImage - generates image for symmetric cipher encryption pipeline
         /// </summary>
         /// <returns><see cref="Image">the image</see></returns>
-        public virtual Image GenerateEncryptPipeImage()
+        public virtual Image GenerateEncryptPipeImage(bool showBytes = false)
         {
             System.Drawing.Bitmap mergeimg = new Bitmap(Properties.Resource.BlankEncrypt_640x108, new Size(Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT)), ximage;
             System.Drawing.Bitmap? gifStartImage = new Bitmap(Properties.Resource.BlankEncrypt_640x108, new Size(Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT));
             List<Bitmap> bitmaps = new List<Bitmap>();
+            Color gcol = ColorTranslator.FromHtml("#aceace");
+            Font gFont = new Font("Microsoft Sans Serif", 10, FontStyle.Regular);
+            SolidBrush gBrush = new SolidBrush(gcol);
+            StringFormat gFormat = new StringFormat();
+            gFormat.FormatFlags = StringFormatFlags.NoWrap;
+            float gy = 93.5F;
+            string bmpName = "", gString = "";
+            int w = Constants.PIPE_IMG_WIDTH_OFFSET, offset = 0, startset = 0; stageIdx = 0;
+            int ws = Constants.PIPE_IMG_WIDTH_OFFSET_START_END;
 
-            string bmpName = "";
-            int w = Constants.PIPE_IMG_WIDTH_OFFSET, offset = 0, startset = 0;
-            if (this.ZType != EU.CqrXs.Zip.ZipType.None)
+            if (this.ZType != ZipType.None)
             {
                 using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(mergeimg))
-                {
-                    w = Constants.PIPE_IMG_WIDTH_OFFSET;
-                    ximage = new Bitmap(Properties.Resource.block_arrow_right_zip, new Size(64, 64));
-                    g.DrawImage(ximage, new System.Drawing.Rectangle(0, 20, w, 64));
+                {                    
+                    ximage = new Bitmap(Properties.Resource.block_arrow_right_zip, new Size(ws, 64));
+                    g.DrawImage(ximage, new System.Drawing.Rectangle(0, 20, ws, 64));
                     string drawString = this.ZType.ToString();
                     Font drawFont = new Font("Microsoft Sans Serif", 12, FontStyle.Bold);
                     SolidBrush drawBrush = new SolidBrush(ColorTranslator.FromHtml("#df0fef"));
                     float x = offset + 1.0F;
-                    float y = 82.5F;
+                    float y = 2.5F;
                     StringFormat drawFormat = new StringFormat();
                     drawFormat.FormatFlags = StringFormatFlags.FitBlackBox;
                     g.DrawString(drawString, drawFont, drawBrush, x, y, drawFormat);
-                    offset += w;
-                    startset += w;
+
+                    if (showBytes)
+                    {
+                        gString = ShowBytes(stages[stageIdx++]);
+                        gFormat = new StringFormat();
+                        gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                        g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
+                    }
+
+                    offset += ws; 
+                    startset += ws; 
                 }
                 gifStartImage = new Bitmap(mergeimg, Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT);
                 bitmaps.Add(gifStartImage);
@@ -1031,15 +1212,24 @@ namespace EU.CqrXs.Crypt.Cipher
                     char ch = cipher.GetCipherChar();
                     bmpName = $"arrow_right-{i:x1}";
                     if (cipher.IsStreamCipher())
-                        bmpName = $"Arrow_Sharp_Right_{i:x1}";                    
+                        bmpName = $"Arrow_Sharp_Right_{i:x1}";
                     if (cipher.IsAeadCipher())
-                        bmpName = $"Arrow_Composed_Right_{i:x1}";
+                        bmpName = $"AeadArrow{i:x1}";
                     if (cipher.IsWrapCipher())
-                        bmpName = "WrapKeyRfc3394";
+                        bmpName = $"WrapArrow{i:x1}";
 
                     object obj = Properties.Resource.ResourceManager.GetObject(bmpName, CultureInfo.CurrentCulture);
                     ximage = new Bitmap(((System.Drawing.Bitmap)(obj)));
                     g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, w, 64));
+
+                    if (showBytes)
+                    {
+                        gString = ShowBytes(stages[stageIdx++]);
+                        gFormat = new StringFormat();
+                        gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                        g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
+                    }
+
                     offset += w;
                 }
                 if (gifStartImage == null)
@@ -1061,54 +1251,75 @@ namespace EU.CqrXs.Crypt.Cipher
                     float y = 2F + ((i % 4) * 23.0F);
                     switch (i)
                     {
-                        case 0: y = 1F; break;
-                        case 1: x = offset - 1.0F; y = 84F; break;
-                        case 2: x = offset - 1.5F; y = 1F; break;
-                        case 3: x = offset - 2.0F; y = 86F; break;
-                        case 4: x = offset - 2.5F; y = 2F; break;
-                        case 5: x = offset - 3.0F; y = 84F; break;
-                        case 6: x = offset - 3.5F; y = 2F; break;
-                        case 7:
-                            x = offset - 4.0F; y = 76F;
-                            drawFont = new Font("Microsoft Sans Serif", 12, FontStyle.Bold); break;
+                        case 0: y = 0.5F; break;
+                        case 1: x = offset - 1.0F; y = 79F; break;
+                        case 2: x = offset - 1.5F; y = 2F; break;
+                        case 3: x = offset - 2.0F; y = 79F; break;
+                        case 4: x = offset - 2.5F; y = 4F; break;
+                        case 5: x = offset - 3.0F; y = 79F; break;
+                        case 6: x = offset - 3.5F; y = 0.5F; break;
+                        case 7: x = offset - 4.0F; y = 79F; break;
                         default: y = 1F + ((i % 4) * 23.0F); break;
                     }
                     StringFormat drawFormat = new StringFormat();
                     drawFormat.FormatFlags = StringFormatFlags.FitBlackBox;
                     g.DrawString(drawString, drawFont, drawBrush, x, y, drawFormat);
+
                     offset += w;
                 }
             }
-            bitmaps.Add(new Bitmap(mergeimg, Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT));
-            gifStartImage = new Bitmap(mergeimg, Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT);
 
             if (this.EncodeType != EU.CqrXs.Crypt.EnDeCoding.EncodingType.None)
             {
                 using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(mergeimg))
                 {
-                    w = Constants.PIPE_IMG_WIDTH_OFFSET;
-                    ximage = new Bitmap(Properties.Resource.encoding_right_end_0, new Size(64, 64));
-                    g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, w, 64));
+                    ximage = new Bitmap(Properties.Resource.encoding_right_end_0, new Size(ws, 64));
+                    g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, ws, 64));
                     string drawString = this.EncodeType.ToString();
-                    Font drawFont = new Font("Microsoft Sans Serif", 12, FontStyle.Bold);
+                    Font drawFont = new Font("Microsoft Sans Serif", 11, FontStyle.Bold);
                     SolidBrush drawBrush = new SolidBrush(ColorTranslator.FromHtml("#bf0fef"));
                     float x = offset + 1.0F;
                     float y = 4.0F;
                     StringFormat drawFormat = new StringFormat();
                     drawFormat.FormatFlags = StringFormatFlags.FitBlackBox;
                     g.DrawString(drawString, drawFont, drawBrush, x, y, drawFormat);
+
+                    if (showBytes)
+                    {
+                        gString = ShowBytes(stages[stageIdx++]);
+                        gFormat = new StringFormat();
+                        gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                        g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
+                    }
+
+                    offset += ws;
                 }
-                bitmaps.Add(new Bitmap(mergeimg, Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT));
-                gifStartImage = new Bitmap(mergeimg, Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT);
             }
 
+            bitmaps.Add(new Bitmap(mergeimg, Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT));
+            gifStartImage = new Bitmap(mergeimg, Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT);
+
             #region commented out animated gif encoder
-            //TimeSpan ts = new TimeSpan(0, 0, 0, 0, 125);
-            //GifEncoder gifAnimEncoder = new GifEncoder(bitmaps.ToArray(), 1, ts);
-            //Bitmap animGif = new Bitmap(gifAnimEncoder._memoryStream, false);
-            //return animGif;
-            // animGif.Save("H:\\tmp\\" + DateTime.Now.ToString("yyyy-MM-DD_hhmmss") + ".gif");
-            // gifAnimEncoder.Dispose();
+            using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(gifStartImage))
+            {
+                if (showBytes)
+                {
+                    gString = stages[stageIdx++].ToString();
+                    gFormat = new StringFormat();
+                    gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                    g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
+                }
+
+                Color scol = ColorTranslator.FromHtml("#809070");
+                string sString = this.PipeString;
+                Font sFont = new Font("Microsoft Sans Serif", 11, FontStyle.Regular);
+                SolidBrush sBrush = new SolidBrush(scol);
+                float sx = 570.0F;
+                float sy = 70.5F;
+                StringFormat sFormat = new StringFormat();
+                sFormat.FormatFlags = StringFormatFlags.DisplayFormatControl;
+                g.DrawString(sString, sFont, sBrush, sx, sy, sFormat);
+            }
             #endregion commented out animated gif encoder
 
             return gifStartImage;
@@ -1118,29 +1329,46 @@ namespace EU.CqrXs.Crypt.Cipher
         /// GenerateDecryptPipeImage generates an image for decrypt symmetric cipher pipeline 
         /// </summary>
         /// <returns><see cref="Image">the image</see></returns>
-        public virtual Image GenerateDecryptPipeImage()
+        public virtual Image GenerateDecryptPipeImage(bool showBytes = false)
         {
             System.Drawing.Bitmap mergeimg = new Bitmap(Properties.Resource.BlankDecrypt_640x108, new Size(Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT)), ximage;
             // mergeimg = new Bitmap(Constants.PIPE_IMG_WIDTH,  Constants.PIPE_IMG_HEIGHT);
-            string bmpName = "";
+            string bmpName = ""; stageIdx = 0;
+            Color gcol = ColorTranslator.FromHtml("#aceace");
+            Font gFont = new Font("Microsoft Sans Serif", 10, FontStyle.Regular);
+            SolidBrush gBrush = new SolidBrush(gcol);
+            StringFormat gFormat = new StringFormat();
+            gFormat.FormatFlags = StringFormatFlags.NoWrap;
+            float gy = 93.5F;
+            string gString = "";
+            int w = Constants.PIPE_IMG_WIDTH_OFFSET, offset = 0, startset = 0;
+            int ws = Constants.PIPE_IMG_WIDTH_OFFSET_START_END;
             using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(mergeimg))
-            {
-                int w = Constants.PIPE_IMG_WIDTH_OFFSET, offset = 0, startset = 0;
+            {                
                 if (this.EncodeType != EU.CqrXs.Crypt.EnDeCoding.EncodingType.None)
                 {
                     w = Constants.PIPE_IMG_WIDTH_OFFSET;
-                    ximage = new Bitmap(Properties.Resource.encoding_right_0, new Size(64, 64));
-                    g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, w, 64));
+                    ximage = new Bitmap(Properties.Resource.encoding_right_0, new Size(ws, 64));
+                    g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, ws, 64));
                     string drawString = this.EncodeType.ToString();
                     Font drawFont = new Font("Microsoft Sans Serif", 12, FontStyle.Regular);
                     SolidBrush drawBrush = new SolidBrush(ColorTranslator.FromHtml("#fa0ade"));
-                    float x = offset + 1F;
-                    float y = 86F;
+                    float x = offset + 0.5F;
+                    float y = 2.5F;
                     StringFormat drawFormat = new StringFormat();
                     drawFormat.FormatFlags = StringFormatFlags.FitBlackBox;
                     g.DrawString(drawString, drawFont, drawBrush, x, y, drawFormat);
-                    offset += w;
-                    startset += w;
+
+                    if (showBytes)
+                    {
+                        gString = ShowBytes(stages[stageIdx++]);
+                        gFormat = new StringFormat();
+                        gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                        g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
+                    }
+
+                    offset += ws;
+                    startset += ws;
                 }
 
                 for (int i = 0; (i < this.OutPipe.Length); i++)
@@ -1152,15 +1380,24 @@ namespace EU.CqrXs.Crypt.Cipher
                     char ch = cipher.GetCipherChar();
                     bmpName = $"arrow_right-{r:x1}";
                     if (cipher.IsStreamCipher())
-                        bmpName = $"Arrow_Sharp_Right_{r:x1}";
+                        bmpName = $"Arrow_Sharp_Right_{i:x1}";
                     if (cipher.IsAeadCipher())
-                        bmpName = $"Arrow_Composed_Right_{r:x1}";
+                        bmpName = $"AeadArrow{i:x1}";
                     if (cipher.IsWrapCipher())
-                        bmpName = "WrapKeyRfc3394";
+                        bmpName = $"WrapArrow{i:x1}";
 
                     object obj = Properties.Resource.ResourceManager.GetObject(bmpName, CultureInfo.CurrentCulture);
                     ximage = new Bitmap(((System.Drawing.Bitmap)(obj)), new Size(64, 64));
                     g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, w, 64));
+
+                    if (showBytes)
+                    {
+                        gString = ShowBytes(stages[stageIdx++]); ;
+                        gFormat = new StringFormat();
+                        gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                        g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
+                    }
+
                     offset += w;
                 }
 
@@ -1171,22 +1408,20 @@ namespace EU.CqrXs.Crypt.Cipher
                     int r = Constants.PIPE_REVERSE_FROM - i;
                     Color color = (i < 4) ? ColorTranslator.FromHtml("#2200aa") : ColorTranslator.FromHtml("#0000dd");
                     string drawString = this.OutPipe[i].ToString();
-                    Font drawFont = new Font("Microsoft Sans Serif", 12, FontStyle.Regular);
+                    Font drawFont = new Font("Microsoft Sans Serif", 11, FontStyle.Regular);
                     SolidBrush drawBrush = new SolidBrush(color);
                     float x = offset + 2.0F;
                     float y = 1.5F + ((i % 4) * 23.0F);
                     switch (i)
                     {
-                        case 0: y = 1F; break;
-                        case 1: x = offset - 1.0F; y = 84F; break;
+                        case 0: y = 1.5F; y = 2.5F; break;
+                        case 1: x = offset - 1.0F; y = 79F; break;
                         case 2: x = offset - 1.5F; y = 1F; break;
-                        case 3: x = offset - 2.0F; y = 86F; break;
+                        case 3: x = offset - 2.0F; y = 79F; break;
                         case 4: x = offset - 2.5F; y = 2F; break;
-                        case 5: x = offset - 3.0F; y = 84F; break;
-                        case 6: x = offset - 3.5F; y = 2F; break;
-                        case 7:
-                            x = offset - 4.0F; y = 76F;
-                            drawFont = new Font("Microsoft Sans Serif", 12, FontStyle.Bold); break;
+                        case 5: x = offset - 3.0F; y = 79F; break;
+                        case 6: x = offset - 3.5F; y = 1.0F; break;
+                        case 7: x = offset - 4.0F; y = 79F; break;
                         default: y = 1F + ((i % 4) * 23.0F); break;
                     }
                     StringFormat drawFormat = new StringFormat();
@@ -1195,11 +1430,10 @@ namespace EU.CqrXs.Crypt.Cipher
                     offset += w;
                 }
 
-                if (this.ZType != EU.CqrXs.Zip.ZipType.None)
+                if (this.ZType != ZipType.None)
                 {
-                    w = Constants.PIPE_IMG_WIDTH_OFFSET;
-                    ximage = new Bitmap(Properties.Resource.compress_right_end_0, new Size(64, 64));
-                    g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, w, 64));
+                    ximage = new Bitmap(Properties.Resource.compress_right_end_0, new Size(ws, 64));
+                    g.DrawImage(ximage, new System.Drawing.Rectangle(offset, 20, ws, 64));
                     string drawString = this.ZType.GetUnzipString();
                     Font drawFont = new Font("Microsoft Sans Serif", 12, FontStyle.Regular);
                     SolidBrush drawBrush = new SolidBrush(ColorTranslator.FromHtml("#fa0ade"));
@@ -1208,21 +1442,63 @@ namespace EU.CqrXs.Crypt.Cipher
                     StringFormat drawFormat = new StringFormat();
                     drawFormat.FormatFlags = StringFormatFlags.FitBlackBox;
                     g.DrawString(drawString, drawFont, drawBrush, x, y, drawFormat);
-                    offset += w;
+
+                    if (showBytes)
+                    {
+                        gString = ShowBytes(stages[stageIdx++]);
+                        gFormat = new StringFormat();
+                        gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                        g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
+                    }
+
+                    offset += ws;
                 }
+
+                #region comment    
+                if (showBytes)
+                {
+                    gString = ShowBytes(stages[stageIdx++]);
+                    gFormat = new StringFormat();
+                    gFormat.FormatFlags = StringFormatFlags.NoWrap;
+                    g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
+                }
+
+                Color scol = ColorTranslator.FromHtml("#809070");
+                string sString = this.PipeString;
+                Font sFont = new Font("Microsoft Sans Serif", 11, FontStyle.Regular);
+                SolidBrush sBrush = new SolidBrush(scol);
+                float sx = 570.0F;
+                float sy = 70.5F;
+                StringFormat sFormat = new StringFormat();
+                sFormat.FormatFlags = StringFormatFlags.DisplayFormatControl;
+                g.DrawString(sString, sFont, sBrush, sx, sy, sFormat);
+                #endregion comment
+
             }
 
             return mergeimg;
         }
 
+#pragma warning restore CA1416 // Validate platform compatibility
+
         #endregion graphics bmp creation
 
-        #region old code out commented
-        //public static CipherEnum SymmCipherToCipher(SymmCipherEnum sCipher)
-        //{
-        //    return sCipher.ToCipherEnum();
-        //}
-        #endregion old code out commented
+        public static string ShowBytes(long len)
+        {
+            string bytestring = len.ToString();
+            if (len > 4194304)
+            {
+                long mblen = (long)(len / (1024 * 1024));
+                bytestring = mblen.ToString() + " KB";
+            }
+            else if (len > 8192)
+            {
+                long kblen = (long)(len / 1024);
+                bytestring = kblen.ToString() + " KB";
+            }
+
+            return bytestring;
+        }
 
     }
 

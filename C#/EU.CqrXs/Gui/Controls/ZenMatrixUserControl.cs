@@ -1,4 +1,4 @@
-﻿using EU.CqrXs.Crypt.Cipher.Symmetric;
+﻿using EU.CqrXs.Crypt.Cipher.Block;
 using EU.CqrXs.Crypt.Hash;
 using System.ComponentModel;
 

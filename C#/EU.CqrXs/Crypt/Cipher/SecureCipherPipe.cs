@@ -1,13 +1,17 @@
 ﻿using EU.CqrXs.Crypt.Cipher.Aead;
-using EU.CqrXs.Crypt.Cipher.Symmetric;
+using EU.CqrXs.Crypt.Cipher.Asymmetric;
+using EU.CqrXs.Crypt.Cipher.Block;
+using EU.CqrXs.Crypt.Cipher.Stream;
 using EU.CqrXs.Crypt.Cipher.Wrap;
 using EU.CqrXs.Crypt.EnDeCoding;
 using EU.CqrXs.Crypt.Hash;
 using EU.CqrXs.Util;
 using EU.CqrXs.Zip;
 using Newtonsoft.Json;
+using Org.BouncyCastle.Bcpg.Sig;
 using Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Crypto.Parameters;
+using Org.BouncyCastle.Tls;
 using System.Text;
 
 namespace EU.CqrXs.Crypt.Cipher
@@ -49,7 +53,7 @@ namespace EU.CqrXs.Crypt.Cipher
         /// </summary>
         private static readonly KeyHash[] secureHashes = {
             KeyHash.BCrypt,     // KeyHash.CShake, KeyHash.Dstu7564,
-            KeyHash.MD5, 
+            KeyHash.MD5,
             KeyHash.Hex,        // KeyHash.Oct, 
             KeyHash.OpenBSDCrypt,
             KeyHash.SCrypt,     // KeyHash.Sha1,
@@ -59,19 +63,19 @@ namespace EU.CqrXs.Crypt.Cipher
         };
 
         protected string cipherKeyHash; // this is the hash of the user key, e.g. email address, which is used to generate the pipe and the keys for each stage in pipe
-      
-        
+
+
         public new string PipeFullExtension
         {
             get
             {
                 string miniPipe = (InPipe == null || InPipe.Length == 0) ? "" : "." + CMode2.ToString() + "." + PipeString;
-                    // (InPipe == null || InPipe.Length == 0) ? "" : "." + PipeString;
+                // (InPipe == null || InPipe.Length == 0) ? "" : "." + PipeString;
                 string miniPipeExt = zType.GetZipTypeExtension() + miniPipe + encodeType.GetEnCodingExtension();
                 return miniPipeExt;
             }
         }
-        
+
 
         #endregion fields and properties
 
@@ -161,7 +165,7 @@ namespace EU.CqrXs.Crypt.Cipher
         {
             // What ever is entered here as parameter, maxpipe has to be not greater Constants.PIPE_MAX_LEN, because of no such agency
             maxpipe = (maxpipe > Constants.PIPE_MAX_LEN) ? Constants.PIPE_MAX_LEN : maxpipe; // if somebody wants more, he/she/it gets less
-           
+
             includeStremCiphers = otherCiphers;
             int modulo = (otherCiphers) ?
                 Constants.PIPE_STREAM_AUTO_MODULO_MAX :
@@ -177,16 +181,18 @@ namespace EU.CqrXs.Crypt.Cipher
                 if (hashBytes.Contains(cb) && otherCiphers)
                     cb = (byte)((int)(cb + Math.Pow(2, i) + keyBytes.Length) % modulo);
 
-                bool addCipherToPUpe = (Constants.PIPE_BUILD_MULTI_SAME_CIPHERS || 
+                bool addCipherToPUpe = (Constants.PIPE_BUILD_MULTI_SAME_CIPHERS ||
                     (maxpipe < 0x16 && !hashBytes.Contains(cb)));
                 if (addCipherToPUpe && pipeList.Count < maxpipe + 1)
                 {
-                    if (!hashBytes.Contains(cb)) 
-                        hashBytes.Add(cb);                 
-                                        
+                    if (!hashBytes.Contains(cb))
+                        hashBytes.Add(cb);
+
                     CipherEnum cipherEnm = CipherEnumExtensions.ByteCipherDict[cb];
                     pipeList.Add(cipherEnm);
 
+                    Area23Log.LogOriginMsg("SecureCipherPipe",
+                        "keybyts[" + i + "]=" + keyBytes[i] + " byte cb = " + (int)cb + " CipherEnum: " + cipherEnm, 2);
                     if (!Constants.NOLog)
                         Console.Out.WriteLine("keybyts[" + i + "]=" + keyBytes[i] + " byte cb = " + (int)cb + " CipherEnum: " + cipherEnm);
                     j++;
@@ -215,7 +221,7 @@ namespace EU.CqrXs.Crypt.Cipher
         {
             cipherKeyHash = keyHash;
             cipherKey = cipherKeyHash;
-            cipherHash = "";            
+            cipherHash = "";
         }
 
         /// <summary>
@@ -231,7 +237,7 @@ namespace EU.CqrXs.Crypt.Cipher
             cipherHash = "";
         }
 
-        
+
         public SecureCipherPipe(CipherPipe ciphPipe) : this()
         {
             if (ciphPipe != null)
@@ -311,72 +317,75 @@ namespace EU.CqrXs.Crypt.Cipher
                 throw new ArgumentNullException("seretkey");
 
             CryptParams cpParams = new CryptParams(cipherAlgo, secretKey, secretKey) { CMode2 = cmode2 };
-            byte[] encryptBytes = inBytes;           
+            byte[] encryptBytes = inBytes;
+            Area23Log.LogOriginMsg("SecureCipherPipe", $"Encrypt algo is {cipherAlgo} ", 2);
 
             switch (cipherAlgo)
             {
                 case CipherEnum.AesNet:
-                    AesNet aesNet = new AesNet(cpParams);
-                    encryptBytes = aesNet.Encrypt(inBytes);
+                    encryptBytes = new Block.AesNet(cpParams).Encrypt(inBytes);
                     break;
                 case CipherEnum.Des3Net:
-                    Des3Net des3 = new Des3Net(cpParams);
-                    encryptBytes = des3.Encrypt(inBytes);
+                    encryptBytes = new Block.Des3Net(cpParams).Encrypt(inBytes);
                     break;
                 case CipherEnum.Rsa:
-                    AsymmetricCipherKeyPair keyPair = Asymmetric.Rsa.GetRsaKeyPair(Constants.RSA_PUB, Constants.RSA_PRV);
                     // encryptBytes = Asymmetric.Rsa.Encrypt(inBytes, keyPair);
-                    encryptBytes = Asymmetric.Rsa.EncryptWithPrivate(inBytes, keyPair);
+                    encryptBytes = Asymmetric.Rsa.EncryptWithPrivate(inBytes,
+                        Asymmetric.Rsa.GetRsaKeyPair(Constants.RSA_PUB, Constants.RSA_PRV));
                     break;
                 case CipherEnum.ZenMatrix:
-                    encryptBytes = (new ZenMatrix(secretKey, secretKey, false)).Encrypt(inBytes, true);
+                    encryptBytes = (new Block.ZenMatrix(secretKey, secretKey, false)).Encrypt(inBytes, true);
                     break;
                 case CipherEnum.ZenMatrix2:
-                     encryptBytes = (new ZenMatrix2(secretKey, secretKey, false)).Encrypt(inBytes);
-                    break;
-
-                case CipherEnum.ChaCha:
-                case CipherEnum.ChaCha7539:
-                case CipherEnum.XChaCha20:                    
-                case CipherEnum.Salsa20:
-                case CipherEnum.XSalsa20:
-                case CipherEnum.HC128:
-                case CipherEnum.HC256:
-                case CipherEnum.RC4:
-                case CipherEnum.Isaac:
-                case CipherEnum.Vmpc:
-                case CipherEnum.VmpcKsa3:
-                    cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
-                    encryptBytes = new StreamCipherBC(cpParams, true).Encrypt(inBytes);
+                    encryptBytes = (new Block.ZenMatrix2(secretKey, secretKey, false)).Encrypt(inBytes);
                     break;
 
                 case CipherEnum.AesCcm:
                 case CipherEnum.AesGcm:
                 case CipherEnum.Ascon:
+                case CipherEnum.AsconAead128:
                 case CipherEnum.ChachaPoly:
-                    cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
-                    encryptBytes = AeadCipher.Encrypt(cipherAlgo, cpParams.CipherParameters, inBytes);
-                    break;
-                
-                case CipherEnum.AesWrapPad:
-                case CipherEnum.Des3Wrap:
-                case CipherEnum.SeedWrap:
-                case CipherEnum.Rfc3394Wrap:
-                    cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
-                    encryptBytes = WrapCipher.Encrypt(cipherAlgo, cpParams.CipherParameters, inBytes);
+                // case CipherEnum.Ff3_1Fpe: 
+                    encryptBytes = new Aead.AeadCipher(cpParams, true).Encrypt(inBytes);
                     break;
 
+                case CipherEnum.AesWrapPad:
+                case CipherEnum.AriaWrapPad:
+                case CipherEnum.CamelliaWrap:
+                case CipherEnum.Des3Wrap:
+                case CipherEnum.DstuWrap:
+                case CipherEnum.RC2Wrap:
+                case CipherEnum.Rfc3211Wrap:
+                case CipherEnum.Rfc3394Wrap:
+                case CipherEnum.Rfc5649Wrap:
+                case CipherEnum.SeedWrap:
+                    encryptBytes =  new Wrap.WrapCipher(cpParams, true).Encrypt(inBytes);
+                    break;
+
+
+                case CipherEnum.ChaCha:
+                case CipherEnum.ChaCha7539:
+                case CipherEnum.HC128:
+                case CipherEnum.HC256:
+                case CipherEnum.Isaac:
+                case CipherEnum.RC4:
+                case CipherEnum.Salsa20:
+                case CipherEnum.Vmpc:
+                case CipherEnum.VmpcKsa3:
+                case CipherEnum.XChaCha20:
+                case CipherEnum.XSalsa20:
+                    encryptBytes = new Stream.StreamCipherBC(cpParams, true).Encrypt(inBytes);
+                    break;
+
+
                 default:
-                    if (cipherAlgo != CipherEnum.XTea)
-                    {
-                        CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
-                        encryptBytes = cryptBounceCastle.Encrypt(inBytes);
-                    }
-                    else
-                    {
-                        BlockCipherBC bbc = new BlockCipherBC(cpParams, true);
-                        encryptBytes = bbc.Encrypt(inBytes);
-                    }                    
+                    // if (cipherAlgo == CipherEnum.XTea)
+                    // {
+                    //     CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
+                    //     encryptBytes = cryptBounceCastle.Encrypt(inBytes);
+                    // }
+                    // else
+                    encryptBytes = new BlockCipherBC(cpParams, true).Encrypt(inBytes);
                     break;
             }
 
@@ -401,76 +410,79 @@ namespace EU.CqrXs.Crypt.Cipher
             byte[] decryptBytes = cipherBytes;
             byte[] hashbytes = new byte[8];
             byte[] hashed = System.Text.Encoding.UTF8.GetBytes(secretKey);
+            Area23Log.LogOriginMsg("CipherPipe", $"Decrypt algo is {cipherAlgo} ", 2);
 
             switch (cipherAlgo)
             {
                 case CipherEnum.AesNet:
-                    AesNet aesNet = new AesNet(cpParams);
-                    decryptBytes = aesNet.Decrypt(cipherBytes);
+                    decryptBytes = new Block.AesNet(cpParams).Decrypt(cipherBytes);
                     break;
                 case CipherEnum.Des3Net:
-                    Des3Net des3 = new Des3Net(cpParams);
-                    decryptBytes = des3.Decrypt(cipherBytes);
+                    decryptBytes = new Block.Des3Net(cpParams).Decrypt(cipherBytes);
                     break;
                 case CipherEnum.Rsa:
-                    AsymmetricCipherKeyPair keyPair = Asymmetric.Rsa.GetRsaKeyPair(Constants.RSA_PUB, Constants.RSA_PRV);
                     // decryptBytes = Asymmetric.Rsa.DecryptWithPrivate(cipherBytes, keyPair);
-                    decryptBytes = Asymmetric.Rsa.Decrypt(cipherBytes, keyPair);
+                    decryptBytes = Asymmetric.Rsa.Decrypt(cipherBytes,
+                        Asymmetric.Rsa.GetRsaKeyPair(Constants.RSA_PUB, Constants.RSA_PRV));
                     break;
                 case CipherEnum.ZenMatrix:
-                    decryptBytes = (new ZenMatrix(secretKey, secretKey, false)).Decrypt(cipherBytes);
+                    decryptBytes = (new Block.ZenMatrix(secretKey, secretKey, false)).Decrypt(cipherBytes);
                     break;
                 case CipherEnum.ZenMatrix2:
-                    decryptBytes = (new ZenMatrix2(secretKey, secretKey, false)).Decrypt(cipherBytes);
-                    break;
-
-                case CipherEnum.ChaCha:
-                case CipherEnum.ChaCha7539:
-                case CipherEnum.XChaCha20:
-                case CipherEnum.Salsa20:
-                case CipherEnum.XSalsa20:
-                case CipherEnum.HC128:
-                case CipherEnum.HC256:
-                case CipherEnum.RC4:
-                case CipherEnum.Isaac:
-                case CipherEnum.Vmpc:
-                case CipherEnum.VmpcKsa3:
-                    cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
-                    decryptBytes = new StreamCipherBC(cpParams, false).Decrypt(cipherBytes);
+                    decryptBytes = (new Block.ZenMatrix2(secretKey, secretKey, false)).Decrypt(cipherBytes);
                     break;
 
                 case CipherEnum.AesCcm:
                 case CipherEnum.AesGcm:
                 case CipherEnum.Ascon:
+                case CipherEnum.AsconAead128:
                 case CipherEnum.ChachaPoly:
-                    cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
-                    decryptBytes = AeadCipher.Decrypt(cipherAlgo, cpParams.CipherParameters, cipherBytes);
-                    break;
-                
-                case CipherEnum.AesWrapPad:
-                case CipherEnum.Des3Wrap:
-                case CipherEnum.SeedWrap:
-                case CipherEnum.Rfc3394Wrap:
-                    cpParams = new CryptParams(cipherAlgo, secretKey, secretKey);
-                    decryptBytes = WrapCipher.Decrypt(cipherAlgo, cpParams.CipherParameters, cipherBytes);
+                // case CipherEnum.Ff3_1Fpe: 
+                    decryptBytes =  new Aead.AeadCipher(cpParams, false).Decrypt(cipherBytes);
                     break;
 
+                case CipherEnum.AesWrapPad:
+                case CipherEnum.AriaWrapPad:
+                case CipherEnum.CamelliaWrap:
+                case CipherEnum.Des3Wrap:
+                case CipherEnum.DstuWrap:
+                case CipherEnum.RC2Wrap:
+                case CipherEnum.Rfc3211Wrap:
+                case CipherEnum.Rfc3394Wrap:
+                case CipherEnum.Rfc5649Wrap:
+                case CipherEnum.SeedWrap:
+                    decryptBytes = new Wrap.WrapCipher(cpParams, false).Decrypt(cipherBytes);                    
+                    break;
+
+
+                case CipherEnum.ChaCha:
+                case CipherEnum.ChaCha7539:
+                case CipherEnum.HC128:
+                case CipherEnum.HC256:
+                case CipherEnum.Isaac:
+                case CipherEnum.RC4:
+                case CipherEnum.Salsa20:
+                case CipherEnum.Vmpc:
+                case CipherEnum.VmpcKsa3:
+                case CipherEnum.XChaCha20:
+                case CipherEnum.XSalsa20:
+                    decryptBytes = new Stream.StreamCipherBC(cpParams, false).Decrypt(cipherBytes);
+                    break;
+
+
                 default:
-                    if (cipherAlgo != CipherEnum.XTea)
-                    {
-                        CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
-                        decryptBytes = cryptBounceCastle.Decrypt(cipherBytes);
-                    }
-                    else
-                    {
-                        BlockCipherBC bbc = new BlockCipherBC(cpParams, false);
-                        decryptBytes = bbc.Decrypt(cipherBytes);
-                    }                    
+                    // if (cipherAlgo == CipherEnum.XTea)
+                    // {
+                    //     CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
+                    //     decryptBytes = cryptBounceCastle.Decrypt(cipherBytes);
+                    // }
+                    // else
+                    decryptBytes = new BlockCipherBC(cpParams, false).Decrypt(cipherBytes);
                     break;
             }
 
 
-            return EnDeCodeHelper.GetBytesTrimNulls(decryptBytes);
+            return decryptBytes; // return EnDeCodeHelper.GetBytesTrimNulls(decryptBytes);
         }
 
 
@@ -615,15 +627,16 @@ namespace EU.CqrXs.Crypt.Cipher
                 cipherKeyHash = cipherKeyHash.Substring(0, 32);
             CMode2 = cmode2;
 
-            int merry = 0;            
+            int merry = 0;
             byte[] encryptedBytes = new byte[inBytes.Length];
             foreach (CipherEnum cipher in InPipe)
             {
                 string cipherHashKey = secureHashes[merry % (this.inPipe.Length)].Hash(cipherKeyHash);
-                if ((++merry) > ((this.inPipe.Length) -1)) merry = 0;
+                if ((++merry) > ((this.inPipe.Length) - 1)) merry = 0;
 
                 encryptedBytes = EncryptBytesFast(inBytes, cipher, cipherHashKey, CMode2);
                 inBytes = encryptedBytes;
+                stages[stageIdx++] = encryptedBytes.LongLength;
             }
 
             return encryptedBytes;
@@ -651,11 +664,12 @@ namespace EU.CqrXs.Crypt.Cipher
             byte[] decryptedBytes = new byte[cipherBytes.Length];
             foreach (CipherEnum cipher in OutPipe)
             {
-                string cipherHashKey = secureHashes[merry % (this.inPipe.Length)].Hash(cipherKeyHash);                
+                string cipherHashKey = secureHashes[merry % (this.inPipe.Length)].Hash(cipherKeyHash);
                 if ((--merry) < 0) merry = this.inPipe.Length - 1;
 
                 decryptedBytes = DecryptBytesFast(cipherBytes, cipher, cipherHashKey, cmode2);
                 cipherBytes = decryptedBytes;
+                stages[stageIdx++] = decryptedBytes.LongLength;
             }
 
             return decryptedBytes;
@@ -674,16 +688,20 @@ namespace EU.CqrXs.Crypt.Cipher
             cipherKeyHash = (string.IsNullOrEmpty(cryptKey)) ? cipherKeyHash : cryptKey;
 
             // Transform string to bytes
-            // byte[] inBytes = EnDeCodeHelper.GetBytesFromString(inString);
             byte[] inBytes = System.Text.Encoding.UTF8.GetBytes(inString);
+            stageIdx = 0;
+            stages[stageIdx++] = inBytes.LongLength;
+
             // zip if requested
             byte[] zippedBytes = (ZType != ZipType.None) ? ZType.Zip(inBytes) : inBytes;
+            stages[stageIdx++] = zippedBytes.LongLength;
 
             // now encrypt with pipe
             byte[] encryptedBytes = MerryGoRoundEncrpyt(zippedBytes, cipherKeyHash, CMode2);
 
             // Encode pipes by encodingType, e.g. base64, uu, hex16, ...
             string encrypted = encodeType.GetEnCoder().Encode(encryptedBytes);
+            stages[stageIdx++] = encrypted.Length;
 
             return encrypted;
         }
@@ -701,16 +719,19 @@ namespace EU.CqrXs.Crypt.Cipher
 
             cipherKeyHash = (string.IsNullOrEmpty(cryptKey)) ? cipherKeyHash : cryptKey;
 
+            stageIdx = 0;
+            stages[stageIdx++] = cryptedEncodedMsg.Length;
             // Decoded encoded bytes first, if necessary
             byte[] cipherBytes = (encodeType != EncodingType.None) ?
                 encodeType.GetEnCoder().Decode(cryptedEncodedMsg) :
                 System.Text.Encoding.UTF8.GetBytes(cryptedEncodedMsg);
-
+            stages[stageIdx++] = cipherBytes.LongLength;
 
             // perform multi crypt pipe stages
             byte[] intermediatBytes = DecrpytRoundGoMerry(cipherBytes, cipherKeyHash, CMode2);
             // Unzip after all, if it's necessary
             byte[] decryptedBytes = (ZType != ZipType.None) ? ZType.Unzip(intermediatBytes) : intermediatBytes;
+            stages[stageIdx++] = decryptedBytes.LongLength;
 
             string decrypted = System.Text.Encoding.UTF8.GetString(decryptedBytes);
 
@@ -727,8 +748,13 @@ namespace EU.CqrXs.Crypt.Cipher
             cipherKeyHash = (string.IsNullOrEmpty(secretKey)) ? cipherKeyHash : secretKey;
             CMode2 = cmode2;
 
+            stageIdx = 0;
+            stages[stageIdx++] = inBytes.LongLength;
+
             // zip if requested
-            byte[] zippedBytes = zType.Zip(inBytes);
+            byte[] zippedBytes = (ZType != ZipType.None) ? ZType.Zip(inBytes) : inBytes;
+            stages[stageIdx++] = zippedBytes.LongLength;
+
             // encrypt in a marry go round way
             return MerryGoRoundEncrpyt(zippedBytes, cipherKeyHash, cmode2);
         }
@@ -739,10 +765,14 @@ namespace EU.CqrXs.Crypt.Cipher
             cipherKeyHash = (string.IsNullOrEmpty(secretKey)) ? cipherKeyHash : secretKey;
             CMode2 = cmode2;
 
+            stageIdx = 0;
+            stages[stageIdx++] = cipherBytes.LongLength;
             // perform multi crypt pipe stages
             byte[] intermediatBytes = DecrpytRoundGoMerry(cipherBytes, cipherKeyHash, cmode2);
+            
             // Unzip after if necessary
             byte[] decryptedBytes = ZType.Unzip(intermediatBytes);
+            stages[stageIdx++] = decryptedBytes.LongLength;
 
             return decryptedBytes;
         }
@@ -750,33 +780,47 @@ namespace EU.CqrXs.Crypt.Cipher
 
         public virtual byte[] EncryptEncodeBytes(byte[] inBytes, string secretKey, CipherMode2 cmode2)
         {
-            cipherKeyHash = (string.IsNullOrEmpty(secretKey)) ? cipherKeyHash : secretKey;            
+            cipherKeyHash = (string.IsNullOrEmpty(secretKey)) ? cipherKeyHash : secretKey;
             CMode2 = cmode2;
+
+            stageIdx = 0;
+            stages[stageIdx++] = inBytes.LongLength;
 
             // zip if requested
             byte[] zippedBytes = (ZType != ZipType.None) ? ZType.Zip(inBytes) : inBytes;
+            stages[stageIdx++] = zippedBytes.LongLength;
+
             // now encrypt with pipe
             byte[] outBytes = MerryGoRoundEncrpyt(zippedBytes, cipherKeyHash, CMode2);
             // encode after encryption pipe
             if (encodeType == EncodingType.None)
                 return outBytes;
 
-            return System.Text.Encoding.UTF8.GetBytes(encodeType.GetEnCoder().Encode(outBytes));
+            byte[] encryptEncodedBytes = System.Text.Encoding.UTF8.GetBytes(encodeType.GetEnCoder().Encode(outBytes));
+            stages[stageIdx++] = encryptEncodedBytes.LongLength;
+
+            return encryptEncodedBytes;
         }
 
         public virtual byte[] DecodeDecrpytBytes(byte[] encodedBytes, string secretKey, CipherMode2 cmode2)
         {
-            cipherKeyHash = (string.IsNullOrEmpty(secretKey)) ? cipherKeyHash : secretKey;            
+            cipherKeyHash = (string.IsNullOrEmpty(secretKey)) ? cipherKeyHash : secretKey;
             CMode2 = cmode2;
+
+            stageIdx = 0;
+            stages[stageIdx++] = encodedBytes.LongLength;
 
             // Decoded encoded bytes first, if necessary
             byte[] cipherBytes = (encodeType != EncodingType.None) ?
                 encodeType.GetEnCoder().Decode(System.Text.Encoding.UTF8.GetString(encodedBytes)) :
                 encodedBytes;
+            stages[stageIdx++] = cipherBytes.LongLength;
+
             // perform multi crypt pipe stages
             byte[] intermediatBytes = DecrpytRoundGoMerry(cipherBytes, cipherKeyHash, CMode2);
             // Unzip after all, if it's necessary
             byte[] decryptedBytes = (ZType != ZipType.None) ? ZType.Unzip(intermediatBytes) : intermediatBytes;
+            stages[stageIdx++] = decryptedBytes.LongLength;
 
             return decryptedBytes;
         }

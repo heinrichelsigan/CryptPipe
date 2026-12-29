@@ -11,6 +11,8 @@ package eu.cqrxs.crypt.cipher;
 // import androidx.core.content.res.TypedArrayUtils;
 
 // import com.google.common.primitives.Bytes;
+import eu.cqrxs.crypt.cipher.aead.AeadCipherEnum;
+import eu.cqrxs.crypt.cipher.wrap.WrapCipherEnum;
 import eu.cqrxs.crypt.encoding.EncodeEnum;
 import eu.cqrxs.crypt.encoding.Hex16Coder;
 import eu.cqrxs.crypt.hash.KeyHash;
@@ -64,29 +66,47 @@ public class CryptHelper {
         return byteBuffer.array();
     }
 
-
-
-    public static byte[] fillWithZeros(byte[] bytes, int length) {
+    public static byte[] setAllZeros(byte[] bytes, int length)  {
         bytes = new byte[length];
         for (int i = 0; i<length; i++)
             bytes[i++] = (byte)0x0;
         return bytes;
     }
 
-    public static byte[] stretchCutToLength(byte[] bytes, int length)  {
+
+    public static byte[] fillWithZeros(byte[] bytes, int length) {
         byte[] outBytes = new byte[length];
         if (bytes == null || bytes.length == 0)
-            return (CryptHelper.fillWithZeros(outBytes, length));
+            return (CryptHelper.setAllZeros(outBytes, length));
         while (bytes.length < length) {
             int deltalen = length - bytes.length;
-			byte[] deltaBytes = new byte[deltalen];
-			deltaBytes = CryptHelper.fillWithZeros(deltaBytes, deltalen);
-			bytes = CryptHelper.tarBytes(bytes, deltaBytes);			
-		}
+            byte[] deltaBytes = new byte[deltalen];
+            deltaBytes = CryptHelper.setAllZeros(deltaBytes, deltalen);
+            bytes = CryptHelper.tarBytes(bytes, deltaBytes);
+        }
         System.arraycopy(bytes, 0, outBytes, 0, length);
 
         return outBytes;
     }
+
+    public static byte[] stretchCutToLength(byte[] bytes, int length)  {
+        return CryptHelper.fillWithZeros(bytes, length);
+    }
+
+
+	/**
+     * isNullByteArray
+     * @param bytes
+     * @return true, if byte array is null or length is 0 or byte array only contains (byte)0
+     */
+	public static boolean isNullByteArray(byte[] bytes) {
+		if (bytes == null || bytes.length == 0) return true;
+		for (int i = 0; i < bytes.length; i++) {
+			if (bytes[i] != (byte)0)
+				return false;
+		}
+		return true;
+	}
 
 
     /**
@@ -269,15 +289,15 @@ public class CryptHelper {
         * @param keyLen total length of new generated key bytes
         * @return user key hash bytes
         */
-        public static byte[] getUserKeyBytes(String key, String keyHash, int keyLen)  {
-            if (key == null || key.length() == 0)
-                throw new IllegalArgumentException("key");
+    public static byte[] getUserKeyBytes(String key, String keyHash, int keyLen)  {
+        if (key == null || key.length() == 0)
+            throw new IllegalArgumentException("key");
 
-            byte[] keyBytes = key.getBytes(Charset.forName("UTF-8"));
-            byte[] hashBytes  = keyHash.getBytes(Charset.forName("UTF-8"));
+        byte[] keyBytes = key.getBytes(Charset.forName("UTF-8"));
+        byte[] hashBytes  = keyHash.getBytes(Charset.forName("UTF-8"));
 
-			return getKeyHashBytes(keyBytes, hashBytes, keyLen);
-		}
+        return getKeyHashBytes(keyBytes, hashBytes, keyLen);
+    }
 
 		/**
 		 * getKeyHashBytes
@@ -342,12 +362,14 @@ public class CryptHelper {
 
         // #endregion GetUserKeyBytes
 
-
+    //region old ParamStruct
+    /*
     public static ParamStruct getKeyIvParams(CipherParameters cipherParams) {
 
         ParamStruct paramS = getKeyIvParams(cipherParams, 0, 0);
         return paramS;
     }
+
 
     public static ParamStruct getKeyIvParams(CipherParameters cipherParams, int keyLen, int ivLen) {
         byte[] keyBytes = new byte[0];
@@ -377,8 +399,45 @@ public class CryptHelper {
             throw new IllegalArgumentException("cipherParams",
                     new Throwable("KeyParameter and/or ParametersWithIV contain a null or empty key or iv."));
 
-
         return paramS;
+    }
+    */
+    //endregion old ParamStruct
+
+    /**
+     * isSymmBlockCipher
+     * @param cipher
+     * @return true, if it's a symmetric block cipher
+     */
+    public static boolean isSymmBlockCipher(CipherEnum cipher)
+    {
+        return ((int)cipher.getValue() < 0x1d);
+    }
+
+    /**
+     * isStreamCipher
+     * @param cipher
+     * @return true, if it's a stream cioher
+     */
+    public static boolean isStreamCipher(CipherEnum cipher) {
+        return (cipher == CipherEnum.ChaCha || cipher == CipherEnum.ChaCha7539 ||
+            cipher == CipherEnum.Salsa20 || cipher == CipherEnum.XChaCha20 ||
+            cipher == CipherEnum.XSalsa20 || cipher == CipherEnum.HC128 ||
+            cipher == CipherEnum.HC256 || cipher == CipherEnum.Isaac ||
+            cipher == CipherEnum.RC4 || cipher == CipherEnum.Vmpc ||
+            cipher == CipherEnum.VmpcKsa3);
+    }
+
+
+    public static boolean isAeadCipher(AeadCipherEnum cipher) {
+        return (cipher == AeadCipherEnum.AesCcm || cipher == AeadCipherEnum.AesGcm ||
+                cipher == AeadCipherEnum.Ascon || cipher == AeadCipherEnum.AsconAead128 ||
+                cipher == AeadCipherEnum.ChachaPoly);
+    }
+
+    public static boolean isWrapCipher(WrapCipherEnum cipher) {
+
+        return (cipher.getName().contains("Wrap") || cipher.getName().contains("wrap"));
     }
 
 
