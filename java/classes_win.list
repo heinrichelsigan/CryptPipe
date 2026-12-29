@@ -13,7 +13,6 @@ META-INF\versions\26\eu\cqrxs\crypt\cipher\CryptHelper.java
 META-INF\versions\26\eu\cqrxs\crypt\cipher\CryptParams.java
 META-INF\versions\26\eu\cqrxs\crypt\cipher\SecureCipherPipe.java
 META-INF\versions\26\eu\cqrxs\crypt\cipher\block\BlockCipherBC.java
-META-INF\versions\26\eu\cqrxs\crypt\cipher\block\CryptBounceCastle.java
 META-INF\versions\26\eu\cqrxs\crypt\cipher\block\JAes.java
 META-INF\versions\26\eu\cqrxs\crypt\cipher\stream\StreamCipherBC.java
 META-INF\versions\26\eu\cqrxs\crypt\cipher\block\ZenMatrix.java
@@ -70,7 +69,6 @@ eu\cqrxs\crypt\cipher\SecureCipherPipe$1.class
 eu\cqrxs\crypt\cipher\SecureCipherPipe.class
 eu\cqrxs\crypt\cipher\block\BlockCipherBC$1.class
 eu\cqrxs\crypt\cipher\block\BlockCipherBC.class
-eu\cqrxs\crypt\cipher\block\CryptBounceCastle.class
 eu\cqrxs\crypt\cipher\block\JAes.class
 eu\cqrxs\crypt\cipher\block\ZenMatrix.class
 eu\cqrxs\crypt\cipher\block\ZenMatrix2.class

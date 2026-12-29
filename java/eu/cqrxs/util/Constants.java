@@ -10,6 +10,9 @@
 
 package eu.cqrxs.util;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Util provides only static fields
  */
@@ -230,6 +233,31 @@ public class Constants {
 	public static boolean DirCreate = false;
 	public static boolean NOLog = false;
 	public static boolean DEBUG = true;
+	public static String KEYS =  Constants.AUTHOR_EMAIL;
+
+	public static void saveKey(String savedKey) {
+		if (savedKey == null && savedKey.isEmpty())
+			return;
+		KEYS = savedKey;
+		/*
+		int cnt = 0;
+        boolean shouldSaveKey = true;
+        List<String> keyList = new ArrayList<String>();
+        for (String s : KEYS) {
+            if (s.equals(savedKey))
+                shouldSaveKey = false;
+            keyList.add(s);
+			cnt++;
+        }
+        if (shouldSaveKey) {
+			keyList.add(savedKey);
+			cnt++;
+		}
+
+		KEYS = keyList.toArray(new String[cnt]);
+	Ü
+		 */
+	}
 
 	/**
 	 * To calculate the octal value of the given decimal number

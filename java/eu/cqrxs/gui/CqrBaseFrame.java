@@ -29,6 +29,7 @@ import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import static javax.swing.JOptionPane.showMessageDialog;
 
 /**
  * class CqrJdFrame is main form for PermAgainCrypt in java
@@ -277,6 +278,13 @@ public class CqrBaseFrame extends JFrame {
 			jLabel_infoMessage.setText(msg);
 	}
 
+	protected  void setWarnMsg(String msg) {
+		Toolkit.getDefaultToolkit().beep();
+		JOptionPane optionPane = new JOptionPane(msg,JOptionPane.WARNING_MESSAGE);
+		JDialog dialog = optionPane.createDialog("Warning!");
+		dialog.setAlwaysOnTop(true);
+		dialog.setVisible(true);
+	}
 
 
 	/**

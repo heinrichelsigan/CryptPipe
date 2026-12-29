@@ -12,6 +12,8 @@
  */
 package eu.cqrxs.net.addr;
 
+import eu.cqrxs.util.DbgWriter;
+
 import java.io.*;
 import java.net.InetAddress;
 import java.net.Socket;
@@ -66,15 +68,63 @@ public class NetworkAddresses {
         return addrss; 
      }
 
+    public static Set<byte[]> getMacAddresses() throws SocketException {
+        Set<byte[]> macAddrs = new HashSet<byte[]>();
+        Enumeration<NetworkInterface> nets = NetworkInterface.getNetworkInterfaces();
+        for (NetworkInterface netIf : Collections.list(nets)) {
+            byte[] macBytes = netIf.getHardwareAddress();
+            if (macBytes.length > 1)
+                macAddrs.add(macBytes);
+        }
+        return macAddrs;
+    }
 
-    public static Set<InetAddress> getNetworkInterfaces() throws SocketException {
+
+    public static Set<String>  getMacStringSet() throws SocketException {
+        Set<String> macSet = new HashSet<String>();
+        Enumeration<NetworkInterface> nets = NetworkInterface.getNetworkInterfaces();
+        for (NetworkInterface netIf : Collections.list(nets)) {
+            byte[] macBytes = netIf.getHardwareAddress();
+            if (macBytes.length > 1) {
+                HexFormat hex = HexFormat.of();
+                String hexString = hex.formatHex(macBytes);
+                macSet.add(hexString);
+            }
+        }
+        return macSet;
+    }
+
+    public static String[] getMacStrings() {
+        int cnt = 0;
+        List<String> macList = new ArrayList<>();
+
+        try {
+            Enumeration<NetworkInterface> nets = NetworkInterface.getNetworkInterfaces();
+            for (NetworkInterface netIf : Collections.list(nets)) {
+                byte[] macBytes = netIf.getHardwareAddress();
+                if (macBytes.length > 1) {
+                    HexFormat hex = HexFormat.ofDelimiter(":");
+                    String hexString = hex.formatHex(macBytes);
+                    macList.add(hexString);
+                    cnt++;
+                }
+            }
+        } catch (Exception exSock){
+            DbgWriter.msgInfoEx("getMacStrings() throwed SockeztEcxeption", exSock, false);
+        }
+
+        return macList.toArray(new String[cnt]);
+    }
+
+
+        public static Set<InetAddress> getNetworkInterfaces() throws SocketException {
             
         Set<InetAddress> myAddrs = new HashSet<InetAddress>();
         Enumeration<NetworkInterface> nets = NetworkInterface.getNetworkInterfaces(); 
         for (NetworkInterface netIf : Collections.list(nets)) { 
             out.printf("Display name: %s\n", netIf.getDisplayName()); 
             out.printf("Name: %s\n", netIf.getName()); 
-            displaySubInterfaces(netIf); 
+            displaySubInterfaces(netIf);
             Set<InetAddress> ifAddrSet = getIpAddrsFromNetIf(netIf);
             for (InetAddress inetAddr : ifAddrSet)
                myAddrs.add(inetAddr); 
@@ -88,7 +138,7 @@ public class NetworkAddresses {
         Enumeration<NetworkInterface> subIfs = netIf.getSubInterfaces(); 
         for (NetworkInterface subIf : Collections.list(subIfs)) { 
             out.printf("\tSub Interface Display name: %s\n", subIf.getDisplayName()); 
-            out.printf("\tSub Interface Name: %s\n", subIf.getName()); 
+            out.printf("\tSub Interface Name: %s\n", subIf.getName());
         }
                                                                                                                                                                          }
 
