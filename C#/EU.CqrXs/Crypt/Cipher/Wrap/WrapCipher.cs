@@ -106,7 +106,7 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
                 case CipherEnum.DstuWrap:
                     cipherParameters = cparams.SetBlockSizeKeyIvLen(128, 32, 16, true);
                     blockSize = cparams.Size;
-                    wrapEngine = new Dstu7624WrapEngine(blockSize); 
+                    wrapEngine = new Dstu7624WrapEngine(blockSize);
                     break;
                 case CipherEnum.RC2Wrap:
                     cipherParameters = cparams.SetBlockSizeKeyIvLen(128, 16, 8, !forWrapping);
@@ -129,16 +129,16 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
                     break;
                 case CipherEnum.SeedWrap:
                     cipherParameters = cparams.SetKeyIvLen(16, 8, false);
-                    wrapEngine = new SeedWrapEngine(); 
+                    wrapEngine = new SeedWrapEngine();
                     break;
                 default:
-                    ArgumentException argEx = 
+                    ArgumentException argEx =
                         new ArgumentException($"Unsupported wrap cipher {wrapCipher}", "cparams");
                     Area23Log.LogOriginMsgEx("WrapCipher",$"Unsupported wrap cipher {wrapCipher}", argEx);
                     throw argEx;
                     break;
             }
-
+           
             blockSize = cparams.Size;
             Init(forWrapping, cipherParameters);        
         }

@@ -1520,11 +1520,11 @@
         </member>
         <member name="M:EU.CqrXs.Crypt.Cipher.CryptParams.#ctor(EU.CqrXs.Crypt.Cipher.CipherEnum,System.String,EU.CqrXs.Crypt.Hash.KeyHash,EU.CqrXs.Crypt.Cipher.CipherMode2)">
             <summary>
-            ctor CryptParams
+            CryptParams constructor with <see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum">CipherEnum</see>
             </summary>
-            <param name="cipherAlgo"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum"/></param>
-            <param name="key">secret key</param>
-            <param name="keyHash"><see cref="T:EU.CqrXs.Crypt.Hash.KeyHash"/> for hashing</param>
+            <param name="cipherAlgo">symmetric cipher algo <see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum"/></param>
+            <param name="key"> user key for encryption</param>
+            <param name="keyHash"><see cref="T:EU.CqrXs.Crypt.Hash.KeyHash"/></param>
             <param name="cmode"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherMode2"/></param>
         </member>
         <member name="M:EU.CqrXs.Crypt.Cipher.CryptParams.#ctor(EU.CqrXs.Crypt.Cipher.CipherEnum,System.String,System.String)">

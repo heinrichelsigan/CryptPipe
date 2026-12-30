@@ -4,6 +4,8 @@ using System.ComponentModel;
 namespace EU.CqrXs.Crypt.Cipher
 {
 
+
+
     /// <summary>
     /// CipherEnum maps BlockCipher algorithms <see cref="Org.BouncyCastle.Crypto.IBlockCipher"/>
     /// </summary>

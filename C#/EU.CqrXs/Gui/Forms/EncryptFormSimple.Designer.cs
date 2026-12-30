@@ -58,7 +58,6 @@ namespace EU.CqrXs.Gui.Forms
             menuCipherModeItemGOFB = new ToolStripMenuItem();
             menuForms = new ToolStripMenuItem();
             menuMainItemSimple = new ToolStripMenuItem();
-            menuMainItemAeadCipher = new ToolStripMenuItem();
             menuMainComplex = new ToolStripMenuItem();
             menuMainItemOneTwoThreeFish = new ToolStripMenuItem();
             menuMainZenMatrix = new ToolStripMenuItem();
@@ -326,7 +325,7 @@ namespace EU.CqrXs.Gui.Forms
             // menuForms
             // 
             menuForms.BackColor = SystemColors.Menu;
-            menuForms.DropDownItems.AddRange(new ToolStripItem[] { menuMainItemSimple, menuMainComplex, menuMainItemAeadCipher, menuMainItemOneTwoThreeFish, menuMainZenMatrix });
+            menuForms.DropDownItems.AddRange(new ToolStripItem[] { menuMainItemSimple, menuMainComplex, menuMainItemOneTwoThreeFish, menuMainZenMatrix });
             menuForms.Font = new Font("Lucida Sans Typewriter", 10F);
             menuForms.ForeColor = SystemColors.MenuText;
             menuForms.Name = "menuForms";
@@ -352,16 +351,7 @@ namespace EU.CqrXs.Gui.Forms
             menuMainComplex.ImageAlign = ContentAlignment.MiddleLeft;
             menuMainComplex.Name = "menuMainComplex";
             menuMainComplex.Size = new Size(170, 22);
-            menuMainComplex.Text = "Complex Mode";
-            // 
-            // menuMainItemAeadCipher
-            // 
-            menuMainItemAeadCipher.BackColor = SystemColors.Menu;
-            menuMainItemAeadCipher.ForeColor = SystemColors.MenuText;
-            menuMainItemAeadCipher.ImageAlign = ContentAlignment.MiddleLeft;
-            menuMainItemAeadCipher.Name = "menuMainItemAeadCipher";
-            menuMainItemAeadCipher.Size = new Size(170, 22);
-            menuMainItemAeadCipher.Text = "Aead Cipher Mode";
+            menuMainComplex.Text = "Complex Mode";            
             // 
             // menuMainItemOneTwoThreeFish
             // 
@@ -975,7 +965,6 @@ namespace EU.CqrXs.Gui.Forms
         protected internal ComboBox comboBoxCipherModes;
         private ToolStripMenuItem menuForms;
         protected internal ToolStripMenuItem menuMainItemSimple;
-        protected internal ToolStripMenuItem menuMainItemAeadCipher;
         protected internal ToolStripMenuItem menuMainComplex;
         private ToolStripMenuItem menuMainZenMatrix;
         protected internal ToolStripMenuItem menuMainItemOneTwoThreeFish;

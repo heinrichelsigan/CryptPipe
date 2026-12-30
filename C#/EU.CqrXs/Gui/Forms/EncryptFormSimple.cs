@@ -64,7 +64,6 @@ namespace EU.CqrXs.Gui.Forms
             menuMainItemOneTwoThreeFish.Click += menuMainFormOneTwoThreeFish_Click;
             menuMainZenMatrix.Click += menuOptionsModeZenMatrix_Click;
 
-
             menuVisualModesItemClassic.Click += menuVisualMode_Change;
             menuVisualModesItemDark.Click += menuVisualMode_Change;
             menuVisualModesItemSystem.Click += menuVisualMode_Change;
