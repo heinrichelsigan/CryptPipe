@@ -19,7 +19,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 
 import eu.cqrxs.crypt.cipher.aead.AeadCipher;
-import eu.cqrxs.crypt.cipher.aead.AeadCipherEnum;
 // import eu.cqrxs.crypt.cipher.asymmetric.RsaCipher;
 import eu.cqrxs.crypt.cipher.stream.StreamCipherBC;
 import eu.cqrxs.crypt.cipher.block.*;
@@ -47,6 +46,8 @@ public class CipherPipe {
     protected String cipherKey = "", cipherHash = "";
     protected ZipType zType = ZipType.None;
     protected CipherEnum[] inPipe;
+    public long[] stageSize = new long[11];
+    public int stageCnt = 0;
     protected EncodeEnum  encodeType = EncodeEnum.Base64;
     protected KeyHash kHash = KeyHash.Hex;
     protected CipherMode2 cMode2 = CipherMode2.ECB;
@@ -167,6 +168,7 @@ public class CipherPipe {
      * @param zpType {@link ZipType}
      * @param kh {@link KeyHash}
      * @param cmode2 {@link CipherMode2}
+     * @param bMask {@link byte}
      */
     public CipherPipe(byte[] keyBytes,
                       int maxpipe,
@@ -174,16 +176,17 @@ public class CipherPipe {
                       ZipType zpType,
                       KeyHash kh,
                       CipherMode2 cmode2,
-                      boolean otherCiphers) {
+                      byte bMask) {
         // What ever is entered here as parameter, maxpipe has to be not greater 8, because of no such agency
         maxpipe = ((maxpipe > Constants.MAX_PIPE_LEN) ? Constants.MAX_PIPE_LEN : maxpipe); // if somebody wants more, he/she/it gets less
 
         String dmsg = "";
-        short scnt = 0;      
-        int modulo = otherCiphers ?
-                Constants.PIPE_MODULO_STREAMCIPHER :
-                // Constants.PIPE_MODULO_ALL :
-                Constants.PIPE_MODULO_BLOCKCIPHER;
+        short scnt = 0;
+        if (bMask < 1)
+            bMask = 1;
+        CipherTypeEnum[] cTypes = CipherTypeEnum.getCipherTypes(bMask);
+        CipherEnum[] ciphers = CipherTypeEnum.getCiphers(cTypes);
+        int modulo = ciphers.length;
 				
 		List<CipherEnum> pipeList = new ArrayList<CipherEnum>();
         HashSet<Byte> hashBytes = new HashSet<Byte>();
@@ -191,15 +194,15 @@ public class CipherPipe {
         for (int i = 0; i < keyBytes.length && pipeList.size() < maxpipe; i++) {
             byte bb = (byte)((int)((int)keyBytes[i] % modulo));
             Byte cb = Byte.valueOf(bb);
-            if (hashBytes.contains(cb) && otherCiphers) {
+            if (hashBytes.contains(cb)) {
 				bb = (byte)((int)(cb + Math.pow(2, i) + keyBytes.length) % modulo);
 				cb = Byte.valueOf(bb);
 			}
 			if (!hashBytes.contains(cb)) {
                 hashBytes.add(cb);
-                CipherEnum cipherEnm = CipherEnum.getByteCipherDict().get(cb);
-                dmsg += "keybyts[" + i + "]="+ keyBytes[i] + " byte bb = " + (int)bb + " CipherEnum: " + cipherEnm.getName() + "\n \t";
-                pipeList.add(cipherEnm);
+                CipherEnum cipher = ciphers[(int)bb];
+                dmsg += "keybyts[" + i + "]="+ keyBytes[i] + " byte bb = " + (int)bb + " CipherEnum: " + cipher.getName() + "\n \t";
+                pipeList.add(cipher);
             }
         }
         if (dmsg != null && !dmsg.isEmpty() && !dmsg.isBlank())
@@ -228,14 +231,15 @@ public class CipherPipe {
      * @param zpType {@link ZipType}
      * @param kh {@link KeyHash}
      * @param cmode2 {@link CipherMode2}
+     * @param byteMask byte mask for {@link CipherTypeEnum}
      */
     public CipherPipe(String key, String hash,
                       EncodeEnum encType, ZipType zpType,
                       KeyHash kh, CipherMode2 cmode2,
-                      boolean includeStreamCiphers) {
+                      byte byteMask) {
 
         this(CryptHelper.getKeyBytesSimple(key, hash, 16),
-                Constants.MAX_PIPE_LEN, encType, zpType, kh, cmode2, includeStreamCiphers);
+                Constants.MAX_PIPE_LEN, encType, zpType, kh, cmode2, byteMask);
         cipherKey = key;
         cipherHash = hash;
     }
@@ -244,12 +248,14 @@ public class CipherPipe {
      * constructor with single users key argument
      * all other parameters are set to default
      * @param key only users secret key
+     * @param byteMask byte mask for {@link CipherTypeEnum}
      */
-    public CipherPipe(String key, boolean includeStreamCiphers) {
+    public CipherPipe(String key, byte byteMask) {
         this(key, KeyHash.Hex.hash(key), EncodeEnum.Base64, ZipType.None, KeyHash.Hex,
-                CipherMode2.ECB, includeStreamCiphers);
+                CipherMode2.ECB, byteMask);
         cipherKey = key;
     }
+
     /*
         /// <summary>
         /// ToJson
@@ -416,7 +422,8 @@ public class CipherPipe {
             String secretKey,
             String hash,
             KeyHash keyHash,
-            CipherMode2 cmode2)
+            CipherMode2 cmode2,
+            boolean isGzip)
             throws InvalidCipherTextException {
         if (secretKey == null || secretKey.length() == 0)
             throw new IllegalArgumentException("seretkey");
@@ -511,7 +518,7 @@ public class CipherPipe {
             case ZenMatrix2:
             default:
                 //if (cipherAlgo == CipherEnum.XTea)
-                    decryptBytes =  new BlockCipherBC(cpParams, false).decrypt(cipherBytes);
+                    decryptBytes =  new BlockCipherBC(cpParams, false).decrypt(cipherBytes, isGzip);
                 //}
                 //else {
                 //    CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
@@ -554,11 +561,11 @@ public class CipherPipe {
         byte[] encryptedBytes = new byte[inBytes.length];
         System.arraycopy(inBytes, 0, encryptedBytes, 0, inBytes.length);
 
-        DbgWriter.msg(String.format("%-16s %d", "e", inBytes.length), false);
         for (CipherEnum cipher : inPipe)
         {
             encryptedBytes = encryptBytesFast(inBytes, cipher, cipherKey, cipherHash, getKeyHash(), cmode2);
             inBytes = encryptedBytes;
+            stageSize[stageCnt++] = inBytes.length;
         }
         DbgWriter.msg(String.format("%-16s %d", "E", inBytes.length), false);
 
@@ -592,11 +599,14 @@ public class CipherPipe {
         cipherHash = hash;
 		cMode2 = cmode2;
 
+        if (zType == ZipType.GZip)
+
         DbgWriter.msg(String.format("%-16s %d", "D", cipherBytes.length), false);
         byte[] decryptedBytes = new byte[cipherBytes.length];
         for (CipherEnum cipher : getOutPipe()) {
-            decryptedBytes = decryptBytesFast(cipherBytes, cipher, cipherKey, cipherHash, getKeyHash(), cmode2);
+            decryptedBytes = decryptBytesFast(cipherBytes, cipher, cipherKey, cipherHash, getKeyHash(), cmode2, (zType == ZipType.GZip));
             cipherBytes = decryptedBytes;
+            stageSize[stageCnt++] = decryptedBytes.length;
         }
         DbgWriter.msg(String.format("%-16s %d", "d", cipherBytes.length), false);
 
@@ -714,13 +724,18 @@ public class CipherPipe {
         zType = zipBefore;
         encodeType = encoding;
 		cMode2 = cmode2;
-		
+        stageCnt = 0;
+        stageSize = new long[11];
+        stageSize[stageCnt++] = inBytes.length;
+
         try {
             byte[] zippedBytes = (zipBefore != ZipType.None) ? zipBefore.zip(inBytes) : inBytes;
             inBytes = zippedBytes;
         } catch (Exception exZip) {
             DbgWriter.msgex(exZip, true);
         }
+
+        stageSize[stageCnt++] = inBytes.length;
         // perform multi crypt pipe stages
         byte[] encryptedBytes = merryGoRoundEncrpyt(inBytes, cryptKey, hashIv, cMode2);
 

@@ -14,7 +14,6 @@ namespace EU.CqrXs.Test
     /// </summary>
     [TestClass]
     public sealed class TestWrapCiphers
-
     {
         internal static readonly string Email = Constants.AUTHOR_EMAIL;
 
@@ -135,7 +134,9 @@ namespace EU.CqrXs.Test
             string fileCsvOut = AppContext.BaseDirectory + Path.DirectorySeparatorChar + DateTime.Now.ToString("yyyy-MM-dd_hh_") + $"{className}_{methodBase}.csv";
 
             Assert.IsTrue(File.Exists(fileTextTest));
-            CipherEnum[] cipherTypes = { CipherEnum.Des3Wrap, CipherEnum.AesWrapPad, CipherEnum.Rfc3394Wrap };
+            CipherEnum[] cipherTypes = { CipherEnum.AesWrapPad, CipherEnum.AriaWrapPad, CipherEnum.CamelliaWrap, 
+                CipherEnum.Des3Wrap, CipherEnum.DstuWrap,CipherEnum.RC2Wrap,
+                CipherEnum.Rfc3211Wrap, CipherEnum.Rfc3394Wrap, CipherEnum.Rfc5649Wrap };
             KeyHash kHash = KeyHash.Hex;
             ZipType zType = ZipType.None;
             EncodingType[] encodingTypes = EncodingTypesExtensions.GetEncodingTypes();

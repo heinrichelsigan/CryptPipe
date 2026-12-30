@@ -13,7 +13,6 @@ import eu.cqrxs.crypt.cipher.aead.AeadCipher;
 // import eu.cqrxs.crypt.cipher.asymmetric.RsaCipher;
 import eu.cqrxs.crypt.cipher.stream.StreamCipherBC;
 import eu.cqrxs.crypt.cipher.block.BlockCipherBC;
-import eu.cqrxs.crypt.cipher.block.CryptBounceCastle;
 import eu.cqrxs.crypt.cipher.block.JAes;
 import eu.cqrxs.crypt.cipher.block.ZenMatrix;
 import eu.cqrxs.crypt.cipher.block.ZenMatrix2;
@@ -128,34 +127,38 @@ public class SecureCipherPipe extends CipherPipe {
      * @param keyBytes user key bytes
      * @param maxpipe maximum length {@link Constants}.MAX_PIPE_LEN
      * @param cmode2 {@link CipherMode2}
+     * @param bMask byte mask for {@link CipherTypeEnum}
      */
-    public SecureCipherPipe(byte[] keyBytes, int maxpipe, CipherMode2 cmode2, boolean otherCiphers) {
+    public SecureCipherPipe(byte[] keyBytes, int maxpipe, CipherMode2 cmode2, byte bMask) {
         // What ever is entered here as parameter, maxpipe has to be not greater 8, because of no such agency
         maxpipe = ((maxpipe > Constants.MAX_PIPE_LEN) ? Constants.MAX_PIPE_LEN : maxpipe); // if somebody wants more, he/she/it gets less
         short scnt = 0;
-        int modulo = otherCiphers ?
-                Constants.PIPE_MODULO_STREAMCIPHER :
-                // Constants.PIPE_MODULO_ALL :
-                Constants.PIPE_MODULO_BLOCKCIPHER;
-				
+        if (bMask < 1)
+            bMask = 1;
+        CipherTypeEnum[] cTypes = CipherTypeEnum.getCipherTypes(bMask);
+        CipherEnum[] ciphers = CipherTypeEnum.getCiphers(cTypes);
+        int modulo = ciphers.length;
+		String dmsg = "";
+
         List<CipherEnum> pipeList = new ArrayList<CipherEnum>();
         HashSet<Byte> hashBytes = new HashSet<Byte>();
-		
+
         for (int i = 0; i < keyBytes.length && pipeList.size() < maxpipe; i++) {
             byte bb = (byte)((int)((int)keyBytes[i] % modulo));
-			Byte cb = Byte.valueOf(bb);
-            if (hashBytes.contains(cb) && otherCiphers) {
-				bb = (byte)((int)(cb + Math.pow(2, i) + keyBytes.length) % modulo);
-				cb = Byte.valueOf(bb);
-			}
+            Byte cb = Byte.valueOf(bb);
+            if (hashBytes.contains(cb)) {
+                bb = (byte)((int)(cb + Math.pow(2, i) + keyBytes.length) % modulo);
+                cb = Byte.valueOf(bb);
+            }
             if (!hashBytes.contains(cb)) {
                 hashBytes.add(cb);
-                CipherEnum cipherEnm = CipherEnum.getByteCipherDict().get(cb);
-                String dmsg = "keybyts[" + i + "]="+ keyBytes[i] + " byte bb = " + (int)bb + " CipherEnum: " + cipherEnm.getName();
-                DbgWriter.msg(dmsg, false);
-                pipeList.add(cipherEnm);
+                CipherEnum cipher = ciphers[(int)bb];
+                dmsg += "keybyts[" + i + "]="+ keyBytes[i] + " byte bb = " + (int)bb + " CipherEnum: " + cipher.getName() + "\n \t";
+                pipeList.add(cipher);
             }
         }
+        if (dmsg != null && !dmsg.isEmpty() && !dmsg.isBlank())
+            DbgWriter.dbgmsg(dmsg, 2, false);
 
         try {
             inPipe = new CipherEnum[pipeList.size()];
@@ -175,10 +178,11 @@ public class SecureCipherPipe extends CipherPipe {
      * Constructs a SecureCipherPipe from key and hash
      * @param key users secret key per default email address
      * @param cmode2 {@link CipherMode2}
+     * @param byteMask byte mask for {@link CipherTypeEnum}
      */
-    public SecureCipherPipe(String key, CipherMode2 cmode2, boolean otherCiphers) {
+    public SecureCipherPipe(String key, CipherMode2 cmode2, byte byteMask) {
 
-        this(CryptHelper.getKeyBytesSingle(key, 16), Constants.MAX_PIPE_LEN, cmode2, otherCiphers);
+        this(CryptHelper.getKeyBytesSingle(key, 16), Constants.MAX_PIPE_LEN, cmode2, byteMask);
         cipherKeyHash = key;
     }
 
@@ -186,10 +190,11 @@ public class SecureCipherPipe extends CipherPipe {
      * SecureCipherPipe constructor with single users key argument
      * all other parameters are set to default
      * @param key only users secret key
+     * @param byteMask byte mask for {@link CipherTypeEnum}
      */
-    public SecureCipherPipe(String key, boolean otherCiphers) {
+    public SecureCipherPipe(String key,  byte byteMask) {
 
-		this(key, CipherMode2.ECB, otherCiphers);
+		this(key, CipherMode2.ECB, byteMask);
         cipherKeyHash = key;
     }
 
@@ -353,7 +358,7 @@ public class SecureCipherPipe extends CipherPipe {
 
             default:
 				// if (cipherAlgo != CipherEnum.XTea) {
-                    decryptBytes = new BlockCipherBC(cpParams, false).decrypt(cipherBytes);
+                    decryptBytes = new BlockCipherBC(cpParams, false).decrypt(cipherBytes, true);
                 //else {
                 //    CryptBounceCastle cryptBounceCastle = new CryptBounceCastle(cpParams, true);
                 //    decryptBytes = cryptBounceCastle.decrypt(cipherBytes);

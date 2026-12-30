@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace 'eu.cqrxs.cipherpipe'
+    namespace = 'eu.cqrxs.cipherpipe'
     compileSdk {
         version = release(36)
     }
@@ -36,8 +36,8 @@ android {
         }
     }
     dependenciesInfo {
-        includeInApk true
-        includeInBundle true
+        includeInApk = true
+        includeInBundle = true
     }
 }
 

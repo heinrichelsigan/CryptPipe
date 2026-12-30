@@ -249,7 +249,7 @@ public class CryptConsole  {
                 scPipe =  new SecureCipherPipe(algos,Constants.MAX_PIPE_LEN, cMode2);
                 verbout("Created SecureCipherPipe without passkey: " + scPipe.getPipeString());
             } else {
-                scPipe = new SecureCipherPipe(passKey, cMode2, false); // TODO: fix it!
+                scPipe = new SecureCipherPipe(passKey, cMode2, (byte)1); // TODO: fix it!
                 verbout("Created SecureCipherPipe with passkey=" + passKey + " pipe=" + scPipe.getPipeString());
             }
 
@@ -280,7 +280,7 @@ public class CryptConsole  {
             } else {
 
                 pipe = new CipherPipe(passKey, keyHash.hash(passKey),
-                        encodingType, zipType, keyHash, cMode2, otherCiphers); // TODO: fix it!
+                        encodingType, zipType, keyHash, cMode2, (byte)1); // TODO: fix it!
                 verbout("Created pipe with passkey=" + passKey + " pipe=" + pipe.getPipeString());
             }
 

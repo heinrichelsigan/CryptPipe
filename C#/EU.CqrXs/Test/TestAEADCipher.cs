@@ -54,7 +54,7 @@ namespace EU.CqrXs.Test
             string fileCsvOut = AppContext.BaseDirectory + Path.DirectorySeparatorChar + DateTime.Now.ToString("yyyy-MM-dd_hh_") + $"{className}_{methodBase}.csv";
 
             Assert.IsTrue(File.Exists(fileTextTest));
-            CipherEnum[] cipherTypes = { CipherEnum.AesCcm, CipherEnum.AesGcm, CipherEnum.Ascon, CipherEnum.ChachaPoly };
+            CipherEnum[] cipherTypes = { CipherEnum.AesCcm, CipherEnum.AesGcm, CipherEnum.Ascon, CipherEnum.AsconAead128, CipherEnum.ChachaPoly };
             CipherEnum cipherType = CipherEnum.ChachaPoly;
             KeyHash kHash = KeyHash.Hex;
             ZipType zType = ZipType.None;

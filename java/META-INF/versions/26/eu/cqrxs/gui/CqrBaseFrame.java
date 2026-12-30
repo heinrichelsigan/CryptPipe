@@ -10,7 +10,6 @@ package eu.cqrxs.gui;
 
 import eu.cqrxs.crypt.cipher.CipherEnum;
 import eu.cqrxs.crypt.cipher.CipherMode2;
-import eu.cqrxs.crypt.cipher.aead.AeadCipherEnum;
 import eu.cqrxs.crypt.encoding.EncodeEnum;
 import eu.cqrxs.crypt.hash.KeyHash;
 import eu.cqrxs.util.Constants;
@@ -29,6 +28,7 @@ import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import static javax.swing.JOptionPane.showMessageDialog;
 
 /**
  * class CqrJdFrame is main form for PermAgainCrypt in java
@@ -40,7 +40,6 @@ public class CqrBaseFrame extends JFrame {
 
 	public KeyHash keyHash = KeyHash.Empty;
 	public ZipType zipType = ZipType.None;
-	public AeadCipherEnum aeadCpherEnum = AeadCipherEnum.AesGcm;
 	public CipherEnum cipherEnum = CipherEnum.Aes;
 
 	protected String cipherString, encodeString, openFileName, saveFileName, saveFileSuffix = "";
@@ -78,6 +77,8 @@ public class CqrBaseFrame extends JFrame {
 	protected JMenuItem menuCMode2_ECB, menuCMode2_CBC, menuCMode2_CFB, menuCMode2_CCM, menuCMode2_CTS, menuCMode2_EAX, menuCMode2_GOFB;
 
 	protected JMenuItem menuOptions_otherCiphers, menuOptions_menuWarnings_itemWarnOnEmptyPipe, menuOptions_menuWarnings_itemWarnOnDoubleZipping;
+
+	protected JMenuItem menuOptions_streamCiphers, menuOptions_aeadCiphers, menuOptions_wrapCiphers;
 
 	protected JMenuItem menuHelp_itemAbout = new JMenuItem(), menuHelp_itemHelp = new JMenuItem();
 
@@ -277,6 +278,13 @@ public class CqrBaseFrame extends JFrame {
 			jLabel_infoMessage.setText(msg);
 	}
 
+	protected  void setWarnMsg(String msg) {
+		Toolkit.getDefaultToolkit().beep();
+		JOptionPane optionPane = new JOptionPane(msg,JOptionPane.WARNING_MESSAGE);
+		JDialog dialog = optionPane.createDialog("Warning!");
+		dialog.setAlwaysOnTop(true);
+		dialog.setVisible(true);
+	}
 
 
 	/**

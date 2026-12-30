@@ -9,13 +9,8 @@
 
 package eu.cqrxs.crypt.cipher;
 
-import android.content.Context;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.Rect;
-
+import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.List;
 import java.nio.charset.StandardCharsets;
@@ -23,9 +18,7 @@ import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.HashSet;
 
-import eu.cqrxs.cipherpipe.R;
 import eu.cqrxs.crypt.cipher.aead.AeadCipher;
-import eu.cqrxs.crypt.cipher.aead.AeadCipherEnum;
 // import eu.cqrxs.crypt.cipher.asymmetric.RsaCipher;
 import eu.cqrxs.crypt.cipher.stream.StreamCipherBC;
 import eu.cqrxs.crypt.cipher.block.*;
@@ -40,6 +33,7 @@ import eu.cqrxs.crypt.hash.KeyHash;
 import eu.cqrxs.util.CException;
 import eu.cqrxs.util.Constants;
 import eu.cqrxs.util.DbgWriter;
+import eu.cqrxs.gui.ImageHelper;
 import eu.cqrxs.zip.ZipType;
 
 import org.bouncycastle.crypto.*;
@@ -52,6 +46,8 @@ public class CipherPipe {
     protected String cipherKey = "", cipherHash = "";
     protected ZipType zType = ZipType.None;
     protected CipherEnum[] inPipe;
+    public long[] stageSize = new long[11];
+    public int stageCnt = 0;
     protected EncodeEnum  encodeType = EncodeEnum.Base64;
     protected KeyHash kHash = KeyHash.Hex;
     protected CipherMode2 cMode2 = CipherMode2.ECB;
@@ -172,6 +168,7 @@ public class CipherPipe {
      * @param zpType {@link ZipType}
      * @param kh {@link KeyHash}
      * @param cmode2 {@link CipherMode2}
+     * @param bMask {@link byte}
      */
     public CipherPipe(byte[] keyBytes,
                       int maxpipe,
@@ -179,16 +176,17 @@ public class CipherPipe {
                       ZipType zpType,
                       KeyHash kh,
                       CipherMode2 cmode2,
-                      boolean otherCiphers) {
+                      byte bMask) {
         // What ever is entered here as parameter, maxpipe has to be not greater 8, because of no such agency
         maxpipe = ((maxpipe > Constants.MAX_PIPE_LEN) ? Constants.MAX_PIPE_LEN : maxpipe); // if somebody wants more, he/she/it gets less
 
         String dmsg = "";
-        short scnt = 0;      
-        int modulo = otherCiphers ?
-                Constants.PIPE_MODULO_STREAMCIPHER :
-                // Constants.PIPE_MODULO_ALL :
-                Constants.PIPE_MODULO_BLOCKCIPHER;
+        short scnt = 0;
+        if (bMask < 1)
+            bMask = 1;
+        CipherTypeEnum[] cTypes = CipherTypeEnum.getCipherTypes(bMask);
+        CipherEnum[] ciphers = CipherTypeEnum.getCiphers(cTypes);
+        int modulo = ciphers.length;
 				
 		List<CipherEnum> pipeList = new ArrayList<CipherEnum>();
         HashSet<Byte> hashBytes = new HashSet<Byte>();
@@ -196,15 +194,15 @@ public class CipherPipe {
         for (int i = 0; i < keyBytes.length && pipeList.size() < maxpipe; i++) {
             byte bb = (byte)((int)((int)keyBytes[i] % modulo));
             Byte cb = Byte.valueOf(bb);
-            if (hashBytes.contains(cb) && otherCiphers) {
+            if (hashBytes.contains(cb)) {
 				bb = (byte)((int)(cb + Math.pow(2, i) + keyBytes.length) % modulo);
 				cb = Byte.valueOf(bb);
 			}
 			if (!hashBytes.contains(cb)) {
                 hashBytes.add(cb);
-                CipherEnum cipherEnm = CipherEnum.getByteCipherDict().get(cb);
-                dmsg += "keybyts[" + i + "]="+ keyBytes[i] + " byte bb = " + (int)bb + " CipherEnum: " + cipherEnm.getName() + "\n \t";
-                pipeList.add(cipherEnm);
+                CipherEnum cipher = ciphers[(int)bb];
+                dmsg += "keybyts[" + i + "]="+ keyBytes[i] + " byte bb = " + (int)bb + " CipherEnum: " + cipher.getName() + "\n \t";
+                pipeList.add(cipher);
             }
         }
         if (dmsg != null && !dmsg.isEmpty() && !dmsg.isBlank())
@@ -233,14 +231,15 @@ public class CipherPipe {
      * @param zpType {@link ZipType}
      * @param kh {@link KeyHash}
      * @param cmode2 {@link CipherMode2}
+     * @param byteMask byte mask for {@link CipherTypeEnum}
      */
     public CipherPipe(String key, String hash,
                       EncodeEnum encType, ZipType zpType,
                       KeyHash kh, CipherMode2 cmode2,
-                      boolean includeStreamCiphers) {
+                      byte byteMask) {
 
         this(CryptHelper.getKeyBytesSimple(key, hash, 16),
-                Constants.MAX_PIPE_LEN, encType, zpType, kh, cmode2, includeStreamCiphers);
+                Constants.MAX_PIPE_LEN, encType, zpType, kh, cmode2, byteMask);
         cipherKey = key;
         cipherHash = hash;
     }
@@ -249,12 +248,14 @@ public class CipherPipe {
      * constructor with single users key argument
      * all other parameters are set to default
      * @param key only users secret key
+     * @param byteMask byte mask for {@link CipherTypeEnum}
      */
-    public CipherPipe(String key, boolean includeStreamCiphers) {
+    public CipherPipe(String key, byte byteMask) {
         this(key, KeyHash.Hex.hash(key), EncodeEnum.Base64, ZipType.None, KeyHash.Hex,
-                CipherMode2.ECB, includeStreamCiphers);
+                CipherMode2.ECB, byteMask);
         cipherKey = key;
     }
+
     /*
         /// <summary>
         /// ToJson
@@ -560,11 +561,11 @@ public class CipherPipe {
         byte[] encryptedBytes = new byte[inBytes.length];
         System.arraycopy(inBytes, 0, encryptedBytes, 0, inBytes.length);
 
-        DbgWriter.msg(String.format("%-16s %d", "e", inBytes.length), false);
         for (CipherEnum cipher : inPipe)
         {
             encryptedBytes = encryptBytesFast(inBytes, cipher, cipherKey, cipherHash, getKeyHash(), cmode2);
             inBytes = encryptedBytes;
+            stageSize[stageCnt++] = inBytes.length;
         }
         DbgWriter.msg(String.format("%-16s %d", "E", inBytes.length), false);
 
@@ -598,11 +599,14 @@ public class CipherPipe {
         cipherHash = hash;
 		cMode2 = cmode2;
 
+        if (zType == ZipType.GZip)
+
         DbgWriter.msg(String.format("%-16s %d", "D", cipherBytes.length), false);
         byte[] decryptedBytes = new byte[cipherBytes.length];
         for (CipherEnum cipher : getOutPipe()) {
             decryptedBytes = decryptBytesFast(cipherBytes, cipher, cipherKey, cipherHash, getKeyHash(), cmode2, (zType == ZipType.GZip));
             cipherBytes = decryptedBytes;
+            stageSize[stageCnt++] = decryptedBytes.length;
         }
         DbgWriter.msg(String.format("%-16s %d", "d", cipherBytes.length), false);
 
@@ -720,13 +724,18 @@ public class CipherPipe {
         zType = zipBefore;
         encodeType = encoding;
 		cMode2 = cmode2;
-		
+        stageCnt = 0;
+        stageSize = new long[11];
+        stageSize[stageCnt++] = inBytes.length;
+
         try {
             byte[] zippedBytes = (zipBefore != ZipType.None) ? zipBefore.zip(inBytes) : inBytes;
             inBytes = zippedBytes;
         } catch (Exception exZip) {
             DbgWriter.msgex(exZip, true);
         }
+
+        stageSize[stageCnt++] = inBytes.length;
         // perform multi crypt pipe stages
         byte[] encryptedBytes = merryGoRoundEncrpyt(inBytes, cryptKey, hashIv, cMode2);
 
@@ -972,239 +981,202 @@ public class CipherPipe {
 }
 
 
-
-
     /**
      * drawCipherPipe draws a cipher pipe image for a specified pipe
      * state of method: prototype (not fully working)
-     * @param context the specific context
-     * @return {@link Bitmap}
+     * @param pipe the specific chipher pipe
+     * @return {@link BufferedImage}
      */
-    public Bitmap drawCipherPipe(Context context) {
-        // String path = "eu/cqrxs/gui/img/";
-        Bitmap imgPipeBlank = BitmapFactory.decodeResource(context.getResources(), R.drawable.cipherpipeblank);
+    public static BufferedImage drawCipherPipe(CipherPipe pipe) {
+        String path = "eu/cqrxs/gui/img/"; // base path of the images
 
-        int width = Constants.ANDROID_PIPE_IMG_WIDTH;
-        int h = Constants.ANDROID_PIPE_IMG_HEIGHT, w = Constants.ANDROID_PIPE_IMG_WIDTH_OFFSET;
-        ;
-        int xoffset = 0, zoffset = Constants.ANDROID_PIPE_IMG_WIDTH_OFFSET;
-        Paint paint = new Paint();
-
-
-        Bitmap combined = Bitmap.createBitmap(width, h, Bitmap.Config.ARGB_8888);
-        // paint both images, preserving the alpha channels
-        Canvas cv = new Canvas(combined);
-        // Canvas cv = new Canvas(imgPipeBlank);
-
-        try {
-            Bitmap imgZ;
-            if (getZipType() == ZipType.GZip) {
-                imgZ = BitmapFactory.decodeResource(context.getResources(), R.drawable.gz);
-            } else if (getZipType() == ZipType.BZip2) {
-                imgZ = BitmapFactory.decodeResource(context.getResources(), R.drawable.bz2);
-            } else if (getZipType() == ZipType.Zip) {
-                imgZ = BitmapFactory.decodeResource(context.getResources(), R.drawable.zip);
-            } else {
-                imgZ = BitmapFactory.decodeResource(context.getResources(), R.drawable.pipestartblock);
-                zoffset = 8;
+        if (pipe == null) {
+            BufferedImage imgPipeBlank = new BufferedImage(640, 96, BufferedImage.TYPE_INT_ARGB);
+            try {
+                imgPipeBlank = ImageHelper.toBufferedImage(ImageHelper.getJarImage(path + "cipherpipeblank.png"), 640, 96);
+            } catch (Exception ioex1) {
+                DbgWriter.msgex(ioex1, true);
             }
-            Rect rectSrc = new Rect(0, 0, zoffset, h);
-            Rect rectDest = new Rect(xoffset, 0, xoffset + zoffset, h);
-            cv.drawBitmap(imgZ, rectSrc, rectDest, paint);
-            xoffset += zoffset;
-        } catch (Exception exStart) {
-            DbgWriter.msgex(exStart, true);
+            return imgPipeBlank;
         }
 
+        int xoffset = 0;
+        int width_full = Constants.PIPE_IMG_WIDTH;
+        int woff = Constants.PIPE_IMG_WIDTH_OFFSET;
+        int h = Constants.PIPE_IMG_HEIGHT;
+        BufferedImage combined = new BufferedImage(width_full, h, BufferedImage.TYPE_INT_ARGB);
+        // paint both images, preserving the alpha channels
+        Graphics g = combined.getGraphics();
 
-        CipherEnum[] inPipe = getInPipe();
+        BufferedImage imgZip = new BufferedImage(woff, h, BufferedImage.TYPE_INT_ARGB);
+        try {
+            switch (pipe.zType) {
+                case Zip -> imgZip = ImageHelper.getJarIncludedImage(path + "zip.png");
+                case GZip -> imgZip =  ImageHelper.getJarIncludedImage(path + "gz.png");
+                case BZip2 -> imgZip =  ImageHelper.getJarIncludedImage(path + "bz2.png");
+                default -> imgZip = ImageHelper.getJarIncludedImage(path + "pipestartblock.png");
+            }
+        } catch (Exception ioex2) {
+            DbgWriter.msgex(ioex2, true);
+        }
+        g.drawImage(imgZip, xoffset, 0, null);
+        xoffset += (pipe.zType == ZipType.None) ? 32 :  woff;
+
+        CipherEnum[] inPipe = pipe.getInPipe();
         if (inPipe != null && inPipe.length > 0) {
             for (int i = 0; i < inPipe.length; i++) {
-
                 CipherEnum cipher = inPipe[i];
-
+                BufferedImage imgAes = new BufferedImage(woff, h, BufferedImage.TYPE_INT_ARGB);
                 try {
-                    Bitmap imgAes = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                    imgAes = ImageHelper.getJarIncludedImage(path + cipher.getName().toLowerCase() + ".png");
+                } catch (Exception ex3) {
+                    DbgWriter.msgex(ex3, true);
                     try {
-                        int idAesBmp = context.getResources().getIdentifier(cipher.getName().toLowerCase(), "drawable", context.getPackageName());
-                        imgAes = BitmapFactory.decodeResource(context.getResources(), idAesBmp);
-                    } catch (Exception ex3) {
-                        DbgWriter.msgex(ex3, true);
-                        try {
-                            imgAes = BitmapFactory.decodeResource(context.getResources(), R.drawable.cipheralgo);
-                        } catch (Exception ioex4) {
-                            DbgWriter.msgex(ioex4, true);
-                        }
+                        imgAes = ImageHelper.getJarIncludedImage(path + "cipheralgo.png");
+                    } catch (Exception ioex4) {
+                        DbgWriter.msgex(ioex4, true);
                     }
-                    Rect rectSrc = new Rect(0, 0, w, h);
-                    Rect rectDest = new Rect(xoffset, 0, xoffset + w, h);
-                    cv.drawBitmap(imgAes, rectSrc, rectDest, paint);
-                    // cv.saveLayer(xoffset , 0, xoffset + w, h, paint);
-                    xoffset += h;
-                } catch (Exception exStage) {
-                    DbgWriter.msgex(exStage, true);
                 }
-            }
+
+               g.drawImage(imgAes, xoffset, 0, null);
+               xoffset += Constants.PIPE_IMG_WIDTH_OFFSET;
+           }
         }
-
-        if (getEncodeType() != EncodeEnum.None) {
-            Bitmap imgEncoding =  Bitmap.createBitmap(80, h, Bitmap.Config.ARGB_8888);
+        if (pipe.encodeType != EncodeEnum.None) {
+            BufferedImage imgEncoding = new BufferedImage(woff, h, BufferedImage.TYPE_INT_ARGB);
             String encodeFileName = "encode_";
-            imgEncoding = BitmapFactory.decodeResource(context.getResources(), R.drawable.encode_0);
             try {
-                switch (encodeType) {
-                    case EncodeEnum.Hex16:
-                        imgEncoding = BitmapFactory.decodeResource(context.getResources(), R.drawable.encode_hex16);
-                        break;
-                    case EncodeEnum.Hex32:
-                        imgEncoding = BitmapFactory.decodeResource(context.getResources(), R.drawable.encode_hex32);
-                        break;
-                    case EncodeEnum.Hex64:
-                        imgEncoding = BitmapFactory.decodeResource(context.getResources(), R.drawable.encode_hex64);
-                        break;
-                    case EncodeEnum.Base16:
-                        imgEncoding = BitmapFactory.decodeResource(context.getResources(), R.drawable.encode_base16);
-                        break;
-                    case EncodeEnum.Base32:
-                        imgEncoding = BitmapFactory.decodeResource(context.getResources(), R.drawable.encode_base32);
-                        break;
-                    case EncodeEnum.Base64:
-                        imgEncoding = BitmapFactory.decodeResource(context.getResources(), R.drawable.encode_base64);
-                        break;
-                    case EncodeEnum.Uu:
-                        imgEncoding = BitmapFactory.decodeResource(context.getResources(), R.drawable.encode_uu);
-                        break;
-                    case EncodeEnum.Xx:
-                        imgEncoding = BitmapFactory.decodeResource(context.getResources(), R.drawable.encode_xx);
-                        break;
-                    case EncodeEnum.Ascii85:
-                        imgEncoding = BitmapFactory.decodeResource(context.getResources(), R.drawable.encode_ascii85);
-                        break;
-                    default:
-                        imgEncoding = BitmapFactory.decodeResource(context.getResources(), R.drawable.encode_0);
-                        break;
+                switch (pipe.encodeType) {
+                    case EncodeEnum.Hex16:  encodeFileName += "hex16.png"; break;
+                    case EncodeEnum.Hex32:  encodeFileName += "hex32.png"; break;
+                    case EncodeEnum.Hex64:  encodeFileName += "hex64.png"; break;
+                    case EncodeEnum.Base16:  encodeFileName += "base16.png"; break;
+                    case EncodeEnum.Base32:  encodeFileName += "base32.png"; break;
+                    case EncodeEnum.Base64:  encodeFileName += "base64.png"; break;
+                    case EncodeEnum.Uu:  encodeFileName += "uu.png"; break;
+                    case EncodeEnum.Xx:  encodeFileName += "xx.png"; break;
+                    case EncodeEnum.Ascii85:  encodeFileName += "ascii85.png"; break;
+                    default: encodeFileName += "0.png"; break;
                 }
-
-                Rect rectSrc = new Rect(0, 0, w, h);
-                Rect rectDest = new Rect(xoffset, 0, xoffset + w, h);
-                cv.drawBitmap(imgEncoding, rectSrc, rectDest, paint);
-                // cv.saveLayer(xoffset , 0, xoffset + w, h, paint);
-                xoffset += w;
+                imgEncoding = ImageHelper.getJarIncludedImage(path + encodeFileName);
             } catch (Exception exLoadEncodeImage) {
                 DbgWriter.msgex(exLoadEncodeImage, true);
             }
+            g.drawImage(imgEncoding, xoffset, 0, null);
         }
 
-        // cv.saveLayer(0 , 0, xoffset, h, paint);
-        // double sx = (double)((double)4/(double)10);
-        // cv.scale((float)sx, (float)sx, (float)width, (float)h);
-        cv.save();
-        //  cv.setBitmap(combined);
+        g.dispose();
+
         // Save as new image
         // ImageIO.write(combined, "PNG", new File(path, "combined.png"));
         return combined;
     }
+
 
     /**
      * drawDecryptCipherPipe draws a cipher pipe image for a specified pipe
      * state of method: prototype (not fully working)
-     * @param context the specific  {@link Context}
-     * @return {@link Bitmap}
+     * @param pipe the specific chipher pipe
+     * @return {@link BufferedImage}
      */
-    public Bitmap drawDecryptCipherPipe(Context context) {
+    public static BufferedImage drawDecryptCipherPipe(CipherPipe pipe) {
 
-        int xoffset = 0;
-        int width = Constants.ANDROID_PIPE_IMG_WIDTH;
-        int h = Constants.ANDROID_PIPE_IMG_HEIGHT, w = Constants.ANDROID_PIPE_IMG_WIDTH_OFFSET;
-        Bitmap imgPipeBlank = BitmapFactory.decodeResource(context.getResources(), R.drawable.cipherpipempty);
-        Bitmap combined = Bitmap.createBitmap(width, h, Bitmap.Config.ARGB_8888);
-        // paint both images, preserving the alpha channels
-        Canvas g = new Canvas(combined);
+        String path = "eu/cqrxs/gui/img/"; // base path of the images
 
-        if (getEncodeType() != EncodeEnum.None) {
-            Bitmap imgDecoding = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        if (pipe == null) {
+            BufferedImage imgStartPipeBlank = new BufferedImage(640, 96, BufferedImage.TYPE_INT_ARGB);
             try {
-                imgDecoding = BitmapFactory.decodeResource(context.getResources(), R.drawable.decodingasciitobin);
+                imgStartPipeBlank = ImageHelper.getJarIncludedImage(path + "decryptcipherpipe.png");
+            } catch (Exception exImageStartBlank) {
+                DbgWriter.msgex(exImageStartBlank, true);
+            }
+            return imgStartPipeBlank;
+        }
+
+        int xoffset = 4;
+        int width_full = Constants.PIPE_IMG_WIDTH;
+        int woff = Constants.PIPE_IMG_WIDTH_OFFSET;
+        int h = Constants.PIPE_IMG_HEIGHT;
+
+        BufferedImage combined = new BufferedImage(width_full, h, BufferedImage.TYPE_INT_ARGB);
+        // paint both images, preserving the alpha channels
+        Graphics g = combined.getGraphics();
+
+        if (pipe.encodeType != EncodeEnum.None) {
+            BufferedImage imgDecoding = new BufferedImage(woff, h, BufferedImage.TYPE_INT_ARGB);
+            String decodeFileName = "decode_";
+			try {
+                switch (pipe.encodeType) {
+                    case EncodeEnum.Hex16:  decodeFileName += "hex16.png"; break;
+                    case EncodeEnum.Hex32:  decodeFileName += "hex32.png"; break;
+                    case EncodeEnum.Hex64:  decodeFileName += "hex64.png"; break;
+                    case EncodeEnum.Base16:  decodeFileName += "base16.png"; break;
+                    case EncodeEnum.Base32:  decodeFileName += "base32.png"; break;
+                    case EncodeEnum.Base64:  decodeFileName += "base64.png"; break;
+                    case EncodeEnum.Uu:  decodeFileName += "uu.png"; break;
+                    case EncodeEnum.Xx:  decodeFileName += "xx.png"; break;
+                    case EncodeEnum.Ascii85:  decodeFileName += "ascii85.png"; break;
+                    default: decodeFileName = "decodingasciitobin.png"; break;
+                }
+                imgDecoding = ImageHelper.getJarIncludedImage(path + decodeFileName);
             } catch (Exception exImageDecoding) {
                 DbgWriter.msgex(exImageDecoding, true);
-            }
-            Rect rectSrc = new Rect(0, 0, w, h);
-            Rect rectDest = new Rect(xoffset, 0, xoffset + w, h);
-            g.drawBitmap(imgDecoding, rectSrc, rectDest, null);
-            xoffset += w;
+            }			
+            g.drawImage(imgDecoding, xoffset, 0, null);
+            xoffset += woff;
         } else {
-            Bitmap imgStart = Bitmap.createBitmap(32, h, Bitmap.Config.ARGB_8888);
+            BufferedImage imgStart = new BufferedImage(32, 96, BufferedImage.TYPE_INT_ARGB);
             try {
-                imgStart = BitmapFactory.decodeResource(context.getResources(), R.drawable.pipestartblock);
+                imgStart = ImageHelper.getJarIncludedImage(path + "pipestartblock.png");
             } catch (Exception exIMageStartBlank) {
                 DbgWriter.msgex(exIMageStartBlank, true);
             }
-            Rect rectSrc = new Rect(0, 0, 6, h);
-            Rect rectDest = new Rect(xoffset, 0, xoffset + 6, h);
-            g.drawBitmap(imgStart, rectSrc, rectDest, null);
+            g.drawImage(imgStart, xoffset, 0, null);
             xoffset += 32;
         }
 
-        CipherEnum[] outPipe = getOutPipe();
+        CipherEnum[] outPipe = pipe.getOutPipe();
         if (outPipe != null && outPipe.length > 0) {
             for (int j = 0; j < outPipe.length; j++) {
                 CipherEnum cipher = outPipe[j];
-                Bitmap imgAes = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                BufferedImage imgAes = new BufferedImage(woff, h, BufferedImage.TYPE_INT_ARGB);
                 try {
-                    int idAesBmp = context.getResources().getIdentifier(cipher.getName().toLowerCase(), "drawable", context.getPackageName());
-                    imgAes = BitmapFactory.decodeResource(context.getResources(), idAesBmp);
+                    imgAes = ImageHelper.getJarIncludedImage(path +  cipher.getName().toLowerCase() + ".png");
                 } catch (Exception exImageAlgo) {
                     DbgWriter.msgex(exImageAlgo, true);
                     try {
-                        imgAes = BitmapFactory.decodeResource(context.getResources(), R.drawable.cipheralgo);
+                        imgAes = ImageHelper.getJarIncludedImage(path + "cipheralgo.png");
                     } catch (Exception exImageFileAlgo) {
                         DbgWriter.msgex(exImageFileAlgo, true);
                     }
                 }
-                Rect rectSrc = new Rect(0, 0, w, h);
-                Rect rectDest = new Rect(xoffset, 0, xoffset + w, h);
-                g.drawBitmap(imgAes, rectSrc, rectDest, null);
-                xoffset += w;
+                g.drawImage(imgAes, xoffset, 0, null);
+                xoffset += woff;
             }
         }
 
-        if (getZipType() != ZipType.None) {
-            Bitmap imgZ = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-            if (getZipType() == ZipType.GZip) { // finish image with gunzip
-                try {
-                    imgZ = BitmapFactory.decodeResource(context.getResources(), R.drawable.gunzip);
-                } catch (Exception exImageGunzip) {
-                    DbgWriter.msgex(exImageGunzip, true);
+        if (pipe.zType != ZipType.None) { // finish image with gunzip, bunzip2, unzip
+
+            BufferedImage imgUnZip = new BufferedImage(woff, h, BufferedImage.TYPE_INT_ARGB);
+            try {
+                switch (pipe.zType) {
+                    case Zip -> imgUnZip = ImageHelper.getJarIncludedImage(path + "unzip.png");
+                    case GZip -> imgUnZip = ImageHelper.getJarIncludedImage(path + "gunzip.png");
+                    case BZip2 -> imgUnZip = ImageHelper.getJarIncludedImage(path + "bunzip2.png");
+                    default -> imgUnZip = ImageHelper.getJarIncludedImage(path + "pipestartblock.png");
                 }
+            } catch (Exception exImageGunzip) {
+                DbgWriter.msgex(exImageGunzip, true);
             }
-            else if (getZipType() == ZipType.BZip2) { // finish image with gunzip
-                try {
-                    imgZ = BitmapFactory.decodeResource(context.getResources(), R.drawable.bunzip2);
-                } catch (Exception exImageGunzip) {
-                    DbgWriter.msgex(exImageGunzip, true);
-                }
-            }
-            else if (getZipType() == ZipType.Zip) { // finish image with gunzip
-                try {
-                    imgZ = BitmapFactory.decodeResource(context.getResources(), R.drawable.unzip);
-                } catch (Exception exImageGunzip) {
-                    DbgWriter.msgex(exImageGunzip, true);
-                }
-            }
-            Rect rectSrc = new Rect(0, 0, w, h);
-            Rect rectDest = new Rect(xoffset, 0, xoffset + w, h);
-            g.drawBitmap(imgZ, rectSrc, rectDest, null);
-            xoffset += w;
+            g.drawImage(imgUnZip, xoffset, 0, null);
+            xoffset += Constants.PIPE_IMG_WIDTH_OFFSET;
         }
 
-        // double sx = (double)((double)5/(double)10);
-        // g.scale((float)sx, (float)sx, (float)width, (float)h);
-        g.save();
+        g.dispose();
 
         // Save as new image
         // ImageIO.write(combined, "PNG", new File(path, "combined.png"));
         return combined;
     }
-
 
 }

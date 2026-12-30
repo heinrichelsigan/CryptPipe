@@ -635,6 +635,28 @@ public class CqrJdFrame extends CqrBaseFrame {
 		menuOptions_otherCiphers.addActionListener(aSymAction);
 		menuOptions.add(menuOptions_otherCiphers);
 
+		menuOptions_streamCiphers = new JMenuItem();
+		menuOptions_streamCiphers.setText("Include stream ciphers");
+		menuOptions_streamCiphers.setActionCommand("streamCiphers");
+		menuOptions_streamCiphers.setFont(menuFont);
+		menuOptions_streamCiphers.addActionListener(aSymAction);
+		menuOptions.add(menuOptions_streamCiphers);
+
+		menuOptions_aeadCiphers = new JMenuItem();
+		menuOptions_aeadCiphers.setText("Include aead ciphers");
+		menuOptions_aeadCiphers.setActionCommand("aeadCiphers");
+		menuOptions_aeadCiphers.setFont(menuFont);
+		menuOptions_aeadCiphers.addActionListener(aSymAction);
+		menuOptions.add(menuOptions_aeadCiphers);
+
+		menuOptions_wrapCiphers = new JMenuItem();
+		menuOptions_wrapCiphers.setText("Include wrap ciphers");
+		menuOptions_wrapCiphers.setActionCommand("wrapCiphers");
+		menuOptions_wrapCiphers.setFont(menuFont);
+		menuOptions_wrapCiphers.addActionListener(aSymAction);
+		menuOptions.add(menuOptions_wrapCiphers);
+
+
 		menuHelp = new JMenu();
 		menuHelp.setFont(menuFont);
 		menuHelp.setText("?");
@@ -1065,6 +1087,12 @@ public class CqrJdFrame extends CqrBaseFrame {
 					selectItemByString(jComboBox_Encoding, menuEncoding, "Ascii85");
 				else if (object.equals(menuOptions_otherCiphers))
 					toogleMenuItem(menuOptions_otherCiphers);
+				else if (object.equals(menuOptions_streamCiphers))
+					toogleMenuItem(menuOptions_streamCiphers);
+				else if (object.equals(menuOptions_aeadCiphers))
+					toogleMenuItem(menuOptions_aeadCiphers);
+				else if (object.equals(menuOptions_wrapCiphers))
+					toogleMenuItem(menuOptions_wrapCiphers);
 				else if (object.equals(menuOptions_menuWarnings_itemWarnOnDoubleZipping))
 					toogleMenuItem(menuOptions_menuWarnings_itemWarnOnDoubleZipping);
 				else if (object.equals(menuOptions_menuWarnings_itemWarnOnEmptyPipe))
@@ -1352,8 +1380,15 @@ public class CqrJdFrame extends CqrBaseFrame {
 			String hashed = keyHash.hash(key);
 			jTextField_Hash.setText(hashed);
 
-			boolean otherCiphers = isMenuItemChecked(menuOptions_otherCiphers);
-			CipherPipe pipe = new CipherPipe(key, hashed, encodeType, zipType, keyHash, cmode2, otherCiphers);
+			byte bMask = (byte)1;
+			if (isMenuItemChecked(menuOptions_streamCiphers))
+				bMask += (byte)2;
+			if (isMenuItemChecked(menuOptions_aeadCiphers))
+				bMask += (byte)4;
+			if (isMenuItemChecked(menuOptions_wrapCiphers))
+				bMask += (byte)8;
+
+			CipherPipe pipe = new CipherPipe(key, hashed, encodeType, zipType, keyHash, cmode2, bMask);
 
 			CipherEnum[] cipherEnums = pipe.getInPipe();
 
@@ -1386,9 +1421,15 @@ public class CqrJdFrame extends CqrBaseFrame {
 			String key = jTextField_Key.getText().toString();
 			String hashed = keyHash.hash(key);
 			jTextField_Hash.setText(hashed);
-			boolean otherCiphers = isMenuItemChecked(menuOptions_otherCiphers);
+			byte bMask = (byte)1;
+			if (isMenuItemChecked(menuOptions_streamCiphers))
+				bMask += (byte)2;
+			if (isMenuItemChecked(menuOptions_aeadCiphers))
+				bMask += (byte)4;
+			if (isMenuItemChecked(menuOptions_wrapCiphers))
+				bMask += (byte)8;;
 
-			CipherPipe pipe = new CipherPipe(hashed, key, encodeType, zipType, keyHash, cmode2, otherCiphers);
+			CipherPipe pipe = new CipherPipe(hashed, key, encodeType, zipType, keyHash, cmode2, bMask);
 
 			CipherEnum[] cipherEnums = pipe.getInPipe();
 			String pipeSting = "";
@@ -1467,7 +1508,13 @@ public class CqrJdFrame extends CqrBaseFrame {
 		if (cipherPipeString.length() > 0) {
 			ciphers = CipherEnum.parsePipeText(cipherPipeString);
 		}
-		boolean otherCiphers = isMenuItemChecked(menuOptions_otherCiphers);
+		byte bMask = (byte)1;
+		if (isMenuItemChecked(menuOptions_streamCiphers))
+			bMask += (byte)2;
+		if (isMenuItemChecked(menuOptions_aeadCiphers))
+			bMask += (byte)4;
+		if (isMenuItemChecked(menuOptions_wrapCiphers))
+			bMask += (byte)8;
 
 		CipherPipe pipe = new CipherPipe(ciphers, 8, encodeType, zipType, keyHash, cmode2);
 

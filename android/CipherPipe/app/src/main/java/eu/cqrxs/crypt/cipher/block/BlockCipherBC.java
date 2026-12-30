@@ -576,13 +576,15 @@ public class BlockCipherBC implements BlockCipher {
         finalSize = result + endelta;
         DbgWriter.msg(String.format("%-15s %d => %d", "DeCrypt", cipherData.length, finalSize), false);
 
-        if (cryptoBlockCipher.getAlgorithmName() == "RC564" ||
-                cryptoBlockCipher.getAlgorithmName() == "RC5-64")
-            return EnDeCodeHelper.getBytesTrimNulls(plainData);
-        if (!isSecurePipe)
-            return CryptHelper.stretchCutToLength(plainData, finalSize + 1);
 
-        return  plainData;
+        if (cryptoBlockCipher.getAlgorithmName() == "RC564" ||
+            cryptoBlockCipher.getAlgorithmName() == "RC5-64")
+            EnDeCodeHelper.getBytesTrimNulls(plainData);
+
+        if (!isSecurePipe)
+            CryptHelper.stretchCutToLength(plainData, finalSize + 1);
+
+        return plainData;
 
         // return plainData;
     }
