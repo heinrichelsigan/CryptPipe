@@ -290,6 +290,8 @@ namespace EU.CqrXs.Gui.Forms
                 SetPictureBoxImage(groupBoxFiles.pictureBoxRunningPipe, Properties.Resources.BlankEncrypt_640x108, "", true);
         }
 
+       
+
         /// <summary>
         /// Hash_Pipe_Click - creates pipeline from hash
         /// </summary>
@@ -303,9 +305,22 @@ namespace EU.CqrXs.Gui.Forms
                 return;
             }
 
+            
+            byte bMask = this.GetByteMaskCipherTypes(new ToolStripMenuItem[] {
+                menuItemIncludeBlockCiphers, menuItemIncludeStreamCiphers, menuItemIncludeAeadCiphers, menuItemIncludeWrapCiphers });
+
+            if (bMask == (byte)0x0)
+            {
+                string warnMsg = $"No cipher type is checked. please to Options->Include CipherType->[check one or more cipher types]";
+                DialogResult result = MessageBox.Show(this, warnMsg, "Warning", MessageBoxButtons.OKCancel, MessageBoxIcon.Question);
+                if (result == DialogResult.Cancel)
+                    return;
+            }
+
             this.textBoxPipe.Text = string.Empty;
-            string hashhash = KeyHash.Whirlpool.Hash(KeyHash.SCrypt.Hash(this.textBoxKey.Text));
-            cPipe = new SecureCipherPipe(hashhash, GetCipherMode2(), menuItemIncludeStreamCiphers.Checked ? (byte)3 : (byte)1);
+            string hashhash = KeyHash.Whirlpool.Hash(KeyHash.SCrypt.Hash(this.textBoxKey.Text));            
+
+            cPipe = new SecureCipherPipe(hashhash, GetCipherMode2(), bMask);
             foreach (CipherEnum cipher in cPipe.InPipe)
             {
                 this.textBoxPipe.Text += cipher.ToString() + ";";
@@ -325,11 +340,19 @@ namespace EU.CqrXs.Gui.Forms
                 SetInfoMessage("Key is empty!", ToolTipIcon.Warning, 2000);
                 return;
             }
+            
+            byte bMask = this.GetByteMaskCipherTypes(new ToolStripMenuItem[] {
+                menuItemIncludeBlockCiphers, menuItemIncludeStreamCiphers, menuItemIncludeAeadCiphers, menuItemIncludeWrapCiphers});
+            if (bMask == (byte)0x0)
+            {
+                string warnMsg = $"No cipher type is checked. please to Options->Include CipherType->[check one or more cipher types]";
+                DialogResult result = MessageBox.Show(this, warnMsg, "Warning", MessageBoxButtons.OKCancel, MessageBoxIcon.Question);
+                if (result == DialogResult.Cancel)
+                    return;
+            }
 
             this.textBoxPipe.Text = string.Empty;
-
-            cPipe = new SecureCipherPipe(this.textBoxKey.Text, GetCipherMode2(),
-                menuItemIncludeStreamCiphers.Checked ? (byte)0x3 : (byte)0x1);
+            cPipe = new SecureCipherPipe(this.textBoxKey.Text, GetCipherMode2(), bMask);
             foreach (CipherEnum cipher in cPipe.InPipe)
             {
                 this.textBoxPipe.Text += cipher.ToString() + ";";

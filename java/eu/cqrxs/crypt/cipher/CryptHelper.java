@@ -418,24 +418,41 @@ public class CryptHelper {
      * @return true, if it's a stream cioher
      */
     public static boolean isStreamCipher(CipherEnum cipher) {
-        return (cipher == CipherEnum.ChaCha || cipher == CipherEnum.ChaCha7539 ||
-            cipher == CipherEnum.Salsa20 || cipher == CipherEnum.XChaCha20 ||
-            cipher == CipherEnum.XSalsa20 || cipher == CipherEnum.HC128 ||
-            cipher == CipherEnum.HC256 || cipher == CipherEnum.Isaac ||
-            cipher == CipherEnum.RC4 || cipher == CipherEnum.Vmpc ||
-            cipher == CipherEnum.VmpcKsa3);
+        return (
+			cipher == CipherEnum.ChaCha || 		cipher == CipherEnum.ChaCha7539 ||
+			cipher == CipherEnum.HC128 || 		cipher == CipherEnum.HC256 ||
+			cipher == CipherEnum.Isaac || 		cipher == CipherEnum.RC4 ||			
+            cipher == CipherEnum.Salsa20 || 
+			cipher == CipherEnum.Vmpc || 		cipher == CipherEnum.VmpcKsa3 ||
+			cipher == CipherEnum.XChaCha20 || 	cipher == CipherEnum.XSalsa20              			
+		);
     }
 
 
     public static boolean isAeadCipher(CipherEnum cipher) {
-        return (cipher == CipherEnum.AesCcm || cipher == CipherEnum.AesGcm ||
-                cipher == CipherEnum.Ascon || cipher == CipherEnum.AsconAead128 ||
-                cipher == CipherEnum.ChachaPoly);
+        return (
+			cipher == CipherEnum.AesCcm || 
+			cipher == CipherEnum.AesGcm ||
+			cipher == CipherEnum.Ascon || 
+			cipher == CipherEnum.AsconAead128 ||
+			cipher == CipherEnum.ChachaPoly
+		);
     }
 
     public static boolean isWrapCipher(CipherEnum cipher) {
 
-        return (cipher.getName().contains("Wrap") || cipher.getName().contains("wrap"));
+        return (
+			cipher == CipherEnum.AesWrapPad ||
+			cipher == CipherEnum.AriaWrapPad ||
+			cipher == CipherEnum.CamelliaWrap ||
+			cipher == CipherEnum.Des3Wrap ||
+			cipher == CipherEnum.DstuWrap ||
+			/* cipher == CipherEnum.RC2Wrap || */
+			/* cipher == CipherEnum.Rfc3211Wrap || */
+			/* cipher == CipherEnum.Rfc3394Wrap || */
+			cipher == CipherEnum.Rfc5649Wrap ||
+			cipher == CipherEnum.SeedWrap
+		);
     }
 
 

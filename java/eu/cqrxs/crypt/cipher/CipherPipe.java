@@ -198,8 +198,10 @@ public class CipherPipe {
 				bb = (byte)((int)(cb + Math.pow(2, i) + keyBytes.length) % modulo);
 				cb = Byte.valueOf(bb);
 			}
-			if (!hashBytes.contains(cb)) {
-                hashBytes.add(cb);
+			// if (!hashBytes.contains(cb)) {
+			if (pipeList.size() < maxpipe) {
+				if (!hashBytes.contains(cb))
+					hashBytes.add(cb);
                 CipherEnum cipher = ciphers[(int)bb];
                 dmsg += "keybyts[" + i + "]="+ keyBytes[i] + " byte bb = " + (int)bb + " CipherEnum: " + cipher.getName() + "\n \t";
                 pipeList.add(cipher);

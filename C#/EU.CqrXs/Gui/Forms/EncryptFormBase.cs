@@ -15,6 +15,8 @@ namespace EU.CqrXs.Gui.Forms
 {
     public class EncryptFormBase : System.Windows.Forms.Form, IPlayable
     {
+
+        #region fields
         protected internal static bool isClosing = false;
         protected internal static byte fortuneByte = 0x0;
         internal static readonly Lock _Lock = new();
@@ -24,21 +26,21 @@ namespace EU.CqrXs.Gui.Forms
         protected internal System.Windows.Forms.DragDropEffects _dragDropEffect = System.Windows.Forms.DragDropEffects.None;
         protected internal CipherPipe? CPipe;
         protected internal SecureCipherPipe? SPipe;
-        
+
+        #endregion fields
+
+        #region delegates and async gui operations
+
+        #region delegates declaration
         protected internal delegate void SetLabelTextVisibleCallback(System.Windows.Forms.Label label, string text, bool visible = true);
         protected internal delegate void SetLabelBackColorCallback(System.Windows.Forms.Label label, Color backColor);
         protected internal delegate void SetGroupBoxTextCallback(System.Windows.Forms.GroupBox groupBox, string headerText);
         protected internal delegate void SetPictureBoxCallback(System.Windows.Forms.PictureBox pictBox, Image image, string tagTxt, bool show);
         protected internal delegate void SetStatusLabelTextCallback(System.Windows.Forms.ToolStripStatusLabel tsLabel, string text);
         protected internal delegate void SetProgressBarValueCallback(System.Windows.Forms.ProgressBar pBar, int pVal);
-
-        protected override void OnLoad(EventArgs e)
-        {
-            base.OnLoad(e);
-        }
+        #endregion delegates declaration
 
         #region delegates and async delegates to set GUI controls from any thread not only GUI thread
-
 
         /// <summary>
         /// SetLabelText delegate to set a text to <see cref="Label"/> across threads
@@ -111,10 +113,10 @@ namespace EU.CqrXs.Gui.Forms
                 }
             }
         }
-        
+
         protected internal virtual void SetProgressBarValue(ProgressBar pBar, int pVal)
         {
-            
+
             if (pBar != null)
             {
                 if (pBar.InvokeRequired)
@@ -307,7 +309,7 @@ namespace EU.CqrXs.Gui.Forms
         protected internal virtual void SetPictureBox(PictureBox pictBox, Bitmap bmp, string tagText, bool visible = true) => SetPictureBoxImage(pictBox, (Image)bmp, tagText, visible);
 
         protected internal virtual void SetStatusLabelText(System.Windows.Forms.ToolStripStatusLabel tsLabel, string text)
-        {            
+        {
             if (tsLabel != null)
             {
                 ToolStrip? tsParent = tsLabel.GetCurrentParent();
@@ -337,9 +339,14 @@ namespace EU.CqrXs.Gui.Forms
 
         #endregion delegates and async delegates to set GUI controls from any thread not only GUI thread
 
+        #endregion delegates and async gui operations
+
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+        }
 
         #region getter methods
-
 
         /// <summary>
         /// GetCipherEnums gets all cipher algos for the cipher pipeline
@@ -382,7 +389,26 @@ namespace EU.CqrXs.Gui.Forms
             return email;
         }
 
+        protected internal virtual byte GetByteMaskCipherTypes(ToolStripMenuItem[] items)
+        {
+            byte b = (byte)0;
+            foreach (var item in items)
+            {
+                if (item.Name.Contains("Block") && item.Checked)
+                    b += (byte)0x1;
+                if (item.Name.Contains("Stream") && item.Checked)
+                    b += (byte)0x2;
+                if (item.Name.Contains("Aead") && item.Checked)
+                    b += (byte)0x4;
+                if (item.Name.Contains("Wrap") && item.Checked)
+                    b += (byte)0x8;
+            }
+
+            return b;
+        }
+
         #endregion getter methods
+
 
         #region DragNDrop
 

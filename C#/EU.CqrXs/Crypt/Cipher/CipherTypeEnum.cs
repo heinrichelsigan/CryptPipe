@@ -8,7 +8,7 @@ namespace EU.CqrXs.Crypt.Cipher
     /// CipherTypeEmum represents the different symmetric cipher types
     /// BlockCipher algorithms <see cref="Org.BouncyCastle.Crypto.IBlockCipher"/>
     /// StreamCipher algorithms <see cref="Org.BouncyCastle.Crypto.IStreamCipher" />
-    /// AeadCipher algorithms <see cref="Org.BouncyCastle.Crypto.IAeadCipher" />
+    /// AeadCipher algorithms <see cref="Org.BouncyCastle.Crypto.Modes.IAeadCipher" />
     /// WrapCipher algorithms <see cref="Org.BouncyCastle.Crypto.IWrapper" />
     /// OtherCipher non bouncy castle cipher algorithms
     /// </summary>
@@ -78,14 +78,15 @@ namespace EU.CqrXs.Crypt.Cipher
         /// GetCipherDictByMask
         /// </summary>
         /// <param name="bMask">byte mask</param>
-        /// <returns><see cref="Dictionary{byte, CipherEnum}" /></returns>
+        /// <returns><see cref="T:Dictionary{byte, CipherEnum}" /></returns>
         public static Dictionary<byte, CipherEnum> GetCipherDictByMask(byte bMask)
         {
             Dictionary<byte, CipherEnum> cipherDict = new Dictionary<byte, CipherEnum>();
             CipherEnum[] ciphers = GetCiphers(GetCipherTypesByMask(bMask));
+            int i = 0;
             foreach (CipherEnum cipher in ciphers)
             {
-                cipherDict.Add((byte)cipher, cipher);
+                cipherDict.Add((byte)i++, cipher);
             }
 
             return cipherDict;

@@ -88,6 +88,8 @@ public class WrapCipher implements Wrapper {
 
 		wrapCipher = cryptParams.cipher;
 		blockSize = 8;
+		cryptParams.size = 8;
+		forWrap = forWrapping;
 
 		if (wrapCipher == CipherEnum.AesWrapPad) {
 
@@ -128,7 +130,7 @@ public class WrapCipher implements Wrapper {
 
 		} else if (wrapCipher == CipherEnum.Rfc3394Wrap)  {
 
-			cipherParams = cryptParams.setKeyIvLen(16, 8, false);
+			cipherParams = cryptParams.setKeyIvLen(10, 8, false);
 			BlockCipher blockCipher = new SkipjackEngine();
 			wrapEngine = new RFC3394WrapEngine(blockCipher);
 
@@ -153,7 +155,6 @@ public class WrapCipher implements Wrapper {
 		}
 
 		blockSize = cryptParams.size;
-
 		init(forWrapping, cipherParams);
 
 	}
@@ -184,7 +185,7 @@ public class WrapCipher implements Wrapper {
 
 		int restlen = (blockSize - (plainData.length % blockSize));
 		int fullLen = (restlen < blockSize) ? (plainData.length + restlen) : plainData.length;
-		byte[] unwrapped = new byte[fullLen];
+		byte[] unwrapped = new byte[fullLen]; 
 		if (fullLen > plainData.length)
 		{
 			unwrapped = CryptHelper.fillWithZeros(plainData, fullLen);
@@ -222,7 +223,7 @@ public class WrapCipher implements Wrapper {
 		byte[] wrappedData = new byte[fullLen];
 		if (fullLen > cipherData.length)
 		{
-			wrappedData = CryptHelper.fillWithZeros(cipherData, fullLen);
+			wrappedData = CryptHelper.stretchCutToLength(cipherData, fullLen);
 		}
 
 

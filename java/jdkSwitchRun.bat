@@ -89,26 +89,25 @@ javac.exe -classpath %MYCLASSPATH% -Xlint:deprecation eu\cqrxs\util\CException.j
 
 echo "javac.exe -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation  eu\cqrxs\crypt\encoding\CharacterDecoder.java eu\cqrxs\crypt\encoding\CharacterEncoder.java  eu\cqrxs\crypt\encoding\UUDecoder.java  eu\cqrxs\crypt\encoding\UUEncoder.java eu\cqrxs\crypt\encoding\EnDeCodeHelper.java  eu\cqrxs\crypt\encoding\EncodeEnum.java eu\cqrxs\crypt\encoding\IEncodable.java  eu\cqrxs\crypt\encoding\Base16Coder.java  eu\cqrxs\crypt\encoding\Hex16Coder.java eu\cqrxs\crypt\encoding\Hex32Coder.java  eu\cqrxs\crypt\encoding\Hex64Coder.java eu\cqrxs\crypt\encoding\Base64Coder.java  eu\cqrxs\crypt\encoding\UuCoder.java eu\cqrxs\crypt\encoding\XxEncoder.java eu\cqrxs\crypt\encoding\Ascii85Coder.java  " 
 javac.exe -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation  eu\cqrxs\crypt\encoding\CharacterDecoder.java eu\cqrxs\crypt\encoding\CharacterEncoder.java eu\cqrxs\crypt\encoding\UUDecoder.java eu\cqrxs\crypt\encoding\UUEncoder.java eu\cqrxs\crypt\encoding\EnDeCodeHelper.java eu\cqrxs\crypt\encoding\EncodeEnum.java eu\cqrxs\crypt\encoding\IEncodable.java  eu\cqrxs\crypt\encoding\Base16Coder.java  eu\cqrxs\crypt\encoding\Hex16Coder.java  eu\cqrxs\crypt\encoding\Hex32Coder.java  eu\cqrxs\crypt\encoding\Hex64Coder.java eu\cqrxs\crypt\encoding\Base64Coder.java  eu\cqrxs\crypt\encoding\UuCoder.java eu\cqrxs\crypt\encoding\XxEncoder.java eu\cqrxs\crypt\encoding\UUEncoder.java eu\cqrxs\crypt\encoding\Ascii85Coder.java
-javac.exe -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation  eu\cqrxs\crypt\encoding\CharacterDecoder.java eu\cqrxs\crypt\encoding\CharacterEncoder.java eu\cqrxs\crypt\encoding\UUDecoder.java eu\cqrxs\crypt\encoding\UUEncoder.java eu\cqrxs\crypt\encoding\EnDeCodeHelper.java eu\cqrxs\crypt\encoding\EncodeEnum.java eu\cqrxs\crypt\encoding\IEncodable.java  eu\cqrxs\crypt\encoding\Base16Coder.java  eu\cqrxs\crypt\encoding\Hex16Coder.java  eu\cqrxs\crypt\encoding\Hex32Coder.java  eu\cqrxs\crypt\encoding\Hex64Coder.java eu\cqrxs\crypt\encoding\Base64Coder.java  eu\cqrxs\crypt\encoding\UuCoder.java eu\cqrxs\crypt\encoding\XxEncoder.java eu\cqrxs\crypt\encoding\UUEncoder.java eu\cqrxs\crypt\encoding\Ascii85Coder.java
 
-echo "javac.exe -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation eu\cqrxs\crypt\cipher\CipherMode2.java eu\cqrxs\crypt\cipher\CipherEnum.java eu\cqrxs\crypt\cipher\CryptHelper.java"
-javac.exe -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation eu\cqrxs\crypt\cipher\CipherMode2.java eu\cqrxs\crypt\cipher\CipherEnum.java eu\cqrxs\crypt\cipher\CryptHelper.java
+echo "javac.exe -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation eu\cqrxs\crypt\cipher\CipherMode2.java eu\cqrxs\crypt\cipher\CipherEnum.java eu\cqrxs\crypt\cipher\CipherTypeEnum.java eu\cqrxs\crypt\cipher\CryptHelper.java"
+javac.exe -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation eu\cqrxs\crypt\cipher\CipherMode2.java eu\cqrxs\crypt\cipher\CipherEnum.java eu\cqrxs\crypt\cipher\CipherTypeEnum.java eu\cqrxs\crypt\cipher\CryptHelper.java
 
 echo "javac.exe -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation  eu\cqrxs\crypt\cipher\CryptParams.java  eu\cqrxs\crypt\cipher\CipherPipe.java eu\cqrxs\crypt\cipher\SecureCipherPipe.java "
 javac.exe -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation eu\cqrxs\crypt\cipher\CryptParams.java  eu\cqrxs\crypt\cipher\CipherPipe.java eu\cqrxs\crypt\cipher\SecureCipherPipe.java
 
-echo "javac.exe -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation  eu\cqrxs\crypt\cipher\block\*.java  eu\cqrxs\crypt\cipher\aead\*.java eu\cqrxs\crypt\cipher\stream\StreamCipherBC.java eu\cqrxs\crypt\cipher\wrap\WrapCipher.java " 
-javac.exe -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation eu\cqrxs\crypt\cipher\block\*.java  eu\cqrxs\crypt\cipher\aead\*.java eu\cqrxs\crypt\cipher\wrap\WrapCipher.java  eu\cqrxs\crypt\cipher\stream\StreamCipherBC.java
+echo "javac.exe -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation  eu\cqrxs\crypt\cipher\block\*.java  eu\cqrxs\crypt\cipher\aead\AeadCipher.java eu\cqrxs\crypt\cipher\stream\StreamCipherBC.java eu\cqrxs\crypt\cipher\wrap\WrapCipher.java " 
+javac.exe -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation eu\cqrxs\crypt\cipher\block\*.java  eu\cqrxs\crypt\cipher\aead\AeadCipher.java eu\cqrxs\crypt\cipher\wrap\WrapCipher.java  eu\cqrxs\crypt\cipher\stream\StreamCipherBC.java
 
 echo "javac.exe  -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation eu\cqrxs\crypt\hash\OpenBSDCrypt.java eu\cqrxs\crypt\hash\BCrypt.java eu\cqrxs\crypt\hash\SCrypt.java eu\cqrxs\crypt\hash\MD5.java eu\cqrxs\crypt\hash\Sha256.java  eu\cqrxs\crypt\hash\Sha512.java eu\cqrxs\crypt\hash\KeyHash.java"
 javac.exe  -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation eu\cqrxs\crypt\hash\OpenBSDCrypt.java eu\cqrxs\crypt\hash\BCrypt.java eu\cqrxs\crypt\hash\SCrypt.java  eu\cqrxs\crypt\hash\MD5.java eu\cqrxs\crypt\hash\Sha256.java eu\cqrxs\crypt\hash\Sha512.java eu\cqrxs\crypt\hash\KeyHash.java 
 
 
-echo "javac.exe -classpath %MYCLASSPATH% -Xlint:deprecation eu\cqrxs\zip\GZ.java  eu\cqrxs\zip\ZipType.java"
-javac.exe -classpath %MYCLASSPATH% -Xlint:deprecation eu\cqrxs\zip\GZ.java  eu\cqrxs\zip\BZ2.java eu\cqrxs\zip\WZ.java eu\cqrxs\zip\ZipType.java
+echo "javac.exe -classpath %MYCLASSPATH% -Xlint:deprecation eu\cqrxs\zip\GZ.java eu\cqrxs\zip\BZ2.java eu\cqrxs\zip\WZ.java eu\cqrxs\zip\ZipType.java"
+javac.exe -classpath %MYCLASSPATH% -Xlint:deprecation eu\cqrxs\zip\GZ.java eu\cqrxs\zip\BZ2.java eu\cqrxs\zip\WZ.java eu\cqrxs\zip\ZipType.java
 
-echo "javac -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation eu/cqrxs/util/Fortune.java eu/cqrxs/gui/DropPanel.java eu/cqrxs/gui/CqrJDialog.java eu/cqrxs/gui/CqrJdFrame.java eu/cqrxs/gui/CqrJFrameSimple.java "
-javac -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation eu/cqrxs/util/Fortune.java eu/cqrxs/gui/DropPanel.java eu/cqrxs/gui/CqrJDialog.java eu/cqrxs/gui/CqrJdFrame.java eu/cqrxs/gui/CqrJFrameSimple.java
+echo "javac -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation eu\cqrxs\util\Fortune.java eu\cqrxs\gui\DropPanel.java eu\cqrxs\gui\CqrJDialog.java eu\cqrxs\gui\CqrJdFrame.java eu\cqrxs\gui\CqrJFrameSimple.java"
+javac -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation eu\cqrxs\util\Fortune.java eu\cqrxs\gui\DropPanel.java eu\cqrxs\gui\CqrJDialog.java eu\cqrxs\gui\CqrJdFrame.java eu\cqrxs\gui\CqrJFrameSimple.java
 
 echo "javac.exe -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation eu\cqrxs\console\OptEnum.java eu\cqrxs\console\CryptConsole.java "
 javac.exe -classpath %MYCLASSPATH% -Xlint:unchecked -Xlint:deprecation eu\cqrxs\console\OptEnum.java eu\cqrxs\console\CryptConsole.java 

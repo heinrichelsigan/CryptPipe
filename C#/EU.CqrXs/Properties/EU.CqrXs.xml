@@ -262,7 +262,7 @@
             set <see cref="T:Org.BouncyCastle.Crypto.ICipherParameters">CipherParameters</see>
             and <see cref="T:Org.BouncyCastle.Crypto.IBlockCipher">CryptoBlockCipher</see>
             </summary>
-            <param name="cryptParams"><see cref="T:EU.CqrXs.Crypt.Cipher.CryptParams"/></param>
+            <param name="cparams"><see cref="T:EU.CqrXs.Crypt.Cipher.CryptParams"/></param>
         </member>
         <member name="M:EU.CqrXs.Crypt.Cipher.Block.BlockCipherBC.#ctor(EU.CqrXs.Crypt.Cipher.CryptParams,System.Boolean)">
             <summary>
@@ -809,7 +809,7 @@
             CipherTypeEmum represents the different symmetric cipher types
             BlockCipher algorithms <see cref="T:Org.BouncyCastle.Crypto.IBlockCipher"/>
             StreamCipher algorithms <see cref="T:Org.BouncyCastle.Crypto.IStreamCipher" />
-            AeadCipher algorithms <see cref="!:Org.BouncyCastle.Crypto.IAeadCipher" />
+            AeadCipher algorithms <see cref="T:Org.BouncyCastle.Crypto.Modes.IAeadCipher" />
             WrapCipher algorithms <see cref="T:Org.BouncyCastle.Crypto.IWrapper" />
             OtherCipher non bouncy castle cipher algorithms
             </summary>
@@ -838,7 +838,7 @@
             GetCipherDictByMask
             </summary>
             <param name="bMask">byte mask</param>
-            <returns><see cref="!:Dictionary&lt;byte, CipherEnum&gt;" /></returns>
+            <returns><see cref="T:Dictionary{byte, CipherEnum}" /></returns>
         </member>
         <member name="T:EU.CqrXs.Crypt.Cipher.Stream.StreamCipherBC">
             <summary>
@@ -1520,11 +1520,11 @@
         </member>
         <member name="M:EU.CqrXs.Crypt.Cipher.CryptParams.#ctor(EU.CqrXs.Crypt.Cipher.CipherEnum,System.String,EU.CqrXs.Crypt.Hash.KeyHash,EU.CqrXs.Crypt.Cipher.CipherMode2)">
             <summary>
-            CryptParams constructor with <see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum">CipherEnum</see>
+            ctor CryptParams
             </summary>
-            <param name="cipherAlgo">symmetric cipher algo <see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum"/></param>
-            <param name="key"> user key for encryption</param>
-            <param name="keyHash"><see cref="T:EU.CqrXs.Crypt.Hash.KeyHash"/></param>
+            <param name="cipherAlgo"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum"/></param>
+            <param name="key">secret key</param>
+            <param name="keyHash"><see cref="T:EU.CqrXs.Crypt.Hash.KeyHash"/> for hashing</param>
             <param name="cmode"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherMode2"/></param>
         </member>
         <member name="M:EU.CqrXs.Crypt.Cipher.CryptParams.#ctor(EU.CqrXs.Crypt.Cipher.CipherEnum,System.String,System.String)">
@@ -2422,7 +2422,7 @@
             <summary>
             GetConnectedIpAddressesAsync
             </summary>
-            <returns><see cref="!:Task&lt;List&lt;IPAddress&gt;&gt;"/></returns>
+            <returns><see cref="T:Task{List{IPAddress}}"/></returns>
         </member>
         <member name="T:EU.CqrXs.Net.NameService.DnsHelper">
             <summary>
@@ -2448,7 +2448,7 @@
             GetDnsHostNamesByHostName gets official reverse lookup hostname for a hostname
             </summary>
             <param name="hostname"></param>
-            <returns><see cref="!:IList&lt;string&gt;"/></returns>
+            <returns><see cref="T:IList{string}"/></returns>
         </member>
         <member name="T:EU.CqrXs.Net.WebHttp.HttpClientRequest">
             <summary>
@@ -2474,15 +2474,32 @@
             </summary>
             <param name="serverIp">server ip address</param>
             <param name="serverPort">server port (default 80)</param>
-            <returns><see cref="!:Task&lt;object&gt;"/></returns>
+            <returns><see cref="T:Task{object}"/></returns>
         </member>
-        <!-- Badly formed XML comment ignored for member "T:EU.CqrXs.Net.WebHttp.WebClientRequest" -->
+        <member name="T:EU.CqrXs.Net.WebHttp.WebClientRequest">
+            <summary>
+            WebClientRequest implements a static WebClient Request via <see cref="T:System.Net.WebClient"/>
+            and maily provides
+            <see cref="M:EU.CqrXs.Net.WebHttp.WebClientRequest.DownloadString(System.String,System.String,System.String,System.Text.Encoding)" />
+            <see cref="M:EU.CqrXs.Net.WebHttp.WebClientRequest.PostMessage(System.String,System.String,System.String,System.String,System.Text.Encoding)"/>
+            funtionality.
+            </summary>
+        </member>
         <member name="M:EU.CqrXs.Net.WebHttp.WebClientRequest.#cctor">
             <summary>
             static constructor
             </summary>
         </member>
-        <!-- Badly formed XML comment ignored for member "M:EU.CqrXs.Net.WebHttp.WebClientRequest.DownloadString(System.String,System.String,System.String,System.Text.Encoding)" -->
+        <member name="M:EU.CqrXs.Net.WebHttp.WebClientRequest.DownloadString(System.String,System.String,System.String,System.Text.Encoding)">
+            <summary>
+            DownloadString downloads a string from an uri
+            </summary>
+            <param name="url"></param>
+            <param name="secretKey"></param>
+            <param name="keyIv"></param>
+            <param name="encoding"><see cref="T:System.Text.Encoding"/></param>
+            <returns>downloaded string</returns>
+        </member>
         <member name="M:EU.CqrXs.Net.WebHttp.WebClientRequest.ExternalClientIpFromServer(System.String,System.Text.Encoding)">
             <summary>
             ExternalClientIpFromServer gets external network ip for client from server

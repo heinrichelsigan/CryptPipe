@@ -639,9 +639,12 @@ namespace EU.CqrXs.Gui.Forms
                 SetInfoMessage("Hash is empty!", ToolTipIcon.Warning, 2000);
                 return;
             }
+            byte bMask = this.GetByteMaskCipherTypes(new ToolStripMenuItem[] {
+                menuItemIncludeBlockCiphers, menuItemIncludeStreamCiphers, menuItemIncludeAeadCiphers, menuItemIncludeWrapCiphers});
+            
             cPipe = new CipherPipe(this.textBoxHash.Text, this.textBoxKey.Text,
-                GetEncoding(), GetZip(), GetHash(), GetCipherMode2(),
-                menuItemIncludeStreamCiphers.Checked ? (byte)0x3 : (byte)0x1);
+                GetEncoding(), GetZip(), GetHash(), GetCipherMode2(), bMask);
+               
             foreach (CipherEnum cipher in cPipe.InPipe)
             {
                 this.textBoxPipe.Text += cipher.ToString() + ";";
@@ -663,12 +666,13 @@ namespace EU.CqrXs.Gui.Forms
             }
 
             this.textBoxPipe.Text = string.Empty;
+            byte bMask = this.GetByteMaskCipherTypes(new ToolStripMenuItem[] {
+                menuItemIncludeBlockCiphers, menuItemIncludeStreamCiphers, menuItemIncludeAeadCiphers, menuItemIncludeWrapCiphers});
             if (string.IsNullOrEmpty(this.textBoxHash.Text))
                 Hash_Click(sender, e);
 
             cPipe = new CipherPipe(this.textBoxKey.Text, this.textBoxHash.Text,
-                GetEncoding(), GetZip(), GetHash(), GetCipherMode2(), 
-                menuItemIncludeStreamCiphers.Checked ? (byte)0x3 : (byte)0x1);
+                GetEncoding(), GetZip(), GetHash(), GetCipherMode2(), bMask);
             foreach (CipherEnum cipher in cPipe.InPipe)
             {
                 this.textBoxPipe.Text += cipher.ToString() + ";";
@@ -736,7 +740,7 @@ namespace EU.CqrXs.Gui.Forms
                 Hash_Click(sender, e);
 
             Icon iconSandClock = new Icon(Properties.Resources.icon_sandclock, new Size(60, 60));
-            if (string.IsNullOrEmpty(this.textBoxPipe.Text) && this.warnOnEmptyPipeToolStripMenuItem.Checked)
+            if (string.IsNullOrEmpty(this.textBoxPipe.Text) && this.menuItemWarnOnEmptyPipe.Checked)
             {
                 string warnMsg = $"No encryption pipe is set, do you want to {GetEncoding()} encode only?";
                 if (GetEncoding() == EncodingType.None && GetZip() == ZipType.None)
@@ -792,7 +796,7 @@ namespace EU.CqrXs.Gui.Forms
                     return;
                 }
 
-                if (this.warnOnDoubleZippingToolStripMenuItem.Checked && Path.GetExtension(fileName).IsCompressedFile() && GetZip() != ZipType.None)
+                if (this.menuItemWarnOnDoubleZipping.Checked && Path.GetExtension(fileName).IsCompressedFile() && GetZip() != ZipType.None)
                 {
                     DialogResult dresult = MessageBox.Show(this, "Zip an already compressed file twice?", "Double zip warning", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
                     if (dresult == DialogResult.No)
@@ -824,9 +828,9 @@ namespace EU.CqrXs.Gui.Forms
                     {
                         string outFileName = Path.GetFileName(outFilePath);
                         bool isVerified = true;
-                        if (sha512ToolStripMenuItem.Checked)
+                        if (menuItemVerifySha512.Checked)
                             isVerified = await VerifyEncryptedFileShaAsync(fileName, outFilePath, this.textBoxKey.Text, this.textBoxHash.Text, cPipe);
-                        if (bytesOfFileToolStripMenuItem.Checked)
+                        if (menuItemVerifyBytesOfFile.Checked)
                             isVerified = await VerifyEncryptedFileBytesAsync(fileName, outFilePath, this.textBoxKey.Text, this.textBoxHash.Text, cPipe);
 
                         if (!isVerified)

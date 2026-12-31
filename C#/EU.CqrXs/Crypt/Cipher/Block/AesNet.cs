@@ -136,7 +136,7 @@ namespace EU.CqrXs.Crypt.Cipher.Block
             }
             catch
             {
-                AesAlgo = new AesManaged();
+                AesAlgo = AesManaged.Create();
             }
             // AesAlgo.KeySize = AesKeyLen;
             AesAlgo.Key = AesKey;

@@ -54,7 +54,7 @@ namespace EU.CqrXs.Crypt.Cipher
 
         public CipherMode2 CMode2 { get; internal set; }
 
-        public int Size { get; private set; }
+        public int Size { get; internal set; }
 
         public int KeyLen { get; internal set; }
 

@@ -72,7 +72,7 @@ namespace EU.CqrXs.Net
         /// <summary>
         /// GetConnectedIpAddressesAsync
         /// </summary>
-        /// <returns><see cref="Task{List{IPAddress}}"/></returns>
+        /// <returns><see cref="T:Task{List{IPAddress}}"/></returns>
         public static async Task<string> GetConnectedIpAddressHostNameAsync()
         {
             List<IPAddress> clientIPaddrs = new List<IPAddress>();

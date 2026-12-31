@@ -257,7 +257,7 @@ namespace EU.CqrXs.Crypt.Cipher.Block
         /// set <see cref="ICipherParameters">CipherParameters</see>
         /// and <see cref="IBlockCipher">CryptoBlockCipher</see>
         /// </summary>
-        /// <param name="cryptParams"><see cref="CryptParams"/></param>
+        /// <param name="cparams"><see cref="CryptParams"/></param>
         public BlockCipherBC(CryptParams cparams)
         {
             int ssize = cparams.Size;
@@ -574,7 +574,7 @@ namespace EU.CqrXs.Crypt.Cipher.Block
             try
             {
                 result = PadBufBlockCiph.ProcessBytes(plainData, 0, plainData.Length, cipherData, 0);
-                PadBufBlockCiph.DoFinal(cipherData, result);
+                int rest = PadBufBlockCiph.DoFinal(cipherData, result);
             }
             catch (Exception exEncrypt)
             {

@@ -60,7 +60,7 @@ namespace EU.CqrXs.Net.NameService
         /// GetDnsHostNamesByHostName gets official reverse lookup hostname for a hostname
         /// </summary>
         /// <param name="hostname"></param>
-        /// <returns><see cref="IList{string}"/></returns>
+        /// <returns><see cref="T:IList{string}"/></returns>
         public static IList<string> GetHostNamesByHostName(string hostname = "")
         {
             List<string> hostnames = new List<string>();

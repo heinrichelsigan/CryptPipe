@@ -11,7 +11,7 @@ namespace EU.CqrXs.Net.WebHttp
     /// <summary>
     /// WebClientRequest implements a static WebClient Request via <see cref="WebClient"/>
     /// and maily provides
-    /// <see cref="DownloadString(string, string, string, Encoding?)"
+    /// <see cref="DownloadString(string, string, string, Encoding?)" />
     /// <see cref="PostMessage(string, string, string, string, Encoding?)"/>
     /// funtionality.
     /// </summary>
@@ -80,7 +80,7 @@ namespace EU.CqrXs.Net.WebHttp
         /// <param name="url"></param>
         /// <param name="secretKey"></param>
         /// <param name="keyIv"></param>
-        /// <param name="encoding"><see cref=System.Text.Encoding"/></param>
+        /// <param name="encoding"><see cref="T:System.Text.Encoding"/></param>
         /// <returns>downloaded string</returns>
         public static string DownloadString(string url, string secretKey, string keyIv = "", System.Text.Encoding encoding = null)
         {

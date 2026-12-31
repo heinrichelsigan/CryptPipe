@@ -96,7 +96,7 @@ public class SecureCipherPipe extends CipherPipe {
      * @param cipherAlgos array of [@link String[]} as inpipe
      * @param maxpipe maximum length {@link Constants}.MAX_PIPE_LEN
      * @param cmode2 {@link CipherMode2}
-     * */
+     */
     public SecureCipherPipe(String[] cipherAlgos, int maxpipe, CipherMode2 cmode2) {
 
         // What ever is entered here as parameter, maxpipe has to be not greater 8, because of no such agency
@@ -150,8 +150,10 @@ public class SecureCipherPipe extends CipherPipe {
                 bb = (byte)((int)(cb + Math.pow(2, i) + keyBytes.length) % modulo);
                 cb = Byte.valueOf(bb);
             }
-            if (!hashBytes.contains(cb)) {
-                hashBytes.add(cb);
+            // if (!hashBytes.contains(cb)) {
+			if (pipeList.size() < maxpipe) {
+				if (!hashBytes.contains(cb))
+					hashBytes.add(cb);
                 CipherEnum cipher = ciphers[(int)bb];
                 dmsg += "keybyts[" + i + "]="+ keyBytes[i] + " byte bb = " + (int)bb + " CipherEnum: " + cipher.getName() + "\n \t";
                 pipeList.add(cipher);

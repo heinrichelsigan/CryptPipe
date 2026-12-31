@@ -1,5 +1,6 @@
 ﻿using EU.CqrXs.Util;
 using System.ComponentModel;
+using System.Diagnostics.Contracts;
 
 namespace EU.CqrXs.Crypt.Cipher
 {
@@ -82,7 +83,7 @@ namespace EU.CqrXs.Crypt.Cipher
         Rfc3211Wrap = 0x37,
         Rfc3394Wrap = 0x38,
         Rfc5649Wrap = 0x39,
-
+        
         // Ff3_1Fpe = 0x3a, 
 
         // asymmetric rsa cipher
@@ -279,7 +280,27 @@ namespace EU.CqrXs.Crypt.Cipher
             }
         }
 
-        public static bool IsWrapCipher(this CipherEnum cipher) => cipher.ToString().Contains("Wrap") || cipher.ToString().Contains("wrap");
+        public static bool IsWrapCipher(this CipherEnum cipher)
+        {
+            switch (cipher)
+            {
+                case CipherEnum.AesWrapPad:
+                case CipherEnum.AriaWrapPad:
+                case CipherEnum.CamelliaWrap:
+                case CipherEnum.Des3Wrap:
+                case CipherEnum.DstuWrap:
+                // case CipherEnum.RC2Wrap:
+                // case CipherEnum.Rfc3211Wrap:
+                // case CipherEnum.Rfc3394Wrap:
+                case CipherEnum.Rfc5649Wrap:
+                case CipherEnum.SeedWrap:
+                    return true;
+                default: break;
+            }
+            return false;
+        }
+            
+
         
 
 

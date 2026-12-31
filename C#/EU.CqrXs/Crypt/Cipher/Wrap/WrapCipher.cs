@@ -80,11 +80,13 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
         /// <param name="cparams"><see cref="CryptParams" /></param>
         /// <param name="forWrapping"></param>
         /// <exception cref="ArgumentException"></exception>
-        public void InitEngineForWrapping(CryptParams cparams, bool forWrapping = true)
-        {
+        public void InitEngineForWrapping(CryptParams cparams, bool forWrapping)
+        {            
             blockSize = 8;
+            cparams.Size = 8;
             wrapCipher = cparams.Cipher;
-            
+            forWrap = forWrapping;            
+
             switch (cparams.Cipher)
             {
                 case CipherEnum.AesWrapPad:
@@ -96,7 +98,7 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
                     wrapEngine = new AriaWrapPadEngine(); 
                     break;
                 case CipherEnum.CamelliaWrap:
-                    cipherParameters = cparams.SetKeyIvLen(16, 8, false);
+                    cipherParameters = cparams.SetKeyIvLen(16, 8, false);                  
                     wrapEngine = new CamelliaWrapEngine(); 
                     break;
                 case CipherEnum.Des3Wrap:
@@ -109,11 +111,11 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
                     wrapEngine = new Dstu7624WrapEngine(blockSize);
                     break;
                 case CipherEnum.RC2Wrap:
-                    cipherParameters = cparams.SetBlockSizeKeyIvLen(128, 16, 8, !forWrapping);
+                    cipherParameters = cparams.SetBlockSizeKeyIvLen(128, 16, 8, !forWrapping);;
                     wrapEngine = new RC2WrapEngine();  
                     break;
                 case CipherEnum.Rfc3394Wrap:
-                    cipherParameters = cparams.SetKeyIvLen(16, 8, false);
+                    cipherParameters = cparams.SetKeyIvLen(10, 8, false);
                     IBlockCipher skipJackCipher = new SkipjackEngine();
                     wrapEngine = new Rfc3394WrapEngine(skipJackCipher);
                     break;
@@ -214,7 +216,7 @@ namespace EU.CqrXs.Crypt.Cipher.Wrap
             byte[] wrappedData = new byte[fullLen];
             if (fullLen > cipherData.Length)
             {
-                wrappedData = cipherData.FillWithZeros(fullLen);
+                wrappedData = cipherData.StretchCutToLength(fullLen);
             }
 
             byte[] unwrapped = new byte[cipherData.Length];

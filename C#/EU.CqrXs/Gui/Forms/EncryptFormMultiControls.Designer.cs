@@ -102,13 +102,13 @@ namespace EU.CqrXs.Gui.Forms
             menuHashSCrypt = new ToolStripMenuItem();
             menuHashTupleHash = new ToolStripMenuItem();
             menuHashWhirlpool = new ToolStripMenuItem();
-            optionsToolStripMenuItem = new ToolStripMenuItem();
+            menuItemOptions = new ToolStripMenuItem();
             menuOptionsItemsWarnings = new ToolStripMenuItem();
-            warnOnEmptyPipeToolStripMenuItem = new ToolStripMenuItem();
-            warnOnDoubleZippingToolStripMenuItem = new ToolStripMenuItem();
-            verifyEncryptionToolStripMenuItem = new ToolStripMenuItem();
-            sha512ToolStripMenuItem = new ToolStripMenuItem();
-            bytesOfFileToolStripMenuItem = new ToolStripMenuItem();
+            menuItemWarnOnEmptyPipe = new ToolStripMenuItem();
+            menuItemWarnOnDoubleZipping = new ToolStripMenuItem();
+            menuItemVerifyEncryption = new ToolStripMenuItem();
+            menuItemVerifySha512 = new ToolStripMenuItem();
+            menuItemVerifyBytesOfFile = new ToolStripMenuItem();
             menuOptionsMenuSettings = new ToolStripMenuItem();
             menuItemCreatePipeSettingsFromFileName = new ToolStripMenuItem();
             menuFileSettingsItemAutomaticallySaveToTemp = new ToolStripMenuItem();
@@ -159,8 +159,9 @@ namespace EU.CqrXs.Gui.Forms
             tabControlWithHexSrc = new TextBox();
             tabControlWithHexDest = new TextBox();
             comboBoxCipherModes = new ComboBox();
-            menuItemIncludeStreamCiphers = new ToolStripMenuItem();
-            menuItemIncludeBlockCiphers =  new ToolStripMenuItem();
+            menuItemIncludeCiphers = new ToolStripMenuItem();
+            menuItemIncludeBlockCiphers = new ToolStripMenuItem();
+            menuItemIncludeStreamCiphers = new ToolStripMenuItem();            
             menuItemIncludeAeadCiphers =  new ToolStripMenuItem();
             menuItemIncludeWrapCiphers =  new ToolStripMenuItem();
             menuStripEncrypt.SuspendLayout();
@@ -179,7 +180,7 @@ namespace EU.CqrXs.Gui.Forms
             menuStripEncrypt.AllowMerge = false;
             menuStripEncrypt.BackColor = SystemColors.MenuBar;
             menuStripEncrypt.Font = new Font("Lucida Sans Typewriter", 9F);
-            menuStripEncrypt.Items.AddRange(new ToolStripItem[] { toolMenuMain, cipherModeToolStripMenuItem, menuCompression, menuEncoding, menuOptionsMenuModes, menuHash, optionsToolStripMenuItem, menuSerialize, menuHelp });
+            menuStripEncrypt.Items.AddRange(new ToolStripItem[] { toolMenuMain, cipherModeToolStripMenuItem, menuCompression, menuEncoding, menuOptionsMenuModes, menuHash, menuItemOptions, menuSerialize, menuHelp });
             menuStripEncrypt.Location = new Point(0, 0);
             menuStripEncrypt.Name = "menuStripEncrypt";
             menuStripEncrypt.Padding = new Padding(3, 2, 2, 2);
@@ -711,79 +712,78 @@ namespace EU.CqrXs.Gui.Forms
             menuHashWhirlpool.Size = new Size(180, 22);
             menuHashWhirlpool.Text = "Whirlpool";
             // 
-            // optionsToolStripMenuItem
+            // menuItemOptions
             // 
-            optionsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { menuOptionsItemsWarnings, verifyEncryptionToolStripMenuItem, menuOptionsMenuSettings, menuOptionsMenuVisualModes });
-            optionsToolStripMenuItem.Font = new Font("Lucida Sans Typewriter", 10F);
-            optionsToolStripMenuItem.ForeColor = SystemColors.MenuText;
-            optionsToolStripMenuItem.Name = "optionsToolStripMenuItem";
-            optionsToolStripMenuItem.Size = new Size(75, 20);
-            optionsToolStripMenuItem.Text = "Options";
+            menuItemOptions.DropDownItems.AddRange(new ToolStripItem[] { menuOptionsItemsWarnings, menuItemVerifyEncryption, menuOptionsMenuSettings, menuItemIncludeCiphers, menuOptionsMenuVisualModes });
+            menuItemOptions.Font = new Font("Lucida Sans Typewriter", 10F);
+            menuItemOptions.ForeColor = SystemColors.MenuText;
+            menuItemOptions.Name = "menuItemOptions";
+            menuItemOptions.Size = new Size(75, 20);
+            menuItemOptions.Text = "Options";
             // 
             // menuOptionsItemsWarnings
             // 
             menuOptionsItemsWarnings.BackColor = SystemColors.MenuBar;
-            menuOptionsItemsWarnings.DropDownItems.AddRange(new ToolStripItem[] { warnOnEmptyPipeToolStripMenuItem, warnOnDoubleZippingToolStripMenuItem });
+            menuOptionsItemsWarnings.DropDownItems.AddRange(new ToolStripItem[] { menuItemWarnOnEmptyPipe, menuItemWarnOnDoubleZipping });
             menuOptionsItemsWarnings.Name = "menuOptionsItemsWarnings";
             menuOptionsItemsWarnings.Size = new Size(210, 22);
             menuOptionsItemsWarnings.Text = "Warnings";
             // 
-            // warnOnEmptyPipeToolStripMenuItem
+            // menuItemWarnOnEmptyPipe
             // 
-            warnOnEmptyPipeToolStripMenuItem.BackColor = SystemColors.Menu;
-            warnOnEmptyPipeToolStripMenuItem.CheckOnClick = true;
-            warnOnEmptyPipeToolStripMenuItem.ForeColor = SystemColors.MenuText;
-            warnOnEmptyPipeToolStripMenuItem.Name = "warnOnEmptyPipeToolStripMenuItem";
-            warnOnEmptyPipeToolStripMenuItem.Size = new Size(250, 22);
-            warnOnEmptyPipeToolStripMenuItem.Text = "Warn on empty pipe";
-            warnOnEmptyPipeToolStripMenuItem.ToolTipText = "Warn on en-/decrypting when cipher pipe is empty";
+            menuItemWarnOnEmptyPipe.BackColor = SystemColors.Menu;
+            menuItemWarnOnEmptyPipe.CheckOnClick = true;
+            menuItemWarnOnEmptyPipe.ForeColor = SystemColors.MenuText;
+            menuItemWarnOnEmptyPipe.Name = "menuItemWarnOnEmptyPipe";
+            menuItemWarnOnEmptyPipe.Size = new Size(250, 22);
+            menuItemWarnOnEmptyPipe.Text = "Warn on empty pipe";
+            menuItemWarnOnEmptyPipe.ToolTipText = "Warn on en-/decrypting when cipher pipe is empty";
             // 
-            // warnOnDoubleZippingToolStripMenuItem
+            // menuItemWarnOnDoubleZipping
             // 
-            warnOnDoubleZippingToolStripMenuItem.BackColor = SystemColors.Menu;
-            warnOnDoubleZippingToolStripMenuItem.Checked = true;
-            warnOnDoubleZippingToolStripMenuItem.CheckOnClick = true;
-            warnOnDoubleZippingToolStripMenuItem.CheckState = CheckState.Checked;
-            warnOnDoubleZippingToolStripMenuItem.ForeColor = SystemColors.MenuText;
-            warnOnDoubleZippingToolStripMenuItem.Name = "warnOnDoubleZippingToolStripMenuItem";
-            warnOnDoubleZippingToolStripMenuItem.Size = new Size(250, 22);
-            warnOnDoubleZippingToolStripMenuItem.Text = "Warn on double zipping";
-            warnOnDoubleZippingToolStripMenuItem.ToolTipText = "Warns user, if he compresses again an already compressed file.";
+            menuItemWarnOnDoubleZipping.BackColor = SystemColors.Menu;
+            menuItemWarnOnDoubleZipping.Checked = true;
+            menuItemWarnOnDoubleZipping.CheckOnClick = true;
+            menuItemWarnOnDoubleZipping.CheckState = CheckState.Checked;
+            menuItemWarnOnDoubleZipping.ForeColor = SystemColors.MenuText;
+            menuItemWarnOnDoubleZipping.Name = "menuItemWarnOnDoubleZipping";
+            menuItemWarnOnDoubleZipping.Size = new Size(250, 22);
+            menuItemWarnOnDoubleZipping.Text = "Warn on double zipping";
+            menuItemWarnOnDoubleZipping.ToolTipText = "Warns user, if he compresses again an already compressed file.";
             // 
-            // verifyEncryptionToolStripMenuItem
+            // menuItemVerifyEncryption
             // 
-            verifyEncryptionToolStripMenuItem.BackColor = SystemColors.MenuBar;
-            verifyEncryptionToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { sha512ToolStripMenuItem, bytesOfFileToolStripMenuItem });
-            verifyEncryptionToolStripMenuItem.ForeColor = SystemColors.MenuText;
-            verifyEncryptionToolStripMenuItem.Name = "verifyEncryptionToolStripMenuItem";
-            verifyEncryptionToolStripMenuItem.Size = new Size(210, 22);
-            verifyEncryptionToolStripMenuItem.Text = "Verify Encryption";
+            menuItemVerifyEncryption.BackColor = SystemColors.MenuBar;
+            menuItemVerifyEncryption.DropDownItems.AddRange(new ToolStripItem[] { menuItemVerifySha512, menuItemVerifyBytesOfFile });
+            menuItemVerifyEncryption.ForeColor = SystemColors.MenuText;
+            menuItemVerifyEncryption.Name = "menuItemVerifyEncryption";
+            menuItemVerifyEncryption.Size = new Size(210, 22);
+            menuItemVerifyEncryption.Text = "Verify Encryption";
             // 
-            // sha512ToolStripMenuItem
+            // menuItemVerifySha512
             // 
-            sha512ToolStripMenuItem.BackColor = SystemColors.Menu;
-            sha512ToolStripMenuItem.Checked = true;
-            sha512ToolStripMenuItem.CheckOnClick = true;
-            sha512ToolStripMenuItem.CheckState = CheckState.Checked;
-            sha512ToolStripMenuItem.ForeColor = SystemColors.MenuText;
-            sha512ToolStripMenuItem.Name = "sha512ToolStripMenuItem";
-            sha512ToolStripMenuItem.Size = new Size(210, 22);
-            sha512ToolStripMenuItem.Text = "sha512 hash";
+            menuItemVerifySha512.BackColor = SystemColors.Menu;
+            menuItemVerifySha512.Checked = true;
+            menuItemVerifySha512.CheckOnClick = true;
+            menuItemVerifySha512.CheckState = CheckState.Checked;
+            menuItemVerifySha512.ForeColor = SystemColors.MenuText;
+            menuItemVerifySha512.Name = "menuItemVerifySha512";
+            menuItemVerifySha512.Size = new Size(210, 22);
+            menuItemVerifySha512.Text = "sha512 hash";
             // 
-            // bytesOfFileToolStripMenuItem
+            // menuItemVerifyBytesOfFile
             // 
-            bytesOfFileToolStripMenuItem.BackColor = SystemColors.Menu;
-            bytesOfFileToolStripMenuItem.CheckOnClick = true;
-            bytesOfFileToolStripMenuItem.ForeColor = SystemColors.MenuText;
-            bytesOfFileToolStripMenuItem.Name = "bytesOfFileToolStripMenuItem";
-            bytesOfFileToolStripMenuItem.Size = new Size(210, 22);
-            bytesOfFileToolStripMenuItem.Text = "1/8 bytes of file";
+            menuItemVerifyBytesOfFile.BackColor = SystemColors.Menu;
+            menuItemVerifyBytesOfFile.CheckOnClick = true;
+            menuItemVerifyBytesOfFile.ForeColor = SystemColors.MenuText;
+            menuItemVerifyBytesOfFile.Name = "menuItemVerifyBytesOfFile";
+            menuItemVerifyBytesOfFile.Size = new Size(210, 22);
+            menuItemVerifyBytesOfFile.Text = "1/8 bytes of file";
             // 
             // menuOptionsMenuSettings
             // 
             menuOptionsMenuSettings.BackColor = SystemColors.MenuBar;
-            menuOptionsMenuSettings.DropDownItems.AddRange(new ToolStripItem[] { menuItemCreatePipeSettingsFromFileName, menuFileSettingsItemAutomaticallySaveToTemp, menuFileSettingsItemSaveSettingsToJson, 
-                menuItemIncludeBlockCiphers, menuItemIncludeStreamCiphers, menuItemIncludeAeadCiphers, menuItemIncludeWrapCiphers});
+            menuOptionsMenuSettings.DropDownItems.AddRange(new ToolStripItem[] { menuItemCreatePipeSettingsFromFileName, menuFileSettingsItemAutomaticallySaveToTemp, menuFileSettingsItemSaveSettingsToJson });
             menuOptionsMenuSettings.ForeColor = SystemColors.MenuText;
             menuOptionsMenuSettings.Name = "menuOptionsMenuSettings";
             menuOptionsMenuSettings.Size = new Size(210, 22);
@@ -1326,6 +1326,14 @@ namespace EU.CqrXs.Gui.Forms
             comboBoxCipherModes.Name = "comboBoxCipherModes";
             comboBoxCipherModes.Size = new Size(121, 23);
             comboBoxCipherModes.TabIndex = 47;
+            ///
+            /// menuItemIncludeCiphers
+            /// 
+            menuItemIncludeCiphers.BackColor = SystemColors.Menu;
+            menuItemIncludeCiphers.DropDownItems.AddRange(new ToolStripItem[] { menuItemIncludeBlockCiphers, menuItemIncludeStreamCiphers, menuItemIncludeAeadCiphers, menuItemIncludeWrapCiphers });
+            menuItemIncludeCiphers.Name = "menuItemIncludeCiphers";
+            menuItemIncludeCiphers.Size = new Size(346, 22);
+            menuItemIncludeCiphers.Text = "Include Ciphers";
             // 
             // menuItemIncludeBlockCiphers
             // 
@@ -1340,9 +1348,9 @@ namespace EU.CqrXs.Gui.Forms
             // menuItemIncludeStreamCiphers
             // 
             menuItemIncludeStreamCiphers.BackColor = SystemColors.Menu;
-            menuItemIncludeStreamCiphers.Checked = false;
+            menuItemIncludeStreamCiphers.Checked = true;
             menuItemIncludeStreamCiphers.CheckOnClick = true;
-            menuItemIncludeStreamCiphers.CheckState = CheckState.Unchecked;
+            menuItemIncludeStreamCiphers.CheckState = CheckState.Checked;
             menuItemIncludeStreamCiphers.Name = "menuItemIncludeStreamCiphers";
             menuItemIncludeStreamCiphers.Size = new Size(346, 22);
             menuItemIncludeStreamCiphers.Text = "Include StreamCiphers";
@@ -1350,19 +1358,19 @@ namespace EU.CqrXs.Gui.Forms
             // menuItemIncludeStreamCiphers
             // 
             menuItemIncludeAeadCiphers.BackColor = SystemColors.Menu;
-            menuItemIncludeAeadCiphers.Checked = false;
+            menuItemIncludeAeadCiphers.Checked = true;
             menuItemIncludeAeadCiphers.CheckOnClick = true;
-            menuItemIncludeAeadCiphers.CheckState = CheckState.Unchecked;
+            menuItemIncludeAeadCiphers.CheckState = CheckState.Checked;
             menuItemIncludeAeadCiphers.Name = "menuItemIncludeAeadCiphers";
             menuItemIncludeAeadCiphers.Size = new Size(346, 22);
-            menuItemIncludeAeadCiphers.Text = "Include StreamCiphers";
+            menuItemIncludeAeadCiphers.Text = "Include AeadCiphers";
             // 
             // menuItemIncludeStreamCiphers
             // 
             menuItemIncludeWrapCiphers.BackColor = SystemColors.Menu;
-            menuItemIncludeWrapCiphers.Checked = false;
+            menuItemIncludeWrapCiphers.Checked = true;
             menuItemIncludeWrapCiphers.CheckOnClick = true;
-            menuItemIncludeWrapCiphers.CheckState = CheckState.Unchecked;
+            menuItemIncludeWrapCiphers.CheckState = CheckState.Checked;
             menuItemIncludeWrapCiphers.Name = "menuItemIncludeWrapCiphers";
             menuItemIncludeWrapCiphers.Size = new Size(346, 22);
             menuItemIncludeWrapCiphers.Text = "Include WrapCiphers";            
@@ -1495,10 +1503,10 @@ namespace EU.CqrXs.Gui.Forms
         private ToolStripStatusLabel statusLabelSource;
         private ToolStripStatusLabel statusLabelMsg;
         private ToolStripStatusLabel statusLabelDestination;
-        private ToolStripMenuItem optionsToolStripMenuItem;
-        private ToolStripMenuItem verifyEncryptionToolStripMenuItem;
-        private ToolStripMenuItem sha512ToolStripMenuItem;
-        private ToolStripMenuItem bytesOfFileToolStripMenuItem;
+        private ToolStripMenuItem menuItemOptions;
+        private ToolStripMenuItem menuItemVerifyEncryption;
+        private ToolStripMenuItem menuItemVerifySha512;
+        private ToolStripMenuItem menuItemVerifyBytesOfFile;
         internal TextBox textBoxKey;
         private ProgressBar progressBar;
         private ToolStripMenuItem menuOptionsMenuSettings;
@@ -1543,9 +1551,10 @@ namespace EU.CqrXs.Gui.Forms
         private ToolStripMenuItem menuVisualModesItemDark;
         private ToolStripMenuItem menuVisualModesItemSystem;
         private ToolStripMenuItem menuOptionsItemsWarnings;
-        private ToolStripMenuItem warnOnEmptyPipeToolStripMenuItem;
-        private ToolStripMenuItem warnOnDoubleZippingToolStripMenuItem;
+        private ToolStripMenuItem menuItemWarnOnEmptyPipe;
+        private ToolStripMenuItem menuItemWarnOnDoubleZipping;
         private ToolStripMenuItem menuFileSettingsItemSaveSettingsToJson;
+        private ToolStripMenuItem menuItemIncludeCiphers;
         private ToolStripMenuItem menuItemIncludeBlockCiphers;
         private ToolStripMenuItem menuItemIncludeStreamCiphers;
         private ToolStripMenuItem menuItemIncludeAeadCiphers;

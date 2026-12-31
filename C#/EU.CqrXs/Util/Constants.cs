@@ -54,7 +54,7 @@ namespace EU.CqrXs.Util
         public const int PIPE_AEAD_AUTO_MODULO_MAX = 0x2e; // up to FF3_1_FPE = 0x2d
         public const int PIPE_AUTO_MODULO_MAX = 0x31; // up to Matrix2 = 0x30,
 
-        public const bool PIPE_BUILD_MULTI_SAME_CIPHERS = false;
+        public const bool PIPE_BUILD_MULTI_SAME_CIPHERS = true;
 
         public static readonly string PIPE_KEY_ID = "PipeKeyId";
 
