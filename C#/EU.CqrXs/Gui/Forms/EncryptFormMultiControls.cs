@@ -73,7 +73,6 @@ namespace EU.CqrXs.Gui.Forms
             menuMainFormComplex.Click += menuMainComplex_Click;
             menuMainFormOneTwoThreeFish.Click += menuMainFormOneTwoThreeFish_Click;
             menuMainFormSimple.Click += menuMainFormSimple_Click;
-            menuMainFormAeadCipher.Click += menuMainFormAeadCipher_Click;
             menuMainFormZenMatrix.Click += menuOptionsModeZenMatrix_Click;
 
             menuVisualModesItemClassic.Click += menuVisualMode_Change;
@@ -640,9 +639,9 @@ namespace EU.CqrXs.Gui.Forms
                 SetInfoMessage("Hash is empty!", ToolTipIcon.Warning, 2000);
                 return;
             }
-
-            cPipe = new CipherPipe(this.textBoxHash.Text, this.textBoxKey.Text, 
-                GetEncoding(), GetZip(), GetHash(), GetCipherMode2(), menuItemIncludeStreamCiphers.Checked);
+            cPipe = new CipherPipe(this.textBoxHash.Text, this.textBoxKey.Text,
+                GetEncoding(), GetZip(), GetHash(), GetCipherMode2(),
+                menuItemIncludeStreamCiphers.Checked ? (byte)0x3 : (byte)0x1);
             foreach (CipherEnum cipher in cPipe.InPipe)
             {
                 this.textBoxPipe.Text += cipher.ToString() + ";";
@@ -668,7 +667,8 @@ namespace EU.CqrXs.Gui.Forms
                 Hash_Click(sender, e);
 
             cPipe = new CipherPipe(this.textBoxKey.Text, this.textBoxHash.Text,
-                GetEncoding(), GetZip(), GetHash(), GetCipherMode2(), menuItemIncludeStreamCiphers.Checked);
+                GetEncoding(), GetZip(), GetHash(), GetCipherMode2(), 
+                menuItemIncludeStreamCiphers.Checked ? (byte)0x3 : (byte)0x1);
             foreach (CipherEnum cipher in cPipe.InPipe)
             {
                 this.textBoxPipe.Text += cipher.ToString() + ";";

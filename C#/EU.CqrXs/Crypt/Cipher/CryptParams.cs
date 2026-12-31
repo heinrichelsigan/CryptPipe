@@ -37,22 +37,15 @@ namespace EU.CqrXs.Crypt.Cipher
 
         #region Properties
 
-        public CipherEnum Cipher { get; set; }
+        public CipherEnum Cipher { get; private set; }
 
-        public AeadCipherEnum AeadCipher { get; set; }
+        public string Key { get; internal set; }
 
-        public WrapCipherEnum WrapCipher { get; set; }
-
-        public string Key { get; set; }
-
-        public string Hash { get; set; }
+        public string Hash { get; internal set; }
 
         public byte[] keyed = new byte[32];
         public byte[] hashed = new byte[32];
-
-
-        public string Mode { get => CMode2.ToString(); set => CMode2 = CipherModeExtensions.ParseText(value); }
-
+        
         public System.Security.Cryptography.CipherMode CMode
         {
             get => CMode2.ToCipherMode();
@@ -61,15 +54,15 @@ namespace EU.CqrXs.Crypt.Cipher
 
         public CipherMode2 CMode2 { get; internal set; }
 
-        public int Size { get; internal set; }
+        public int Size { get; private set; }
 
         public int KeyLen { get; internal set; }
 
         public int IvLen { get; internal set; }
 
-        public ICipherParameters CipherParameters { get; internal set; }
+        public ICipherParameters CipherParameters { get; private set; }
 
-        public KeyHash KeyHashing { get; set; }
+        public KeyHash KeyHashing { get; private set; }
 
         #endregion Properties
 
@@ -81,29 +74,24 @@ namespace EU.CqrXs.Crypt.Cipher
         public CryptParams()
         {
             Cipher = CipherEnum.Aes;
-            AeadCipher = AeadCipherEnum.AesCcm;
-            WrapCipher = WrapCipherEnum.AesWrapPad;
             Size = 256;
             KeyLen = 32;
             IvLen = 32;
             CMode2 = CipherMode2.ECB;
             KeyHashing = KeyHash.Hex;
         }
-
-
-
+        
         /// <summary>
         /// CryptParams constructor with <see cref="CipherEnum">CipherEnum</see>
         /// </summary>
-        /// <param name="blockCipherAlgo">symmetric block cipher algo <see cref="CipherEnum"/></param>
+        /// <param name="blockCipher">symmetric block cipher algo <see cref="CipherEnum"/></param>
         /// <param name="key"> user key for encryption</param>
         /// <param name="hash">hashed user key</param>
         /// <param name="keyHash"><see cref="KeyHash"/></param>
         /// <param name="cmode"><see cref="CipherMode2"/></param>
-        public CryptParams(CipherEnum blockCipherAlgo, string key, string hash, KeyHash keyHash, CipherMode2 cmode = CipherMode2.ECB) :
-            this()
+        public CryptParams(CipherEnum blockCipher, string key, string hash, KeyHash keyHash, CipherMode2 cmode = CipherMode2.ECB) : this()
         {
-            Cipher = blockCipherAlgo;
+            Cipher = blockCipher;
             Key = key;
             KeyHashing = keyHash;
             Hash = (string.IsNullOrEmpty(hash)) ? keyHash.Hash(key) : hash;
@@ -115,53 +103,14 @@ namespace EU.CqrXs.Crypt.Cipher
         }
 
         /// <summary>
-        /// CryptParams constructor with <see cref="AeadCipherEnum">AeadCipherEnum</see>
+        /// ctor CryptParams
         /// </summary>
-        /// <param name="aeadCipherAlgo">symmetric block cipher algo <see cref="AeadCipherEnum"/></param>
-        /// <param name="key"> user key for encryption</param>
-        /// <param name="hash">hashed user key</param>
-        /// <param name="keyHash"><see cref="KeyHash"/></param>
+        /// <param name="cipherAlgo"><see cref="CipherEnum"/></param>
+        /// <param name="key">secret key</param>
+        /// <param name="keyHash"><see cref="KeyHash"/> for hashing</param>
         /// <param name="cmode"><see cref="CipherMode2"/></param>
-        public CryptParams(AeadCipherEnum aeadCipherAlgo, string key, string hash, KeyHash keyHash, CipherMode2 cmode = CipherMode2.ECB) :
-            this()
-        {
-            AeadCipher = aeadCipherAlgo;
-            Key = key;
-            KeyHashing = keyHash;
-            Hash = (string.IsNullOrEmpty(hash)) ? keyHash.Hash(key) : hash;
-            keyed = Encoding.UTF8.GetBytes(Key);
-            hashed = Encoding.UTF8.GetBytes(Hash);
-            CMode2 = cmode;
-
-            CipherParameters = SetCipherParameters(false);
-        }
-
-        /// <summary>
-        /// CryptParams constructor with <see cref="WrapCipherEnum">AeadCipherEnum</see>
-        /// </summary>
-        /// <param name="wrapCipherAlgo">symmetric block cipher algo <see cref="WrapCipherEnum"/></param>
-        /// <param name="key"> user key for encryption</param>
-        /// <param name="hash">hashed user key</param>
-        /// <param name="keyHash"><see cref="KeyHash"/></param>
-        /// <param name="cmode"><see cref="CipherMode2"/></param>
-        public CryptParams(WrapCipherEnum wrapCipherAlgo, string key, string hash, KeyHash keyHash, CipherMode2 cmode = CipherMode2.ECB) :
-         this()
-        {
-            WrapCipher = wrapCipherAlgo;
-            Key = key;
-            KeyHashing = keyHash;
-            Hash = (string.IsNullOrEmpty(hash)) ? keyHash.Hash(key) : hash;
-            keyed = Encoding.UTF8.GetBytes(Key);
-            hashed = Encoding.UTF8.GetBytes(Hash);
-            CMode2 = cmode;
-
-            CipherParameters = SetCipherParameters(false);
-        }
-
-
         public CryptParams(CipherEnum cipherAlgo, string key, KeyHash keyHash, CipherMode2 cmode = CipherMode2.ECB) :
-            this(cipherAlgo, key, keyHash.Hash(key), keyHash, cmode)
-        { }
+            this(cipherAlgo, key, keyHash.Hash(key), keyHash, cmode) { }
 
         /// <summary>
         /// constructs a <see cref="CryptParams"/> object by <see cref="CipherEnum"/>
@@ -171,35 +120,19 @@ namespace EU.CqrXs.Crypt.Cipher
         /// <param name="key">secret key</param>
         /// <param name="hash">corresponding key hash</param>
         public CryptParams(CipherEnum cipherAlgo, string key, string hash) :
-            this(cipherAlgo, key, hash, KeyHash.Hex)
-        { }
-
-
+            this(cipherAlgo, key, hash, KeyHash.Hex) { }
+        
         /// <summary>
         /// Constructs instance via another object instance
         /// </summary>
         /// <param name="cryptParams">another instance</param>
-        public CryptParams(CryptParams cryptParams) : this()
-        {
-            this.Cipher = cryptParams.Cipher;
-            this.AeadCipher = cryptParams.AeadCipher;
-            this.WrapCipher = cryptParams.WrapCipher;
-            this.Key = (cryptParams.Key == null || cryptParams.Key.Length == 0) ?
-                    Constants.AUTHOR_EMAIL : cryptParams.Key;
-            KeyHashing = cryptParams.KeyHashing;
-            Hash = (string.IsNullOrEmpty(cryptParams.Hash)) ? KeyHashing.Hash(Key) : cryptParams.Hash;
-            keyed = Encoding.UTF8.GetBytes(Key);
-            hashed = Encoding.UTF8.GetBytes(Hash);
-            CMode2 = cryptParams.CMode2;
-
-            CipherParameters = SetCipherParameters(false);
-        }
+        public CryptParams(CryptParams cryptParams) :
+            this(cryptParams.Cipher, cryptParams.Key, cryptParams.Hash, cryptParams.KeyHashing, cryptParams.CMode2) { }
 
         #endregion Constructors
 
         #region helper members
-
-
+        
         public ICipherParameters SetCipherParameters(bool keyOnly = false)
         {
             KeyParameter keyParam = new KeyParameter(keyed);

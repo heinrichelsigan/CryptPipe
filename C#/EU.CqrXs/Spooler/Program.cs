@@ -165,7 +165,7 @@ namespace EU.CqrXs.Spooler
                     {
                         // CipherPipe and all CipherEnum's
                         cPipe = new CipherPipe(passKey, keyHash.Hash(passKey), encodingType, zipType, keyHash, cmode2,
-                            Program.allCiphers);
+                            Program.allCiphers ? (byte)0x3 : (byte)0x1);
                         PrintCipherPipe(cPipe, decryptDirection);
                         outBytes = cPipe.EncryptEncodeBytes(inBytes, passKey, keyHash.Hash(passKey), encodingType, zipType, keyHash, cmode2);
                         ofName += cPipe.PipeFullExtension;
@@ -204,7 +204,7 @@ namespace EU.CqrXs.Spooler
                     if (!decryptDirection) // encrypting
                     {
                         // CipherPipe and all CipherEnum's
-                        sPipe = new SecureCipherPipe(keyHash.Hash(passKey), cmode2, Program.allCiphers);
+                        sPipe = new SecureCipherPipe(keyHash.Hash(passKey), cmode2, Program.allCiphers ? (byte)0x3 : (byte)0x1);
                         sPipe.ZType = zipType;
                         sPipe.EncodeType = encodingType;
                         

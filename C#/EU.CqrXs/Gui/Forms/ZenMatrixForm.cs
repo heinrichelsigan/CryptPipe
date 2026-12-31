@@ -21,7 +21,6 @@ namespace EU.CqrXs.Gui.Forms
             menuOptionsModesComplex.Click += menuMainComplex_Click;
             menuOptionsModesSimple.Click += menuMainFormSimple_Click;
             menuOptionsModes123Fish.Click += menuMainFormOneTwoThreeFish_Click;
-            menuOptionsModesAeadCipher.Click += menuMainFormAeadCipher_Click;
 
             menuVisualModesItemClassic.Enabled = (Program.ColorMode != SystemColorMode.Classic);
             menuVisualModesItemSystem.Enabled = (Program.ColorMode != SystemColorMode.System);

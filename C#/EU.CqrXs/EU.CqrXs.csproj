@@ -40,11 +40,9 @@
     <Compile Remove="**" />
     <Compile Remove="Crypt\CqrJd\**" />
     <Compile Remove="EnDeCoding\**" />
-    <Compile Include="Crypt\Cipher\Aead\AeadCipherEnum.cs" />
     <Compile Include="Crypt\Cipher\Aead\AeadCipher.cs" />
     <Compile Include="Crypt\Cipher\Block\BlockCipherBC.cs" />
-    <Compile Include="Crypt\Cipher\Aead\AeadCipherPipe.cs" />
-    <Compile Include="Crypt\Cipher\Wrap\WrapCipherEnum.cs" />
+    <Compile Include="Crypt\Cipher\CipherTypeEnum.cs" />
     <Compile Include="Crypt\Cipher\Stream\StreamCipherBC.cs" />
     <Compile Include="Crypt\Cipher\Wrap\WrapCipher.cs" />
     <Compile Include="Net\Address.cs" />

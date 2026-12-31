@@ -4,32 +4,6 @@
         <name>EU.CqrXs</name>
     </assembly>
     <members>
-        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherEnum">
-            <summary>
-            CipherEnum maps BlockCipher algorithms <see cref="T:Org.BouncyCastle.Crypto.IBlockCipher"/>
-            </summary>
-        </member>
-        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherEnumExtensions">
-            <summary>
-            Extensions methods for <see cref="T:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherEnum"/>
-            </summary>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherEnumExtensions.GetCipherChar(EU.CqrXs.Crypt.Cipher.Aead.AeadCipherEnum)">
-            <summary>
-            GetCipherChar extensions method for Enum <see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum"/>
-            gets a character for each Cipher Algorithm, that is used here
-            "MGnYP"
-            </summary>
-            <param name="cipher">this <see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum"/> extension</param>
-            <returns>a <see cref="T:System.Char"/>, that is a short name for the encryption</returns>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherEnumExtensions.ParsePipeText(System.String)">
-            <summary>
-            parses pipe semicolon separated pipe string to CipherList
-            </summary>
-            <param name="pipeText">semicolon separated pipe string to CipherList </param>
-            <returns><see cref="T:AeadCipherEnum[]"/> array of ciphers for the pipe</returns>
-        </member>
         <member name="T:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher">
             <summary>
             Aead generic cipher that reroutes static encrypt / decrypt
@@ -154,6 +128,22 @@
             <param name="cryptParameters"><see cref="T:EU.CqrXs.Crypt.Cipher.CryptParams" /> </param>
             <param name="forEncryption">true for encryption, false for decryption, default to true</param>
         </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.InitAeadParameters(Org.BouncyCastle.Crypto.ICipherParameters)">
+            <summary>
+            InitAeadParameters sets and gets <see cref="T:Org.BouncyCastle.Crypto.Parameters.AeadParameters" />
+            </summary>
+            <param name="cipherParams"></param>
+            <returns><see cref="T:Org.BouncyCastle.Crypto.Parameters.AeadParameters" /></returns>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.InitAeadParameters(Org.BouncyCastle.Crypto.ICipherParameters,System.Byte[],System.String)">
+            <summary>
+            InitAeadParameters sets and gets <see cref="T:Org.BouncyCastle.Crypto.Parameters.AeadParameters" />
+            </summary>
+            <param name="cipherParams"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters" /></param>
+            <param name="nonce"><see cref="T:byte[]" /></param>
+            <param name="associatedText"><see cref="T:string" /></param>
+            <returns><see cref="T:Org.BouncyCastle.Crypto.Parameters.AeadParameters" /></returns>
+        </member>
         <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipher.Encrypt(System.Byte[])">
             <summary>
             Encrypt encrypts a byte[]
@@ -168,216 +158,6 @@
             <param name="cipherData"><see cref="T:byte[]">encrypted cipher data</see></param>
             <returns><see cref="T:byte[]">deccrypted data</see></returns>
             <exception cref="T:System.Exception"></exception>
-        </member>
-        <member name="T:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe">
-            <summary>
-            Provides a simple crypt pipe for <see cref="T:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherEnum"/>
-            </summary>
-            <remarks>
-            <list type="bullet">
-            <listheader>code changes</listheader>
-            <item>
-            2026-02-11 alert-fix-13 changed mode from "ECB" to "CFB"     
-            Reason: Git security scans
-            consequences: no more fully deterministic math bijective proper symmertric cipher en-/decryption in pipe
-            fixed attacks: not so easy REPLY attacks with binary format header and heuristic key collection
-            </item>
-            <item>
-            2026-mm-dd [enter pull request name here] [enter what you did here]
-            Reason: [enter a senseful reason]
-            consequences: [describe most impactful consequences of bugfix or code change request]
-            fixed [vulnerability, code smell]: [Describe understandable precise in 1-2 setences]
-            </item>
-            </list>
-            </remarks>
-        </member>
-        <member name="P:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.InPipe">
-            <summary>
-            InPipe is current encryption pipe
-            </summary>
-        </member>
-        <member name="P:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.OutPipe">
-            <summary>
-            OutPipe will always be generated from <see cref="P:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.InPipe"/>
-            </summary>
-        </member>
-        <member name="P:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.PipeString">
-            <summary>
-            PipeString will always be generated on the fly from <see cref="P:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.InPipe"/>
-            </summary>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.#ctor">
-            <summary>
-            parameterless default constructor for <see cref="T:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe"/>
-            </summary>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.#ctor(EU.CqrXs.Crypt.Cipher.Aead.AeadCipherEnum[],System.UInt32,EU.CqrXs.Crypt.EnDeCoding.EncodingType,EU.CqrXs.Zip.ZipType,EU.CqrXs.Crypt.Hash.KeyHash,EU.CqrXs.Crypt.Cipher.CipherMode2)">
-            <summary>
-            CipherPipe constructor with an array of <see cref="T:AeadCipherEnum[]"/> as inpipe
-            </summary>
-            <param name="aeadCipherEnums">array of <see cref="T:AeadCipherEnum[]"/> as inpipe</param>
-            <param name="maxpipe">size of max. pipe stages, can't be greater than <see cref="F:EU.CqrXs.Util.Constants.PIPE_MAX_LEN"/></param>
-            <param name="encType"><see cref="!:EncodeType"/></param>
-            <param name="zpType"><see cref="T:EU.CqrXs.Zip.ZipType"/></param>
-            <param name="kh"><see cref="T:EU.CqrXs.Crypt.Hash.KeyHash"/></param>
-            <param name="cmode2"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherMode2"/></param>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.#ctor(System.String[],System.UInt32,EU.CqrXs.Crypt.EnDeCoding.EncodingType,EU.CqrXs.Zip.ZipType,EU.CqrXs.Crypt.Hash.KeyHash,EU.CqrXs.Crypt.Cipher.CipherMode2)">
-            <summary>
-            CipherPipe constructor with an array of <see cref="T:string[]"/> cipherAlgos as inpipe
-            </summary>
-            <param name="cipherAlgos">array of <see cref="T:string[]"/> as inpipe</param>
-            <param name="maxpipe">maximum lentgh <see cref="F:EU.CqrXs.Util.Constants.PIPE_MAX_LEN"/></param>
-            <param name="encType"><see cref="!:EncodeType"/></param>
-            <param name="zpType"><see cref="T:EU.CqrXs.Zip.ZipType"/></param>
-            <param name="kh"><see cref="T:EU.CqrXs.Crypt.Hash.KeyHash"/></param>
-            <param name="cmode2"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherMode2"/></param>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.#ctor(System.Byte[],System.UInt32,EU.CqrXs.Crypt.EnDeCoding.EncodingType,EU.CqrXs.Zip.ZipType,EU.CqrXs.Crypt.Hash.KeyHash,EU.CqrXs.Crypt.Cipher.CipherMode2,System.Boolean)">
-            <summary>
-            AeadCipherPipe ctor with array of user key bytes
-            </summary>
-            <param name="keyBytes">user key bytes</param>
-            <param name="maxpipe">maximum lentgh <see cref="F:EU.CqrXs.Util.Constants.PIPE_MAX_LEN"/></param>
-            <param name="encType"><see cref="!:EncodeType"/></param>
-            <param name="zpType"><see cref="T:EU.CqrXs.Zip.ZipType"/></param>
-            <param name="kh"><see cref="T:EU.CqrXs.Crypt.Hash.KeyHash"/></param>
-            <param name="cmode2"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherMode2"/></param>
-            <param name="wrapCiphers"></param>
-            <exception cref="T:System.ArgumentException"></exception>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.#ctor(System.String,System.String,EU.CqrXs.Crypt.EnDeCoding.EncodingType,EU.CqrXs.Zip.ZipType,EU.CqrXs.Crypt.Hash.KeyHash,EU.CqrXs.Crypt.Cipher.CipherMode2,System.Boolean)">
-            <summary>
-            Constructs a <see cref="T:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe"/> from key and hash
-            by getting <see cref="T:byte[]">byte[] keybytes</see> with <see cref="M:EU.CqrXs.Crypt.Cipher.CryptHelper.GetUserKeyBytes(System.String,System.String,System.Int32)"/>
-            </summary>
-            <param name="key">secret key to generate pipe</param>
-            <param name="hash">hash value of secret key</param>
-            <param name="encType"></param>
-            <param name="zpType"></param>
-            <param name="kh"></param>
-            <param name="cmode2"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherMode2"/></param>
-            <param name="streamCiphers"></param>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.#ctor(System.String,System.Boolean)">
-            <summary>
-            AeadCipherPipe ctor with only key
-            </summary>
-            <param name="key"></param>
-            <param name="streamCiphers"></param>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.ToJson">
-            <summary>
-            ToJson 
-            </summary>
-            <returns>serialized string</returns>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.FromJson(System.String)">
-            <summary>
-            FromJson
-            </summary>
-            <param name="json">serialized json</param>
-            <returns><see cref="T:EU.CqrXs.Crypt.Cipher.CipherPipe"/></returns>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.EncryptBytesFast(System.Byte[],EU.CqrXs.Crypt.Cipher.Aead.AeadCipherEnum,System.String,System.String,EU.CqrXs.Crypt.Hash.KeyHash,EU.CqrXs.Crypt.Cipher.CipherMode2)">
-            <summary>
-            Generic encrypt bytes to bytes
-            </summary>
-            <param name="inBytes">Array of byte</param>
-            <param name="aeadCipherAlgo"><see cref="T:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherEnum"/> both symmetric and asymetric cipher algorithms</param>
-            <param name="secretKey">secret key to decrypt</param>
-            <param name="hash">key's hash</param>
-            <param name="cmode2"></param>
-            <returns>encrypted byte Array</returns>
-            <exception cref="T:System.ArgumentNullException"></exception>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.DecryptBytesFast(System.Byte[],EU.CqrXs.Crypt.Cipher.Aead.AeadCipherEnum,System.String,System.String,EU.CqrXs.Crypt.Hash.KeyHash,EU.CqrXs.Crypt.Cipher.CipherMode2)">
-            <summary>
-            Generic decrypt bytes to bytes
-            </summary>
-            <param name="cipherBytes">Encrypted array of byte</param>
-            <param name="aeadCipherAlgo"><see cref="T:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherEnum"/>both symmetric and asymetric cipher algorithms</param>
-            <param name="secretKey">secret key to decrypt</param>
-            <param name="hash">key's hash</param>
-            <returns>decrypted byte Array</returns>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.EncrpytT``2(``1,System.String,System.String,EU.CqrXs.Crypt.EnDeCoding.EncodingType,EU.CqrXs.Zip.ZipType,EU.CqrXs.Crypt.Hash.KeyHash,EU.CqrXs.Crypt.Cipher.CipherMode2)">
-            <summary>
-            EncrpytT
-            </summary>
-            <typeparam name="TRet">
-                <see cref="T:string"/>
-                <see cref="T:char[]"/>  <see cref="T:IEnumerable{char}"/>
-                <see cref="T:bytes[]"/> <see cref="T:IEnumerable{byte}"/>
-            </typeparam>
-            <typeparam name="TIn">
-                <see cref="T:string"/>
-                <see cref="T:char[]"/>  <see cref="T:IEnumerable{char}"/>
-                <see cref="T:bytes[]"/> <see cref="T:IEnumerable{byte}"/>
-            </typeparam>
-            <param name="tinSource">plain string, char[], byte[], IEnumerable{char}, IEnumerable{bytes}</param>
-            <param name="cryptKey">Unique deterministic key for either generating the mix of symmetric cipher algorithms in the crypt pipeline 
-            and unique crypt key for each symmetric cipher algorithm in each stage of the pipe</param>
-            <param name="hashIv">hashed key Iv</param>
-            <param name="encoding"><see cref="T:EU.CqrXs.Crypt.EnDeCoding.EncodingType"/> type for encoding encrypted bytes back in plain text></param>
-            <param name="zipBefore">Zip bytes with <see cref="T:EU.CqrXs.Zip.ZipType"/> before passing them in encrypted stage pipeline. <see cref="M:EU.CqrXs.Zip.ZipTypeExtensions.Zip(EU.CqrXs.Zip.ZipType,System.Byte[])"/></param>
-            <param name="kayHash"><see cref="T:EU.CqrXs.Crypt.Hash.KeyHash"/> hashing key algorithm</param>
-            <param name="cmode2"></param>
-            <returns>encrypted generic type</returns>
-            <exception cref="T:EU.CqrXs.Crypt.CException">is thrown on unknown type</exception>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.DecrpytT``2(``1,System.String,System.String,EU.CqrXs.Crypt.EnDeCoding.EncodingType,EU.CqrXs.Zip.ZipType,EU.CqrXs.Crypt.Hash.KeyHash,EU.CqrXs.Crypt.Cipher.CipherMode2)">
-            <summary>
-             DecrpytT generic decryption method
-            </summary>
-            <typeparam name="TRet">return type 
-                <see cref="T:string"/>
-                <see cref="T:char[]"/>  <see cref="T:IEnumerable{char}"/>
-                <see cref="T:bytes[]"/> <see cref="T:IEnumerable{byte}"/>
-            </typeparam>
-            <typeparam name="TIn"></typeparam>
-            <param name="tinSource">encrypted message</param>
-            <param name="cryptKey">Unique deterministic key for either generating the mix of symmetric cipher algorithms in the crypt pipeline 
-            and unique crypt key for each symmetric cipher algorithm in each stage of the pipe</param>
-            <param name="decoding"><see cref="T:EU.CqrXs.Crypt.EnDeCoding.EncodingType"/> type for encoding encrypted bytes back in plain text></param>
-            <param name="unzipAfter"><see cref="T:EU.CqrXs.Zip.ZipType"/> and <see cref="M:EU.CqrXs.Zip.ZipTypeExtensions.Unzip(EU.CqrXs.Zip.ZipType,System.Byte[])"/></param>
-            <param name="keyHash"><see cref="T:EU.CqrXs.Crypt.Hash.KeyHash"/> hashing key algorithm</param>
-            <param name="cmode2"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherMode2"/></param>
-            <returns>Decrypted generic TRet</returns>
-            <exception cref="T:EU.CqrXs.Crypt.CException">is thrown on unknown type</exception>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.MerryGoRoundEncrpyt(System.Byte[],System.String,System.String,EU.CqrXs.Crypt.Cipher.CipherMode2)">
-            <summary>
-            MerryGoRoundEncrpyt starts merry to go arround from left to right in clock hour cycle
-            </summary>
-            <param name="inBytes">plain <see cref="T:byte[]"/> to encrypt</param>
-            <param name="secretKey">user secret key to use for all symmetric cipher algorithms in the pipe</param>
-            <param name="hashIv">hash key iv relational to secret key</param>
-            <param name="cmode2"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherMode2"/></param>
-            <returns>encrypted byte[]</returns>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.DecrpytRoundGoMerry(System.Byte[],System.String,System.String,EU.CqrXs.Crypt.Cipher.CipherMode2)">
-            <summary>
-            DecrpytRoundGoMerry against clock turn -
-            starts merry to turn arround from right to left against clock hour cycle 
-            </summary>
-            <param name="cipherBytes">encrypted byte array</param>
-            <param name="secretKey">user secret key, normally email address</param>
-            <param name="hashIv">hash relational to secret kay</param>
-            <param name="cmode2"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherMode2"/></param>
-            <returns><see cref="T:byte[]"/> plain bytes</returns>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.GenerateEncryptPipeImage(System.Boolean)">
-            <summary>
-            GenerateEncryptPipeImage - generates image for symmetric cipher encryption pipeline
-            </summary>
-            <returns><see cref="T:System.Drawing.Image">the image</see></returns>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherPipe.GenerateDecryptPipeImage(System.Boolean)">
-            <summary>
-            GenerateDecryptPipeImage generates an image for decrypt symmetric cipher pipeline 
-            </summary>
-            <returns><see cref="T:System.Drawing.Image">the image</see></returns>
         </member>
         <member name="T:EU.CqrXs.Crypt.Cipher.Block.BlockCipherBC">
             <summary>
@@ -1024,78 +804,41 @@
             <param name="encrypt">true for encryption, false for decryption</param>
             <returns>An <see cref="T:byte[]"/> array with 2  0x0 - 0xf segments (most significant + least significant) bit</returns>
         </member>
-        <member name="T:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipherEnum">
+        <member name="T:EU.CqrXs.Crypt.Cipher.CipherTypeEnum">
             <summary>
-            CipherEnum maps BlockCipher algorithms <see cref="T:Org.BouncyCastle.Crypto.IBlockCipher"/>
+            CipherTypeEmum represents the different symmetric cipher types
+            BlockCipher algorithms <see cref="T:Org.BouncyCastle.Crypto.IBlockCipher"/>
+            StreamCipher algorithms <see cref="T:Org.BouncyCastle.Crypto.IStreamCipher" />
+            AeadCipher algorithms <see cref="!:Org.BouncyCastle.Crypto.IAeadCipher" />
+            WrapCipher algorithms <see cref="T:Org.BouncyCastle.Crypto.IWrapper" />
+            OtherCipher non bouncy castle cipher algorithms
             </summary>
         </member>
-        <member name="T:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipherEnumExtensions">
+        <member name="T:EU.CqrXs.Crypt.Cipher.CipherTypeEnumExtensions">
             <summary>
-            Extensions methods for <see cref="T:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipherEnum"/>
+            Extensions methods for <see cref="T:EU.CqrXs.Crypt.Cipher.CipherTypeEnum"/>
             </summary>
         </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipherEnumExtensions.GetCipherChar(EU.CqrXs.Crypt.Cipher.Wrap.WrapCipherEnum)">
+        <member name="M:EU.CqrXs.Crypt.Cipher.CipherTypeEnumExtensions.GetCipherTypesByMask(System.Byte)">
             <summary>
-            GetCipherChar extensions method for Enum <see cref="T:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipherEnum"/>
-            gets a character for each Cipher Algorithm, that is used here
-            "$02456789AaBbCcDdEefFGgHhIiJjLlMNnPRrSsTtUVvWwXxXxZz"
+            GetCipherTypesByMask
             </summary>
-            <param name="cipher">this <see cref="T:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipherEnum"/> extension</param>
-            <returns>a <see cref="T:System.Char"/>, that is a short name for the encryption</returns>
+            <param name="bMask">byte mask</param>
+            <returns><see cref="T:CipherTypeEnum[]"/></returns>
         </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipherEnumExtensions.ParsePipeText(System.String)">
+        <member name="M:EU.CqrXs.Crypt.Cipher.CipherTypeEnumExtensions.GetCiphers(EU.CqrXs.Crypt.Cipher.CipherTypeEnum[])">
             <summary>
-            parses pipe semicolon separated pipe string to CipherList
+            GetCiphers get all ciphers for an <see cref="T:CipherType[]">array of CipherType</see>
             </summary>
-            <param name="pipeText">semicolon separated pipe string to CipherList </param>
-            <returns><see cref="T:CipherEnum[]"/> array of ciphers for the pipe</returns>
+            <param name="cipherTypes"><see cref="T:CipherType[]">CipherTypes</see></param>
+            <returns><see cref="T:CipherEnum[]">array of CipherEnum</see></returns>
         </member>
-        <member name="T:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher">
+        <member name="M:EU.CqrXs.Crypt.Cipher.CipherTypeEnumExtensions.GetCipherDictByMask(System.Byte)">
             <summary>
-            Wrap Cipher reroutes static en- / decrypt
+            GetCipherDictByMask
             </summary>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher.SetEngineParamsForWrapping(EU.CqrXs.Crypt.Cipher.CryptParams,System.Boolean)">
-            <summary>
-            SetEngineParamsForWrapping sets wrap engine and key iv parameters
-            </summary>
-            <param name="cparams"><see cref="T:EU.CqrXs.Crypt.Cipher.CryptParams" /></param>
-            <param name="forWrapping"></param>
-            <exception cref="T:System.ArgumentException"></exception>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher.Encrypt(EU.CqrXs.Crypt.Cipher.CryptParams,System.Byte[])">
-            <summary>
-            Wraps plainData to wrapped data
-            </summary>
-            <param name="cryptParams"><see cref="T:EU.CqrXs.Crypt.Cipher.CryptParams" /></param>
-            <param name="plainData">plain bytes data</param>
-            <returns>wrapped data</returns>
-            <exception cref="T:System.Exception"></exception>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher.Decrypt(EU.CqrXs.Crypt.Cipher.CryptParams,System.Byte[])">
-            <summary>
-            Unwraps wrapped data to plain data
-            </summary>
-            <param name="cryptParams"><see cref="T:EU.CqrXs.Crypt.Cipher.CryptParams" /></param>
-            <param name="cipherData"></param>
-            <returns>unwrapped data</returns>
-            <exception cref="T:System.Exception"></exception>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher.Encrypt(System.Byte[])">
-            <summary>
-            Wraps plainData to wrapped data with initialized engine
-            </summary>
-            <param name="plainData">plain bytes data</param>
-            <returns>wrapped data</returns>
-            <exception cref="T:System.Exception"></exception>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher.Decrypt(System.Byte[])">
-            <summary>
-            Unwraps wrapped data to plain data with initialized engine
-            </summary>
-            <param name="cipherData">wrapped data</param>
-            <returns>Unwrapped wrapped data as plain data</returns>
-            <exception cref="T:EU.CqrXs.Crypt.CException"></exception>
+            <param name="bMask">byte mask</param>
+            <returns><see cref="!:Dictionary&lt;byte, CipherEnum&gt;" /></returns>
         </member>
         <member name="T:EU.CqrXs.Crypt.Cipher.Stream.StreamCipherBC">
             <summary>
@@ -1139,6 +882,72 @@
             </summary>
             <param name="cipherData">encryted ciher data<see cref="T:byte[]"/></param>
             <returns>lain data  data <see cref="T:byte[]"/></returns>
+        </member>
+        <member name="T:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher">
+            <summary>
+            Wrap Cipher reroutes static en- / decrypt
+            </summary>
+        </member>
+        <member name="P:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher.AlgorithmName">
+            <summary>The name of the algorithm this cipher implements.</summary>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher.Init(System.Boolean,Org.BouncyCastle.Crypto.ICipherParameters)">
+            <summary>
+            Init initalizes <see cref="T:Org.BouncyCastle.Crypto.IWrapper" /> with <see cref="T:Org.BouncyCastle.Crypto.ICipherParameters" /> 
+            </summary>
+            <param name="forWrapping"> true if we are setting up for wrapping, false for unwrapping.</param>
+            <param name="parameters"><see cref="T:Org.BouncyCastle.Crypto.ICipherParameters">the necessary parameters for the cipher</see> to be initialised.</param>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher.#ctor(EU.CqrXs.Crypt.Cipher.CryptParams,System.Boolean)">
+            <summary>
+            WrapCipher constructor
+            </summary>
+            <param name="cryptParams"><see cref="T:EU.CqrXs.Crypt.Cipher.CryptParams" /></param>
+            <param name="forWrapping"><see cref="T:bool"/>
+                        true for wrapping, false for unwrapping
+            </param>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher.InitEngineForWrapping(EU.CqrXs.Crypt.Cipher.CryptParams,System.Boolean)">
+            <summary>
+            InitEngineForWrapping sets wrap engine and key iv parameters
+            </summary>
+            <param name="cparams"><see cref="T:EU.CqrXs.Crypt.Cipher.CryptParams" /></param>
+            <param name="forWrapping"></param>
+            <exception cref="T:System.ArgumentException"></exception>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher.Encrypt(EU.CqrXs.Crypt.Cipher.CryptParams,System.Byte[])">
+            <summary>
+            Wraps plainData to wrapped data
+            </summary>
+            <param name="cryptParams"><see cref="T:EU.CqrXs.Crypt.Cipher.CryptParams" /></param>
+            <param name="plainData">plain bytes data</param>
+            <returns>wrapped data</returns>
+            <exception cref="T:System.Exception"></exception>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher.Decrypt(EU.CqrXs.Crypt.Cipher.CryptParams,System.Byte[])">
+            <summary>
+            Unwraps wrapped data to plain data
+            </summary>
+            <param name="cryptParams"><see cref="T:EU.CqrXs.Crypt.Cipher.CryptParams" /></param>
+            <param name="cipherData"></param>
+            <returns>unwrapped data</returns>
+            <exception cref="T:System.Exception"></exception>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher.Encrypt(System.Byte[])">
+            <summary>
+            Wraps plainData to wrapped data with initialized engine
+            </summary>
+            <param name="plainData">plain bytes data</param>
+            <returns>wrapped data</returns>
+            <exception cref="T:System.Exception"></exception>
+        </member>
+        <member name="M:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipher.Decrypt(System.Byte[])">
+            <summary>
+            Unwraps wrapped data to plain data with initialized engine
+            </summary>
+            <param name="cipherData">wrapped data</param>
+            <returns>Unwrapped wrapped data as plain data</returns>
+            <exception cref="T:EU.CqrXs.Crypt.CException"></exception>
         </member>
         <member name="T:EU.CqrXs.Crypt.Cipher.Asymmetric.DH">
             <summary>
@@ -1317,7 +1126,7 @@
             <summary>
             GetCipherChar extensions method for Enum <see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum"/>
             gets a character for each Cipher Algorithm, that is used here
-            "$02456789AaBbCcDdEefFGgHhIiJjLlMNnPRrSsTtUVvWwXxXxZz"
+            "$02456789AaBbCcDdEefFGgHhIiJjLlMNnPRrSsTtUVvWwXxXxYyZz"
             </summary>
             <param name="cipher">this <see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum"/> extension</param>
             <returns>a <see cref="T:System.Char"/>, that is a short name for the encryption</returns>
@@ -1408,7 +1217,7 @@
             <param name="kh"><see cref="T:EU.CqrXs.Crypt.Hash.KeyHash"/></param>
             <param name="cmode2"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherMode2"/></param>
         </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.CipherPipe.#ctor(System.Byte[],System.UInt32,EU.CqrXs.Crypt.EnDeCoding.EncodingType,EU.CqrXs.Zip.ZipType,EU.CqrXs.Crypt.Hash.KeyHash,EU.CqrXs.Crypt.Cipher.CipherMode2,System.Boolean)">
+        <member name="M:EU.CqrXs.Crypt.Cipher.CipherPipe.#ctor(System.Byte[],System.UInt32,EU.CqrXs.Crypt.EnDeCoding.EncodingType,EU.CqrXs.Zip.ZipType,EU.CqrXs.Crypt.Hash.KeyHash,EU.CqrXs.Crypt.Cipher.CipherMode2,System.Byte)">
             <summary>
             CipherPipe ctor with array of user key bytes
             </summary>
@@ -1418,10 +1227,10 @@
             <param name="zpType"><see cref="T:EU.CqrXs.Zip.ZipType"/></param>
             <param name="kh"><see cref="T:EU.CqrXs.Crypt.Hash.KeyHash"/></param>
             <param name="cmode2"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherMode2"/></param>
-            <param name="streamCiphers"></param>
+            <param name="bMask"></param>
             <exception cref="T:System.ArgumentException"></exception>
         </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.CipherPipe.#ctor(System.String,System.String,EU.CqrXs.Crypt.EnDeCoding.EncodingType,EU.CqrXs.Zip.ZipType,EU.CqrXs.Crypt.Hash.KeyHash,EU.CqrXs.Crypt.Cipher.CipherMode2,System.Boolean)">
+        <member name="M:EU.CqrXs.Crypt.Cipher.CipherPipe.#ctor(System.String,System.String,EU.CqrXs.Crypt.EnDeCoding.EncodingType,EU.CqrXs.Zip.ZipType,EU.CqrXs.Crypt.Hash.KeyHash,EU.CqrXs.Crypt.Cipher.CipherMode2,System.Byte)">
             <summary>
             Constructs a <see cref="T:EU.CqrXs.Crypt.Cipher.CipherPipe"/> from key and hash
             by getting <see cref="T:byte[]">byte[] keybytes</see> with <see cref="M:EU.CqrXs.Crypt.Cipher.CryptHelper.GetUserKeyBytes(System.String,System.String,System.Int32)"/>
@@ -1432,14 +1241,14 @@
             <param name="zpType"></param>
             <param name="kh"></param>
             <param name="cmode2"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherMode2"/></param>
-            <param name="streamCiphers"></param>
+            <param name="bMask"></param>
         </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.CipherPipe.#ctor(System.String,System.Boolean)">
+        <member name="M:EU.CqrXs.Crypt.Cipher.CipherPipe.#ctor(System.String,System.Byte)">
             <summary>
             CipherPipe ctor with only key
             </summary>
             <param name="key"></param>
-            <param name="streamCiphers"></param>
+            <param name="bMask"></param>
         </member>
         <member name="M:EU.CqrXs.Crypt.Cipher.CipherPipe.ToJson">
             <summary>
@@ -1703,30 +1512,19 @@
             <summary>
             CryptParams constructor with <see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum">CipherEnum</see>
             </summary>
-            <param name="blockCipherAlgo">symmetric block cipher algo <see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum"/></param>
+            <param name="blockCipher">symmetric block cipher algo <see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum"/></param>
             <param name="key"> user key for encryption</param>
             <param name="hash">hashed user key</param>
             <param name="keyHash"><see cref="T:EU.CqrXs.Crypt.Hash.KeyHash"/></param>
             <param name="cmode"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherMode2"/></param>
         </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.CryptParams.#ctor(EU.CqrXs.Crypt.Cipher.Aead.AeadCipherEnum,System.String,System.String,EU.CqrXs.Crypt.Hash.KeyHash,EU.CqrXs.Crypt.Cipher.CipherMode2)">
+        <member name="M:EU.CqrXs.Crypt.Cipher.CryptParams.#ctor(EU.CqrXs.Crypt.Cipher.CipherEnum,System.String,EU.CqrXs.Crypt.Hash.KeyHash,EU.CqrXs.Crypt.Cipher.CipherMode2)">
             <summary>
-            CryptParams constructor with <see cref="T:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherEnum">AeadCipherEnum</see>
+            ctor CryptParams
             </summary>
-            <param name="aeadCipherAlgo">symmetric block cipher algo <see cref="T:EU.CqrXs.Crypt.Cipher.Aead.AeadCipherEnum"/></param>
-            <param name="key"> user key for encryption</param>
-            <param name="hash">hashed user key</param>
-            <param name="keyHash"><see cref="T:EU.CqrXs.Crypt.Hash.KeyHash"/></param>
-            <param name="cmode"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherMode2"/></param>
-        </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.CryptParams.#ctor(EU.CqrXs.Crypt.Cipher.Wrap.WrapCipherEnum,System.String,System.String,EU.CqrXs.Crypt.Hash.KeyHash,EU.CqrXs.Crypt.Cipher.CipherMode2)">
-            <summary>
-            CryptParams constructor with <see cref="T:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipherEnum">AeadCipherEnum</see>
-            </summary>
-            <param name="wrapCipherAlgo">symmetric block cipher algo <see cref="T:EU.CqrXs.Crypt.Cipher.Wrap.WrapCipherEnum"/></param>
-            <param name="key"> user key for encryption</param>
-            <param name="hash">hashed user key</param>
-            <param name="keyHash"><see cref="T:EU.CqrXs.Crypt.Hash.KeyHash"/></param>
+            <param name="cipherAlgo"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherEnum"/></param>
+            <param name="key">secret key</param>
+            <param name="keyHash"><see cref="T:EU.CqrXs.Crypt.Hash.KeyHash"/> for hashing</param>
             <param name="cmode"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherMode2"/></param>
         </member>
         <member name="M:EU.CqrXs.Crypt.Cipher.CryptParams.#ctor(EU.CqrXs.Crypt.Cipher.CipherEnum,System.String,System.String)">
@@ -1798,31 +1596,31 @@
             <param name="maxpipe">maximum lentgh <see cref="F:EU.CqrXs.Util.Constants.PIPE_MAX_LEN"/></param>
             <param name="cmode2"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherMode2"/></param>
         </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.SecureCipherPipe.#ctor(System.Byte[],System.UInt32,EU.CqrXs.Crypt.Cipher.CipherMode2,System.Boolean)">
+        <member name="M:EU.CqrXs.Crypt.Cipher.SecureCipherPipe.#ctor(System.Byte[],System.UInt32,EU.CqrXs.Crypt.Cipher.CipherMode2,System.Byte)">
             <summary>
             SecureCipherPipe ctor with array of user key bytes
             </summary>
             <param name="keyBytes">user key bytes</param>
             <param name="maxpipe">maximum lentgh <see cref="F:EU.CqrXs.Util.Constants.PIPE_MAX_LEN"/></param>        
             <param name="cmode2"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherMode2"/></param>
-            <param name="otherCiphers"></param>
+            <param name="bMask"></param>
             <exception cref="T:System.ArgumentException"></exception>
         </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.SecureCipherPipe.#ctor(System.String,EU.CqrXs.Crypt.Cipher.CipherMode2,System.Boolean)">
+        <member name="M:EU.CqrXs.Crypt.Cipher.SecureCipherPipe.#ctor(System.String,EU.CqrXs.Crypt.Cipher.CipherMode2,System.Byte)">
             <summary>
             Constructs a <see cref="T:EU.CqrXs.Crypt.Cipher.SecureCipherPipe"/> from key and hash
             by getting <see cref="T:byte[]">byte[] keybytes</see> with <see cref="M:EU.CqrXs.Crypt.Cipher.CryptHelper.GetUserKeyBytes(System.String,System.String,System.Int32)"/>
             </summary>
             <param name="keyHash">secret key to generate pipe</param>
             <param name="cmode2"><see cref="T:EU.CqrXs.Crypt.Cipher.CipherMode2"/></param>
-            <param name="streamCiopher"></param>
+            <param name="bMask"></param>
         </member>
-        <member name="M:EU.CqrXs.Crypt.Cipher.SecureCipherPipe.#ctor(System.String,System.Boolean)">
+        <member name="M:EU.CqrXs.Crypt.Cipher.SecureCipherPipe.#ctor(System.String,System.Byte)">
             <summary>
             SecureCipherPipe ctor with only key
             </summary>
             <param name="key"></param>
-            <param name="verbose"></param>
+            <param name="bMask"></param>
         </member>
         <member name="M:EU.CqrXs.Crypt.Cipher.SecureCipherPipe.ToJson">
             <summary>

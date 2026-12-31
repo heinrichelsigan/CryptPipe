@@ -63,7 +63,7 @@ namespace EU.CqrXs.Test
                 i++;
 
                 string hashIv = kHash.Hash(email);
-                CipherPipe pipe = new CipherPipe(email, hashIv, encType, zType, kHash, cmode2, allCiphers);
+                CipherPipe pipe = new CipherPipe(email, hashIv, encType, zType, kHash, cmode2, (byte)0x3);
                 allCiphers = !allCiphers;
                 string pipeText = pipe.PipeString;
 

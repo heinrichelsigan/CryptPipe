@@ -62,7 +62,6 @@ namespace EU.CqrXs.Gui.Forms
                 => await menuHelp_Click(sender, e));
             menuMainComplex.Click += menuMainComplex_Click;
             menuMainItemOneTwoThreeFish.Click += menuMainFormOneTwoThreeFish_Click;
-            menuMainItemAeadCipher.Click += menuMainFormAeadCipher_Click;
             menuMainZenMatrix.Click += menuOptionsModeZenMatrix_Click;
 
 
@@ -307,7 +306,7 @@ namespace EU.CqrXs.Gui.Forms
 
             this.textBoxPipe.Text = string.Empty;
             string hashhash = KeyHash.Whirlpool.Hash(KeyHash.SCrypt.Hash(this.textBoxKey.Text));
-            cPipe = new SecureCipherPipe(hashhash, GetCipherMode2(), menuItemIncludeStreamCiphers.Checked);
+            cPipe = new SecureCipherPipe(hashhash, GetCipherMode2(), menuItemIncludeStreamCiphers.Checked ? (byte)3 : (byte)1);
             foreach (CipherEnum cipher in cPipe.InPipe)
             {
                 this.textBoxPipe.Text += cipher.ToString() + ";";
@@ -330,7 +329,8 @@ namespace EU.CqrXs.Gui.Forms
 
             this.textBoxPipe.Text = string.Empty;
 
-            cPipe = new SecureCipherPipe(this.textBoxKey.Text, GetCipherMode2(), menuItemIncludeStreamCiphers.Checked);
+            cPipe = new SecureCipherPipe(this.textBoxKey.Text, GetCipherMode2(),
+                menuItemIncludeStreamCiphers.Checked ? (byte)0x3 : (byte)0x1);
             foreach (CipherEnum cipher in cPipe.InPipe)
             {
                 this.textBoxPipe.Text += cipher.ToString() + ";";

@@ -576,35 +576,6 @@ namespace EU.CqrXs.Gui.Forms
             Program.formSimple.Focus();
         }
 
-        protected internal void menuMainFormAeadCipher_Click(object sender, EventArgs e)
-        {
-            if (Program.formAead == null || Program.formAead.Disposing)
-            {
-                Program.formAead = new EncryptFormAeadCipher();
-            }
-            try
-            {
-                Program.formAead.Show();
-            }
-            catch (Exception exShow)
-            {
-                Area23Log.LogOriginEx("menuMainFormAeadCipher_Click", exShow, 1);
-                Program.formAead = new EncryptFormAeadCipher();
-                Program.formAead.Show();
-            }
-            try
-            {
-                HideAllOtherForms("EncryptFormAeadCipher");
-            }
-            catch (Exception exHide)
-            {
-                Area23Log.LogOriginEx("menuMainFormAeadCipher_Click", exHide, 1);
-            }
-            this.Hide();
-
-            Program.formAead.Focus();
-        }
-
 
         /// <summary>
         /// Shows OneTwoThreeFish Demo form 
@@ -738,10 +709,6 @@ namespace EU.CqrXs.Gui.Forms
                 if (Program.formComplex != null && this.Name != Program.formComplex.Name && !Program.formComplex.Disposing)
                 {
                     Program.formComplex.Dispose();
-                }
-                if (Program.formAead != null && this.Name != Program.formAead.Name && !Program.formAead.Disposing)
-                {
-                    Program.formAead.Dispose();
                 }
                 if (Program.formZenMatrix != null && this.Name != Program.formZenMatrix.Name && !Program.formZenMatrix.Disposing)
                 {

@@ -68,7 +68,6 @@ namespace EU.CqrXs.Gui.Forms
 
             menuOptionsModesComplex.Click += menuMainComplex_Click; 
             menuOptionsModesSimple.Click += menuMainFormSimple_Click;
-            menuOptionsModesAeadCipher.Click += menuMainFormAeadCipher_Click;
             menuOptionsModeZenMatrix.Click += menuOptionsModeZenMatrix_Click;
 
             menuVisualModesItemClassic.Click += menuVisualMode_Change;

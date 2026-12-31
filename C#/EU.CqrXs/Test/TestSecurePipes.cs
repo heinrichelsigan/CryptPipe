@@ -51,7 +51,7 @@ namespace EU.CqrXs.Test
             {
                 CipherMode2 cMode = cModes[(++i) % cModes.Length];
 
-                SecureCipherPipe spipe = new SecureCipherPipe(email, cMode, false);
+                SecureCipherPipe spipe = new SecureCipherPipe(email, cMode, (byte)0x1);
                 string pipeText = spipe.PipeString;
 
                 string saveFile = "";

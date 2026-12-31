@@ -159,36 +159,37 @@ namespace EU.CqrXs.Crypt.Cipher
         /// <param name="keyBytes">user key bytes</param>
         /// <param name="maxpipe">maximum lentgh <see cref="Constants.PIPE_MAX_LEN"/></param>        
         /// <param name="cmode2"><see cref="CipherMode2"/></param>
-        /// <param name="otherCiphers"></param>
+        /// <param name="bMask"></param>
         /// <exception cref="ArgumentException"></exception>
-        public SecureCipherPipe(byte[] keyBytes, uint maxpipe, CipherMode2 cmode2, bool otherCiphers = false)
+        public SecureCipherPipe(byte[] keyBytes, uint maxpipe, CipherMode2 cmode2, byte bMask = (byte)1)
         {
             // What ever is entered here as parameter, maxpipe has to be not greater Constants.PIPE_MAX_LEN, because of no such agency
             maxpipe = (maxpipe > Constants.PIPE_MAX_LEN) ? Constants.PIPE_MAX_LEN : maxpipe; // if somebody wants more, he/she/it gets less
 
-            includeStremCiphers = otherCiphers;
-            int modulo = (otherCiphers) ?
-                Constants.PIPE_STREAM_AUTO_MODULO_MAX :
-                Constants.PIPE_SYMMCIPHER_AUTO_MODULO_MAX;
+            byteMask = bMask;
+            Dictionary<byte, CipherEnum> ciphDict = CipherTypeEnumExtensions.GetCipherDictByMask(bMask);
+            int moduloMax = ciphDict.Count;
 
             List<CipherEnum> pipeList = new List<CipherEnum>();
             HashSet<byte> hashBytes = new HashSet<byte>();
 
             for (int i = 0, j = 0; i < keyBytes.Length && j < maxpipe && pipeList.Count < maxpipe; i++)
             {
-                byte cb = (byte)((int)((int)keyBytes[i] % modulo));
+                byte cb = (byte)((int)((int)keyBytes[i] % moduloMax));
                 // mit magic add to generate deterministic more on same bytes
-                if (hashBytes.Contains(cb) && otherCiphers)
-                    cb = (byte)((int)(cb + Math.Pow(2, i) + keyBytes.Length) % modulo);
+                if (hashBytes.Contains(cb))
+                    cb = (byte)((int)(cb + Math.Pow(2, i) + keyBytes.Length) % moduloMax);
+                // if (hashBytes.Contains(cb))
+                //     cb = (byte)((int)(cb + Math.Pow(3, i) + keyBytes.Length) % moduloMax);
 
                 bool addCipherToPUpe = (Constants.PIPE_BUILD_MULTI_SAME_CIPHERS ||
-                    (maxpipe < 0x16 && !hashBytes.Contains(cb)));
+                    (maxpipe < 0x8 && !hashBytes.Contains(cb)));
                 if (addCipherToPUpe && pipeList.Count < maxpipe + 1)
                 {
                     if (!hashBytes.Contains(cb))
                         hashBytes.Add(cb);
 
-                    CipherEnum cipherEnm = CipherEnumExtensions.ByteCipherDict[cb];
+                    CipherEnum cipherEnm = ciphDict[cb];
                     pipeList.Add(cipherEnm);
 
                     Area23Log.LogOriginMsg("SecureCipherPipe",
@@ -215,9 +216,9 @@ namespace EU.CqrXs.Crypt.Cipher
         /// </summary>
         /// <param name="keyHash">secret key to generate pipe</param>
         /// <param name="cmode2"><see cref="CipherMode2"/></param>
-        /// <param name="streamCiopher"></param>
-        public SecureCipherPipe(string keyHash, CipherMode2 cmode2, bool streamCiopher = false)
-            : this(CryptHelper.GetKeyBytesSingle(keyHash, Constants.PIPE_KEY_HASH_LEN), Constants.PIPE_MAX_LEN, cmode2, streamCiopher)
+        /// <param name="bMask"></param>
+        public SecureCipherPipe(string keyHash, CipherMode2 cmode2, byte bMask = (byte)1)
+            : this(CryptHelper.GetKeyBytesSingle(keyHash, Constants.PIPE_KEY_HASH_LEN), Constants.PIPE_MAX_LEN, cmode2, bMask)
         {
             cipherKeyHash = keyHash;
             cipherKey = cipherKeyHash;
@@ -228,9 +229,9 @@ namespace EU.CqrXs.Crypt.Cipher
         /// SecureCipherPipe ctor with only key
         /// </summary>
         /// <param name="key"></param>
-        /// <param name="verbose"></param>
-        public SecureCipherPipe(string key, bool verbose = false)
-            : this(key, CipherModeExtensions.defaultCipherMode2, verbose)
+        /// <param name="bMask"></param>
+        public SecureCipherPipe(string key, byte bMask = (byte)1)
+            : this(key, CipherModeExtensions.defaultCipherMode2, bMask)
         {
             cipherKeyHash = key;
             cipherKey = cipherKeyHash;
@@ -248,6 +249,7 @@ namespace EU.CqrXs.Crypt.Cipher
                 this.cipherHash = "";
                 this.CMode = ciphPipe.CMode;
                 this.CMode2 = ciphPipe.CMode2;
+                this.byteMask = ciphPipe.byteMask;
                 this.encodeType = EncodingType.Base64; // default is base64, because it is the most common encoding type for encrypted binary data
                 this.zType = ZipType.GZip; // default is GZip, because it is the most common zip type
             }
@@ -263,6 +265,7 @@ namespace EU.CqrXs.Crypt.Cipher
                 this.cipherHash = "";
                 this.CMode = sCiphPipe.CMode;
                 this.CMode2 = sCiphPipe.CMode2;
+                this.byteMask = sCiphPipe.byteMask;
                 this.encodeType = EncodingType.Base64; // default is base64, because it is the most common encoding type for encrypted binary data
                 this.zType = ZipType.GZip; // default is GZip, because it is the most common zip type
             }
@@ -292,6 +295,7 @@ namespace EU.CqrXs.Crypt.Cipher
                 this.encodeType = pipe.EncodeType;
                 this.zType = pipe.ZType;
                 this.cipherKeyHash = pipe.cipherKeyHash;
+                this.byteMask = pipe.byteMask;
                 this.CMode2 = pipe.CMode2;
             }
             return pipe;
@@ -510,7 +514,7 @@ namespace EU.CqrXs.Crypt.Cipher
         {
             byte[] stringBytes = new List<byte>().ToArray();
             // construct symmetric cipher pipeline with cryptKey and cmode2
-            SecureCipherPipe cipherPipe = new SecureCipherPipe(cryptKey, cmode2, false);
+            SecureCipherPipe cipherPipe = new SecureCipherPipe(cryptKey, cmode2, (byte)0x1);
 
             if (tinSource is string inString)   // Transform string to bytes
                 stringBytes = Encoding.UTF8.GetBytes(inString);
@@ -566,7 +570,7 @@ namespace EU.CqrXs.Crypt.Cipher
         {
             byte[] stringBytes = new List<byte>().ToArray();
             // create symmetric cipher pipe for decryption with crypt key and pass pipeString as out param
-            SecureCipherPipe cPipe = new SecureCipherPipe(cryptKey, cmode2, false);
+            SecureCipherPipe cPipe = new SecureCipherPipe(cryptKey, cmode2, (byte)0x1);
             string pipeString = cPipe.PipeString;
             string incomingEncoded = string.Empty;
 

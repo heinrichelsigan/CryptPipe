@@ -48,8 +48,8 @@ namespace EU.CqrXs.Crypt.Cipher
         protected internal CipherEnum[] inPipe;
         protected internal EncodingType encodeType = EncodingType.Base64;
         protected internal KeyHash kHash = KeyHash.Empty;
-        protected internal bool includeStremCiphers = false;
-
+        
+        protected internal byte byteMask = (byte)0x1;
         protected internal long[] stages = new long[11];
         protected internal int stageIdx = 0;
         // private readonly string pipeString;
@@ -82,8 +82,6 @@ namespace EU.CqrXs.Crypt.Cipher
         public virtual CipherMode2 CMode2 { get; set; } = CipherMode2.CFB;
 
         public virtual CipherMode CMode { get => CMode2.ToCipherMode(); set => CMode2 = value.FromCipherMode(); }
-
-        public virtual bool IncludeStreamCiphers { get => includeStremCiphers; }
 
         /// <summary>
         /// PipeString will always be generated on the fly from <see cref="InPipe"/>
@@ -257,21 +255,19 @@ namespace EU.CqrXs.Crypt.Cipher
         /// <param name="zpType"><see cref="Zip.ZipType"/></param>
         /// <param name="kh"><see cref="KeyHash"/></param>
         /// <param name="cmode2"><see cref="CipherMode2"/></param>
-        /// <param name="streamCiphers"></param>
+        /// <param name="bMask"></param>
         /// <exception cref="ArgumentException"></exception>
         public CipherPipe(byte[] keyBytes, uint maxpipe = Constants.PIPE_MAX_LEN,
             EncodingType encType = EncodingType.Base64, ZipType zpType = ZipType.None, KeyHash kh = KeyHash.Hex,
-            CipherMode2 cmode2 = CipherMode2.ECB, bool streamCiphers = false)
+            CipherMode2 cmode2 = CipherMode2.ECB, byte bMask = (byte)0x1)
         {
-            stages = new long[11];
-            stageIdx = 0;
-            includeStremCiphers = streamCiphers;
-            int moduloMax = (includeStremCiphers) ? 
-                Constants.PIPE_STREAM_AUTO_MODULO_MAX :
-                Constants.PIPE_SYMMCIPHER_AUTO_MODULO_MAX;
             // What ever is entered here as parameter, maxpipe has to be not greater Constants.PIPE_MAX_LEN, because of no such agency
             maxpipe = (maxpipe > Constants.PIPE_MAX_LEN) ? Constants.PIPE_MAX_LEN : maxpipe; // if somebody wants more, he/she/it gets less
             
+            stages = new long[11];
+            stageIdx = 0;
+            Dictionary<byte, CipherEnum> ciphDict = CipherTypeEnumExtensions.GetCipherDictByMask(bMask);
+            int moduloMax = ciphDict.Count;
 
             List<CipherEnum> pipeList = new List<CipherEnum>();
             HashSet<byte> hashBytes = new HashSet<byte>();
@@ -280,23 +276,24 @@ namespace EU.CqrXs.Crypt.Cipher
             {
                 byte cb = (byte)((int)((int)keyBytes[i] % moduloMax));
                 // mit magic add to generate deterministic more on same bytes
-                if (hashBytes.Contains(cb) && includeStremCiphers)
+                if (hashBytes.Contains(cb))
                     cb = (byte)((int)(cb + Math.Pow(2, i) + keyBytes.Length) % moduloMax);
+                // if (hashBytes.Contains(cb))
+                //     cb = (byte)((int)(cb + Math.Pow(3, i) + keyBytes.Length) % moduloMax);
 
                 bool addCipherToPUpe = (Constants.PIPE_BUILD_MULTI_SAME_CIPHERS || 
-                    (maxpipe < 0x16 && !hashBytes.Contains(cb)));
+                    (maxpipe < 0x8 && !hashBytes.Contains(cb)));
                 if (addCipherToPUpe) 
                 {
                     if (!hashBytes.Contains(cb)) // TODO: future design
                         hashBytes.Add(cb);
+                    
+                    pipeList.Add(ciphDict[cb]);
 
-                    CipherEnum cipherEnm = CipherEnumExtensions.ByteCipherDict[cb];
-                    pipeList.Add(cipherEnm);
-
-                    Area23Log.LogOriginMsg("SecureCipherPipe",
-                        "keybyts[" + i + "]=" + keyBytes[i] + " byte cb = " + (int)cb + " CipherEnum: " + cipherEnm, 2);
+                    Area23Log.LogOriginMsg("CipherPipe",
+                        "keybyts[" + i + "]=" + keyBytes[i] + " byte cb = " + (int)cb + " CipherEnum: " + ciphDict[cb], 2);
                     if (!Constants.NOLog)
-                        Console.Out.WriteLine("keybyts[" + i + "]=" + keyBytes[i] + " byte cb = " + (int)cb + " CipherEnum: " + cipherEnm);
+                        Console.Out.WriteLine("keybyts[" + i + "]=" + keyBytes[i] + " byte cb = " + (int)cb + " CipherEnum: " + ciphDict[cb]);
                 }
             }
 
@@ -319,11 +316,11 @@ namespace EU.CqrXs.Crypt.Cipher
         /// <param name="zpType"></param>
         /// <param name="kh"></param>
         /// <param name="cmode2"><see cref="CipherMode2"/></param>
-        /// <param name="streamCiphers"></param>
+        /// <param name="bMask"></param>
         public CipherPipe(string key, string hash, EncodingType encType = EncodingType.Base64,
             ZipType zpType = ZipType.None, KeyHash kh = KeyHash.Hex,
-            CipherMode2 cmode2 = CipherMode2.ECB, bool streamCiphers = false)
-            : this(CryptHelper.GetKeyBytesSimple(key, hash, Constants.PIPE_KEY_HASH_LEN), Constants.PIPE_MAX_LEN, encType, zpType, kh, cmode2, streamCiphers)
+            CipherMode2 cmode2 = CipherMode2.ECB, byte bMask = (byte)1)
+            : this(CryptHelper.GetKeyBytesSimple(key, hash, Constants.PIPE_KEY_HASH_LEN), Constants.PIPE_MAX_LEN, encType, zpType, kh, cmode2, bMask)
         {
             cipherKey = key;
             cipherHash = hash;
@@ -333,10 +330,10 @@ namespace EU.CqrXs.Crypt.Cipher
         /// CipherPipe ctor with only key
         /// </summary>
         /// <param name="key"></param>
-        /// <param name="streamCiphers"></param>
-        public CipherPipe(string key, bool streamCiphers = false)
+        /// <param name="bMask"></param>
+        public CipherPipe(string key, byte bMask = (byte)1)
             : this(key, EnDeCodeHelper.KeyToHex(key), EncodingType.Base64, ZipType.None, KeyHash.Hex,
-                  CipherMode2.ECB, streamCiphers)
+                  CipherMode2.ECB, bMask)
         {
             cipherKey = key;
         }
@@ -366,6 +363,7 @@ namespace EU.CqrXs.Crypt.Cipher
                 this.encodeType = pipe.EncodeType;
                 this.kHash = pipe.KHash;
                 this.zType = pipe.ZType;
+                this.byteMask = pipe.byteMask;
                 this.cipherKey = pipe.cipherKey;
                 this.cipherHash = pipe.cipherHash;
                 this.CMode2 = pipe.CMode2;
@@ -653,7 +651,7 @@ namespace EU.CqrXs.Crypt.Cipher
         {
             byte[] stringBytes = new List<byte>().ToArray();
             // construct symmetric cipher pipeline with cryptKey, keyIv, encopding, zipBefore, keyHash and cmode2
-            CipherPipe cipherPipe = new CipherPipe(cryptKey, hashIv, encoding, zipBefore, kayHash, cmode2, true);
+            CipherPipe cipherPipe = new CipherPipe(cryptKey, hashIv, encoding, zipBefore, kayHash, cmode2, (byte)0x3);
 
             if (tinSource is string inString)   // Transform string to bytes
                 stringBytes = Encoding.UTF8.GetBytes(inString);
@@ -716,7 +714,7 @@ namespace EU.CqrXs.Crypt.Cipher
             hashIv = hashIv ?? keyHash.Hash(cryptKey);
             byte[] stringBytes = new List<byte>().ToArray();
             // create symmetric cipher pipe for decryption with crypt key and pass pipeString as out param
-            CipherPipe cPipe = new CipherPipe(cryptKey, hashIv, decoding, unzipAfter, keyHash, cmode2, true);
+            CipherPipe cPipe = new CipherPipe(cryptKey, hashIv, decoding, unzipAfter, keyHash, cmode2, (byte)0x3);
             string pipeString = cPipe.PipeString;
             string incomingEncoded = string.Empty;
 
@@ -1161,7 +1159,7 @@ namespace EU.CqrXs.Crypt.Cipher
             System.Drawing.Bitmap mergeimg = new Bitmap(Properties.Resource.BlankEncrypt_640x108, new Size(Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT)), ximage;
             System.Drawing.Bitmap? gifStartImage = new Bitmap(Properties.Resource.BlankEncrypt_640x108, new Size(Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT));
             List<Bitmap> bitmaps = new List<Bitmap>();
-            Color gcol = ColorTranslator.FromHtml("#aceace");
+            Color gcol = ColorTranslator.FromHtml("#efbade");
             Font gFont = new Font("Microsoft Sans Serif", 10, FontStyle.Regular);
             SolidBrush gBrush = new SolidBrush(gcol);
             StringFormat gFormat = new StringFormat();
@@ -1310,7 +1308,7 @@ namespace EU.CqrXs.Crypt.Cipher
                     g.DrawString(gString, gFont, gBrush, offset, gy, gFormat);
                 }
 
-                Color scol = ColorTranslator.FromHtml("#809070");
+                Color scol = ColorTranslator.FromHtml("#efbade");
                 string sString = this.PipeString;
                 Font sFont = new Font("Microsoft Sans Serif", 11, FontStyle.Regular);
                 SolidBrush sBrush = new SolidBrush(scol);
@@ -1334,7 +1332,7 @@ namespace EU.CqrXs.Crypt.Cipher
             System.Drawing.Bitmap mergeimg = new Bitmap(Properties.Resource.BlankDecrypt_640x108, new Size(Constants.PIPE_IMG_WIDTH, Constants.PIPE_IMG_HEIGHT)), ximage;
             // mergeimg = new Bitmap(Constants.PIPE_IMG_WIDTH,  Constants.PIPE_IMG_HEIGHT);
             string bmpName = ""; stageIdx = 0;
-            Color gcol = ColorTranslator.FromHtml("#aceace");
+            Color gcol = ColorTranslator.FromHtml("#facace");
             Font gFont = new Font("Microsoft Sans Serif", 10, FontStyle.Regular);
             SolidBrush gBrush = new SolidBrush(gcol);
             StringFormat gFormat = new StringFormat();

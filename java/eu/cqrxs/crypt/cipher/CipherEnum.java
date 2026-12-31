@@ -205,14 +205,15 @@ public enum CipherEnum  {
             case AesCcm:        return 'M';
             case AesGcm:        return 'G';
             case Ascon:         return 'n';
+            case AsconAead128:  return 'Y';
             case ChachaPoly:    return 'P';
 
             case AesWrapPad:    return 'p';
             case Des3Wrap:      return 'w';
             case SeedWrap:      return 'W';
-            case Rfc3394Wrap:   return 'u';
+            case Rfc3394Wrap:   return 'U';
 
-            case ZenMatrix3:    return 'U';    // ZenMatrix3
+            case ZenMatrix3:    return 'q';    // ZenMatrix3
             case JAes:          return 'E';    // JAes
             case ZenMatrix2:    return 'Z';    // ZenMatrix2
 
@@ -221,9 +222,8 @@ public enum CipherEnum  {
             case DstuWrap:      return 'O';
             case RC2Wrap:       return 'o';
 
-			case Rfc3211Wrap: 	return 'x';
-			case Rfc5649Wrap: 	return 'X';
-            case AsconAead128:  return 'Y';
+			case Rfc3211Wrap: 	return 'u';
+			case Rfc5649Wrap: 	return 'y';
             //  Ff3_1Fpe:      return 'y';
 
             case Rsa:           return '%';        // RSA asymmetric cipher
